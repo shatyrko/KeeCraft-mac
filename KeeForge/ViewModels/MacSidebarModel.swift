@@ -83,6 +83,30 @@ enum MacSidebarItemID: Hashable {
     }
 }
 
+extension DatabaseCollection {
+    /// `systemImage` filled, where SF Symbols has that, so its color shows.
+    var sidebarSymbol: String {
+        switch self {
+        case .verificationCodes: systemImage
+        default: systemImage + ".fill"
+        }
+    }
+
+    /// One color each, so a row is found by color.
+    var sidebarPalette: StandardIconView.Palette {
+        switch self {
+        case .allEntries: .blue
+        case .favorites: .gold
+        case .passwordReport: .red
+        case .logins: .purple
+        case .verificationCodes: .green
+        case .passkeys: .orange
+        case .tags: .teal
+        case .recycleBin: .gray
+        }
+    }
+}
+
 /// What a sidebar cell draws as its icon; the cell resolves it to an image.
 enum MacSidebarIcon: Hashable {
     case standard(Int)
@@ -90,7 +114,8 @@ enum MacSidebarIcon: Hashable {
     /// replaces the image changes the value; the standard icon is for data that
     /// does not decode.
     case custom(Data, standardIconID: Int)
-    case symbol(String)
+    /// The filled symbol of a Library or Types row, in the row's own color.
+    case collection(DatabaseCollection)
     /// The "#" a tag row shows.
     case tag
     /// The Deleted Entries row's trash tile.
@@ -197,7 +222,7 @@ struct MacSidebarSnapshot: Equatable {
             Node(
                 id: .collection(collection),
                 title: collection.title,
-                icon: .symbol(collection.systemImage),
+                icon: .collection(collection),
                 count: collection == .passwordReport ? nil : counts[collection],
                 children: [],
                 accessibilityIdentifier: "sidebar.collection.\(collection.rawValue)"

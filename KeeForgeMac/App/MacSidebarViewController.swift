@@ -1049,8 +1049,9 @@ final class MacSidebarCellView: NSTableCellView {
     /// Missing custom images fall back as `GroupIconView` does.
     static func image(for icon: MacSidebarIcon, emphasized: Bool) -> NSImage? {
         switch icon {
-        case .symbol(let name):
-            return NSImage(systemSymbolName: name, accessibilityDescription: nil)
+        case .collection(let collection):
+            return MacIconImages.symbol(collection.sidebarSymbol, color: NSColor(collection.sidebarPalette.colors.primary),
+                                        pointSize: 14, emphasized: emphasized)
         case .tag:
             return tagImage(emphasized: emphasized)
         case .recycleBin:

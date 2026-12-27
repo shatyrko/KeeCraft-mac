@@ -761,7 +761,13 @@ final class MacSidebarViewControllerTests: MacSidebarSessionTestCase {
         XCTAssertNotEqual(fallback?.size, custom.size)
         XCTAssertNotNil(MacSidebarCellView.image(for: .standard(43), emphasized: false))
         XCTAssertNotNil(MacSidebarCellView.image(for: .standard(-1), emphasized: true))
-        XCTAssertEqual(MacSidebarCellView.image(for: .symbol("tag"), emphasized: false)?.isTemplate, true)
+        let rows = MacSidebarSnapshot.libraryCollections + [.logins, .verificationCodes, .passkeys]
+        XCTAssertEqual(Set(rows.map(\.sidebarPalette)).count, rows.count, "Every row has a color of its own")
+        for row in rows {
+            let image = try XCTUnwrap(MacSidebarCellView.image(for: .collection(row), emphasized: false), row.sidebarSymbol)
+            XCTAssertFalse(image.isTemplate, "A template would lose the color")
+            XCTAssertNotNil(image.cgImage(forProposedRect: nil, context: nil, hints: nil))
+        }
         let bin = try XCTUnwrap(MacSidebarCellView.image(for: .recycleBin, emphasized: false))
         XCTAssertEqual(bin.size, NSSize(width: MacSidebarCellView.iconSize, height: MacSidebarCellView.iconSize))
         XCTAssertFalse(bin.isTemplate, "The bin's tile keeps its orange")

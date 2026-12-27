@@ -30,7 +30,7 @@ final class MacEntryTypeMenu: NSObject, NSMenuDelegate {
             item.image = MacSidebarCellView.image(for: icon, emphasized: false)
             menu.addItem(item)
         }
-        add(String(localized: "Login"), "", .symbol(DatabaseCollection.logins.systemImage))
+        add(String(localized: "Login"), "", .collection(.logins))
         let customIcons = session.currentMeta?.customIcons ?? [:]
         let types = session.visibleEntryTypes
         if types.isEmpty == false { menu.addItem(.separator()) }

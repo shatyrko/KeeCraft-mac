@@ -38,12 +38,15 @@ struct EntryTypeDraft: Codable, Equatable, Sendable {
     var iconID: Int
     /// Nil shows `iconID`.
     var customIconUUID: UUID?
+    /// Stored in the database with the type, which then shows it instead of `customIconUUID`.
+    var newIcon: NewCustomIcon?
     var fields: [EntryType.Field]
 
-    init(name: String = "", iconID: Int = 0, customIconUUID: UUID? = nil, fields: [EntryType.Field] = []) {
+    init(name: String = "", iconID: Int = 0, customIconUUID: UUID? = nil, newIcon: NewCustomIcon? = nil, fields: [EntryType.Field] = []) {
         self.name = name
         self.iconID = iconID
         self.customIconUUID = customIconUUID
+        self.newIcon = newIcon
         self.fields = fields
     }
 

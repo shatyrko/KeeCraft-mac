@@ -37,7 +37,16 @@ final class MacIconPickerController {
             guard let self else { return }
             shell.canConfirm = model.canUse
         })
+        shell.onConfirm = { [weak self] in self?.confirm() }
         shell.cancellationScope.register { [weak model] in model?.end() }
+    }
+
+    /// The caller applies `model.selection`; a library icon is stored like an image of the user's own.
+    private func confirm() {
+        guard let icon = model.libraryIcon else { return shell.end(confirmed: true) }
+        model.importImage({ [storeImage] in
+            try await storeImage(CustomIconImage.pngData(from: IconLibrary.shared.data(for: icon)))
+        }, completion: { [weak self] in self?.shell.end() })
     }
 
     @discardableResult

@@ -94,12 +94,14 @@ private struct MacEntryTypeIcon: View {
                     StandardIconView(iconID: iconID)
                 }
             case .standard(let iconID): StandardIconView(iconID: iconID)
-            case .symbol(let name): Image(systemName: name)
+            case .collection(let collection):
+                Image(systemName: collection.sidebarSymbol)
+                    .symbolRenderingMode(.monochrome)
+                    .foregroundStyle(collection.sidebarPalette.colors.primary)
             case .tag, .recycleBin: EmptyView()
             }
         }
         .frame(width: 18, height: 18)
-        .foregroundStyle(.tint)
         .accessibilityHidden(true)
     }
 }
@@ -108,6 +110,7 @@ private struct MacEntryTypeIcon: View {
 private struct MacEntryTypeForm: View {
     @Bindable var model: MacEntryTypesModel
     @State private var isChoosingIcon = false
+    @State private var iconQuery = ""
     @FocusState private var isNameFocused: Bool
 
     private var form: Binding<MacEntryTypesModel.Form> {
@@ -118,7 +121,10 @@ private struct MacEntryTypeForm: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
-                Button { isChoosingIcon = true } label: {
+                Button {
+                    iconQuery = ""
+                    isChoosingIcon = true
+                } label: {
                     MacEntryTypeIcon(icon: icon).frame(width: 26, height: 26)
                 }
                 .help("Choose Icon")
@@ -169,6 +175,9 @@ private struct MacEntryTypeForm: View {
     }
 
     private var icon: MacSidebarIcon {
+        if let newIcon = form.wrappedValue.newIcon {
+            return .custom(newIcon.imageData, standardIconID: form.wrappedValue.iconID)
+        }
         if let id = form.wrappedValue.customIconUUID, let data = model.session.currentMeta?.customIcons[id] {
             return .custom(data, standardIconID: form.wrappedValue.iconID)
         }
@@ -210,27 +219,41 @@ private struct MacEntryTypeForm: View {
     }
 
     private var iconGrid: some View {
-        ScrollView {
-            LazyVGrid(columns: Array(repeating: GridItem(.fixed(34), spacing: 6), count: 8), spacing: 6) {
-                ForEach(KPEntry.standardIconNames.keys.sorted(), id: \.self) { id in
-                    let isSelected = form.wrappedValue.customIconUUID == nil && form.wrappedValue.iconID == id
-                    Button {
-                        form.wrappedValue.iconID = id
-                        form.wrappedValue.customIconUUID = nil
-                        isChoosingIcon = false
-                    } label: {
-                        StandardIconView(iconID: id)
-                            .font(.title3)
-                            .frame(width: 34, height: 34)
-                            .background(isSelected ? Color.accentColor.opacity(0.2) : .clear, in: RoundedRectangle(cornerRadius: 6))
+        let columns = [GridItem(.adaptive(minimum: 40), spacing: 6)]
+        return VStack(alignment: .leading, spacing: 8) {
+            TextField("Search Icons", text: $iconQuery, prompt: Text("Search Icons"))
+                .labelsHidden()
+                .textFieldStyle(.roundedBorder)
+                .accessibilityIdentifier("type-edit.icon-search")
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    // Standard icons have no names to search.
+                    if iconQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        LazyVGrid(columns: columns, spacing: 6) {
+                            ForEach(KPEntry.standardIconNames.keys.sorted(), id: \.self) { id in
+                                MacIconPickerCell(isSelected: showsStandardIcon(id)) {
+                                    model.useStandardIcon(id)
+                                    isChoosingIcon = false
+                                } content: {
+                                    StandardIconView(iconID: id).font(.title3)
+                                }
+                                .accessibilityIdentifier("type-edit.icon.\(id)")
+                            }
+                        }
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(isSelected ? .isSelected : [])
-                    .accessibilityIdentifier("type-edit.icon.\(id)")
+                    MacIconLibraryGrid(query: iconQuery, columns: columns) {
+                        model.useLibraryIcon($0)
+                        isChoosingIcon = false
+                    }
                 }
             }
-            .padding(12)
         }
-        .frame(width: 344, height: 300)
+        .padding(12)
+        .frame(width: 400, height: 380)
+    }
+
+    private func showsStandardIcon(_ id: Int) -> Bool {
+        let form = form.wrappedValue
+        return form.newIcon == nil && form.customIconUUID == nil && form.iconID == id
     }
 }

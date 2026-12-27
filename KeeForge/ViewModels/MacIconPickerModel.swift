@@ -8,7 +8,10 @@ final class MacIconPickerModel {
     let purpose: Purpose
     /// Nil while a custom icon hides the preselected standard one, which can then be chosen.
     let original: EntryIconSelection?
-    var selection: EntryIconSelection
+    var selection: EntryIconSelection { didSet { libraryIcon = nil } }
+    /// Chosen instead of `selection`; it has to be stored in the database first.
+    var libraryIcon: IconLibrary.Icon?
+    var query = ""
     private(set) var customIcons: [DatabaseViewModel.CustomIcon]
     let standardIconIDs = KPEntry.standardIconNames.keys.sorted()
     let websiteHost: String?
@@ -19,7 +22,9 @@ final class MacIconPickerModel {
     private var downloadTask: Task<Void, Never>?
     private var ended = false
     var canUse: Bool {
-        guard !ended, !isDownloading, selection != original else { return false }
+        guard !ended, !isDownloading else { return false }
+        if libraryIcon != nil { return true }
+        guard selection != original else { return false }
         switch selection {
         case .standard(let id): return standardIconIDs.contains(id)
         case .custom(let id): return customIcons.contains { $0.id == id }
@@ -36,6 +41,17 @@ final class MacIconPickerModel {
         self.customIcons = purpose == .group ? [] : customIcons
         websiteHost = purpose == .entry ? FaviconService.extractDomain(from: websiteURL) : nil
         shownWebsiteHost = isWebsiteURLProtected ? nil : websiteHost
+    }
+
+    private var searchedText: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
+    /// Standard icons have no names to search.
+    var showsStandardIcons: Bool { searchedText.isEmpty }
+    var shownCustomIcons: [DatabaseViewModel.CustomIcon] {
+        searchedText.isEmpty ? customIcons : customIcons.filter { $0.name.localizedStandardContains(searchedText) }
+    }
+    var findsNothing: Bool {
+        showsStandardIcons == false && shownCustomIcons.isEmpty
+            && IconLibrary.Kind.allCases.allSatisfy { IconLibrary.shared.icons($0, matching: query).isEmpty }
     }
 
     func refreshCustomIcons(_ icons: [DatabaseViewModel.CustomIcon]) {

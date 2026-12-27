@@ -19,6 +19,30 @@ final class MacIconPickerModelTests: XCTestCase {
         XCTAssertFalse(model.canUse)
     }
 
+    func testALibraryIconCanBeUsedUntilAnotherIsPicked() throws {
+        let model = MacIconPickerModel(purpose: .group, selection: .standard(iconID: 48))
+        let icon = try XCTUnwrap(IconLibrary.shared.icons(.general).first)
+        model.libraryIcon = icon
+        XCTAssertTrue(model.canUse)
+        model.selection = .standard(iconID: 48)
+        XCTAssertNil(model.libraryIcon)
+        XCTAssertFalse(model.canUse)
+    }
+
+    func testASearchLeavesOutWhatHasNoMatchingName() {
+        let named = DatabaseViewModel.CustomIcon(id: UUID(), data: Data([1]), name: "My Bank")
+        let model = MacIconPickerModel(purpose: .entry, selection: .standard(iconID: 0),
+                                       customIcons: [named, .init(id: UUID(), data: Data([2]))])
+        XCTAssertTrue(model.showsStandardIcons)
+        XCTAssertEqual(model.shownCustomIcons.count, 2)
+        model.query = " bank "
+        XCTAssertFalse(model.showsStandardIcons)
+        XCTAssertEqual(model.shownCustomIcons, [named])
+        XCTAssertFalse(model.findsNothing)
+        model.query = "no such icon"
+        XCTAssertTrue(model.findsNothing)
+    }
+
     func testAProtectedWebsiteKeepsTheDownloadButHidesItsHost() {
         let model = MacIconPickerModel(purpose: .entry, selection: .standard(iconID: 0),
                                        websiteURL: "https://example.com", isWebsiteURLProtected: true)

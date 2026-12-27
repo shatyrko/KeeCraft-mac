@@ -234,7 +234,7 @@ struct DatabaseDraft: Sendable {
         case .setEntryType(let entryID, let type):
             updatedState = try applyEntryTypeChange { try $0.setType(type, ofEntry: entryID) }
         case .saveEntryType(let target, let draft):
-            updatedState = try applyEntryTypeChange { try $0.save(draft, as: target) }
+            updatedState = try applySaveEntryType(draft, as: target)
         case .setHiddenEntryTypes(let ids, let changed):
             updatedState = try applyEntryTypeChange { try $0.setHiddenTypes(ids, changed: changed) }
         case .updateGroup(let groupID, let draft):
@@ -503,6 +503,19 @@ struct DatabaseDraft: Sendable {
             pendingEdits: pendingEdits
         )
         return (base, linked, type)
+    }
+
+    private func applySaveEntryType(
+        _ draft: EntryTypeDraft, as target: EntryTypeSelection
+    ) throws -> (rootGroup: KPGroup, meta: KPMeta) {
+        guard let icon = draft.newIcon else { return try applyEntryTypeChange { try $0.save(draft, as: target) } }
+        let stored = try storingCustomIcon(icon)
+        var draft = draft
+        draft.newIcon = nil
+        draft.customIconUUID = stored.uuid
+        var editor = EntryTypeEditor(root: currentRootGroupStorage, meta: stored.meta, sessionKey: sessionKey)
+        try editor.save(draft, as: target)
+        return (editor.root, editor.meta)
     }
 
     private func applyEntryTypeChange(

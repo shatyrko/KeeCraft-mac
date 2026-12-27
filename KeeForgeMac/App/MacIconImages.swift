@@ -23,6 +23,21 @@ enum MacIconImages {
             .withSymbolConfiguration(configuration)
     }
 
+    /// A symbol in one color, its cut-outs kept, which palette colors would fill.
+    static func symbol(_ name: String, color: NSColor, pointSize: CGFloat, emphasized: Bool) -> NSImage? {
+        guard let glyph = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
+            .withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: pointSize, weight: .regular)
+                .applying(.preferringMonochrome())) else { return nil }
+        let image = NSImage(size: glyph.size, flipped: false) { rect in
+            glyph.draw(in: rect)
+            (emphasized ? NSColor.white : color).set()
+            rect.fill(using: .sourceAtop)
+            return true
+        }
+        image.isTemplate = false
+        return image
+    }
+
     /// Nil when the data does not decode, so the caller falls back to the standard icon.
     static func custom(_ data: Data, size: CGFloat) -> NSImage? {
         guard let image = NSImage(data: data) else { return nil }

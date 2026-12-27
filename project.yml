@@ -258,6 +258,10 @@ targets:
       # AppKit owns Mac startup; the direct overlay inherits these sources.
       - path: KeeForgeMac/App
         excludes: ["README.md", "AGENTS.md"]
+      # Copied as a folder: `IconLibrary` reads its files by path.
+      - path: KeeForgeMac/IconLibrary
+        type: folder
+        buildPhase: resources
       - path: KeeForge/App
         excludes: ["README.md", "AGENTS.md", "KeeForgeApp.swift"]
       - path: KeeForge/Models

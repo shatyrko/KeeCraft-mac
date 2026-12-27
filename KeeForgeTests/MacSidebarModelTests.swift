@@ -75,7 +75,7 @@ final class MacSidebarSnapshotTests: MacSidebarSessionTestCase {
         XCTAssertEqual(library.map(\.title), [DatabaseCollection.allEntries.title, String(localized: "Favorites"),
                                               DatabaseCollection.passwordReport.title])
         XCTAssertEqual(library.map(\.count), [2, 0, nil])
-        XCTAssertEqual(library.map(\.icon), [.symbol("key"), .symbol("star"), .symbol("exclamationmark.shield")])
+        XCTAssertEqual(library.map(\.icon), [.collection(.allEntries), .collection(.favorites), .collection(.passwordReport)])
         XCTAssertEqual(library.map(\.accessibilityIdentifier), ["sidebar.collection.allEntries", "sidebar.collection.favorites",
                                                                  "sidebar.collection.passwordReport"])
 

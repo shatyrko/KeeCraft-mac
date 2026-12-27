@@ -123,6 +123,36 @@ final class MacEntryTypesTests: XCTestCase {
         XCTAssertNil(session.saveError)
     }
 
+    func testATypeKeepsALibraryIconOnceItIsSaved() async throws {
+        let session = try await makeSession(Tree())
+        let icon = try XCTUnwrap(IconLibrary.shared.icons(.general, matching: "beach").first)
+        let model = MacEntryTypesModel(session: session, request: nil, close: {})
+        model.addType()
+        model.useLibraryIcon(icon)
+        XCTAssertNotNil(model.form?.newIcon)
+        model.endForm()
+        XCTAssertEqual(session.currentMeta?.customIcons.count, 0, "Cancel stores nothing")
+
+        for name in ["Trip", "Ferry"] {
+            model.addType()
+            model.form?.name = name
+            model.useLibraryIcon(icon)
+            model.saveForm()
+            XCTAssertNil(model.errorMessage)
+        }
+        XCTAssertEqual(session.currentMeta?.customIcons.count, 1, "The same picture is stored once")
+        let data = try XCTUnwrap(session.currentMeta?.customIcons.values.first)
+        for name in ["Trip", "Ferry"] {
+            let type = try XCTUnwrap(session.allEntryTypes.first { $0.name == name })
+            XCTAssertEqual(model.rows.first { $0.id == type.id }?.icon, .custom(data, standardIconID: 0))
+        }
+
+        model.edit(try XCTUnwrap(session.allEntryTypes.first { $0.name == "Trip" }))
+        model.useStandardIcon(5)
+        model.saveForm()
+        XCTAssertEqual(model.rows.first { $0.title == "Trip" }?.icon, .standard(5))
+    }
+
     func testAReadOnlyDatabaseListsTypesAndRefusesEveryChange() async throws {
         let tree = Tree()
         let session = try await makeSession(tree)

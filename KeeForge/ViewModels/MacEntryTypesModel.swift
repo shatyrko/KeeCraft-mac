@@ -73,6 +73,8 @@ final class MacEntryTypesModel {
         var name = ""
         var iconID = 0
         var customIconUUID: UUID?
+        /// Picked from the library; the database gets it when the form is saved.
+        var newIcon: NewCustomIcon?
         var fields: [FieldRow] = []
 
         init(_ type: EntryType?) {
@@ -97,7 +99,7 @@ final class MacEntryTypesModel {
             let written = fields.filter { $0.key.isEmpty == false || $0.label.trimmingCharacters(in: .whitespaces).isEmpty == false }
             return EntryTypeDraft(
                 name: original.flatMap { $0.displayName == trimmed ? $0.name : nil } ?? trimmed,
-                iconID: iconID, customIconUUID: customIconUUID, fields: written.map(\.storedField)
+                iconID: iconID, customIconUUID: customIconUUID, newIcon: newIcon, fields: written.map(\.storedField)
             )
         }
     }
@@ -133,7 +135,7 @@ final class MacEntryTypesModel {
         let customIcons = session.currentMeta?.customIcons ?? [:]
         return HideableType.collections.map { collection in
             let content = HideableType.collection(collection)
-            return Row(content: content, ownType: nil, title: collection.title, icon: .symbol(collection.systemImage),
+            return Row(content: content, ownType: nil, title: collection.title, icon: .collection(collection),
                        count: counts[collection], isShown: hidden.contains(content.id) == false)
         } + session.allEntryTypes.map { type in
             let content = HideableType.builtIn(type)
@@ -184,6 +186,21 @@ final class MacEntryTypesModel {
         guard let form, canEdit else { return }
         guard perform({ try session.saveEntryType(form.draft, replacing: form.original) }) else { return }
         endForm()
+    }
+
+    func useStandardIcon(_ iconID: Int) {
+        form?.iconID = iconID
+        form?.customIconUUID = nil
+        form?.newIcon = nil
+    }
+
+    func useLibraryIcon(_ icon: IconLibrary.Icon) {
+        do {
+            let png = try CustomIconImage.pngData(from: IconLibrary.shared.data(for: icon))
+            form?.newIcon = NewCustomIcon(uuid: UUID(), imageData: png)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
     }
 
     func endForm() {

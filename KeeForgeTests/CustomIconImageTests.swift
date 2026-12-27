@@ -142,6 +142,18 @@ final class CustomIconImageTests: XCTestCase {
         picker.end()
     }
 
+    func testAChosenLibraryIconIsStoredAsAnImage() async throws {
+        var stored: [Data] = []
+        let model = MacIconPickerModel(purpose: .entry, selection: .standard(iconID: 0))
+        let picker = MacIconPickerController(title: "Icon", model: model, storeImage: { stored.append($0) })
+        model.libraryIcon = try XCTUnwrap(IconLibrary.shared.icons(.logos, matching: "github").first)
+        try await wait { picker.shell.canConfirm }
+        picker.shell.performDefault()
+        try await wait { stored.isEmpty == false }
+        XCTAssertEqual(try decode(try XCTUnwrap(stored.first)).width, 128)
+        picker.end()
+    }
+
     func testTheSessionStoresAnImageOnceAndRefusesWhileReadOnly() async throws {
         let entry = KPEntry(id: UUID(), title: "Mail")
         let session = try await TestDatabaseSupport.makeUnlockedSession(
