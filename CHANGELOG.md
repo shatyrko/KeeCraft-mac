@@ -28,6 +28,7 @@
 
 ### Changes
 
+- On Mac, the toolbar is laid out like in Notes: search is at the right edge of the window and just says Search, the sidebar button is at the sidebar's right edge, and New Entry is at the entry list's.
 - Password strength now recognizes common passwords, words, names, letter swaps such as `P@ssw0rd`, keyboard runs, sequences, repeats and dates, and rates them like KeePassXC does. `Password123!` used to count as good and is now very weak.
 - On Mac, an open database shows another program's save at once, for example when a sync tool brings in a new version. Your selection, search and scroll position stay. With unsaved changes or an editor open, KeeForge waits until you are done. If the master key was changed elsewhere, KeeForge keeps showing the version you have and asks you to lock and unlock.
 - "Merge Changes" now also works when the two copies hold different attachments, for example after another KeePass app attached a file. Every attachment keeps its own contents, including files in entry history and files you just added. Before, such a merge was refused.

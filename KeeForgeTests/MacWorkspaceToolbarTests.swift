@@ -9,11 +9,11 @@ final class MacWorkspaceToolbarTests: XCTestCase {
         let (toolbar, window, splitView) = try await makeToolbarAndSplitView()
         defer { window.close() }
         XCTAssertEqual(toolbar.toolbar.items.map(\.itemIdentifier.rawValue), [
-            "sidebar.left", "workspace.sidebar-separator", "workspace.search", "entry-list.add-entry",
-            "entry-list.add-entry-of-type", "database.read-only-indicator", "workspace.list-separator",
+            NSToolbarItem.Identifier.flexibleSpace.rawValue, "sidebar.left", "workspace.sidebar-separator",
+            NSToolbarItem.Identifier.flexibleSpace.rawValue, "entry-list.add-entry", "entry-list.add-entry-of-type", "database.read-only-indicator", "workspace.list-separator",
             NSToolbarItem.Identifier.flexibleSpace.rawValue, "workspace.database-title",
             NSToolbarItem.Identifier.flexibleSpace.rawValue, "workspace.database-status",
-            "database-details.button", "database.cloud-sync-now", "lock.button",
+            "database-details.button", "database.cloud-sync-now", "lock.button", "workspace.search",
         ])
         let statusInsets = toolbar.statusLineView.edgeInsets
         XCTAssertGreaterThanOrEqual(min(statusInsets.left, statusInsets.right), 8,
@@ -21,7 +21,7 @@ final class MacWorkspaceToolbarTests: XCTestCase {
         XCTAssertNil(toolbar.items[NSToolbarItem.Identifier("settings.button")], "App Settings is ⌘, and the app menu")
         let separators = [MacWorkspaceToolbar.Item.sidebarSeparator, MacWorkspaceToolbar.Item.listSeparator]
             .compactMap { toolbar.items[$0] as? NSTrackingSeparatorToolbarItem }
-        XCTAssertEqual(separators.map(\.dividerIndex), [0, 1], "Search and New Entry sit over the entry list")
+        XCTAssertEqual(separators.map(\.dividerIndex), [0, 1], "New Entry sits over the entry list, search over the detail")
         XCTAssertTrue(separators.allSatisfy { $0.splitView === splitView })
         XCTAssertNil(toolbar.items[NSToolbarItem.Identifier("sort.menu")], "Sort moved to the list header")
         XCTAssertNil(toolbar.items[NSToolbarItem.Identifier("entry-detail.edit")], "Edit is in the detail header")
@@ -41,8 +41,7 @@ final class MacWorkspaceToolbarTests: XCTestCase {
             XCTAssertEqual(item.menuFormRepresentation?.title, localized(label), identifier)
             XCTAssertFalse(item.isNavigational, identifier)
         }
-        XCTAssertEqual(toolbar.searchItem.searchField.placeholderString,
-                       String(localized: "Search \(toolbar.session.databaseDisplayName)"))
+        XCTAssertEqual(toolbar.searchItem.searchField.placeholderString, String(localized: "Search"))
         XCTAssertNotEqual(toolbar.session.databaseDisplayName, "")
         XCTAssertFalse(toolbar.toolbar.allowsUserCustomization)
     }
@@ -121,7 +120,7 @@ final class MacWorkspaceToolbarTests: XCTestCase {
         XCTAssertTrue(statusItems.allSatisfy(\.isHidden))
     }
 
-    func testHidingTheSidebarShortensThePlaceholderAndFlipsTheToggle() async throws {
+    func testHidingTheSidebarFlipsTheToggleAndMovesItToTheWindowControls() async throws {
         let presentation = MacWorkspacePresentation()
         let (toolbar, window, _) = try await makeToolbarAndSplitView(presentation: presentation)
         defer { window.close() }
@@ -129,12 +128,16 @@ final class MacWorkspaceToolbarTests: XCTestCase {
         let fullName = String(localized: "Search \(toolbar.session.databaseDisplayName)")
         let toggle = try XCTUnwrap(toolbar.items[MacWorkspaceToolbar.Item.toggleSidebar])
         await Task { @MainActor in }.value
-        XCTAssertEqual(field.placeholderString, fullName)
-        XCTAssertEqual(field.accessibilityLabel(), fullName)
+        let space = try XCTUnwrap(toolbar.toolbar.items.first)
+        XCTAssertEqual(space.itemIdentifier, .flexibleSpace)
+        XCTAssertFalse(space.isHidden, "The toggle is at the sidebar's right edge")
+        XCTAssertEqual(field.placeholderString, String(localized: "Search"))
+        XCTAssertEqual(field.accessibilityLabel(), fullName, "The label names the database")
         XCTAssertEqual(toggle.toolTip, String(localized: "Hide Sidebar"))
 
         presentation.isSidebarCollapsed = true
         await Task { @MainActor in }.value
+        XCTAssertTrue(space.isHidden, "The toggle is beside the window controls")
         XCTAssertEqual(field.placeholderString, String(localized: "Search"))
         XCTAssertEqual(field.accessibilityLabel(), fullName, "The label still names the database")
         for title in [toggle.label, toggle.toolTip, toggle.view?.toolTip, toggle.view?.accessibilityLabel(),
@@ -144,37 +147,30 @@ final class MacWorkspaceToolbarTests: XCTestCase {
 
         presentation.isSidebarCollapsed = false
         await Task { @MainActor in }.value
-        XCTAssertEqual(field.placeholderString, fullName)
+        XCTAssertFalse(space.isHidden)
         XCTAssertEqual(toggle.toolTip, String(localized: "Hide Sidebar"))
     }
 
-    func testTheSearchFieldFitsTheListAndTheStatusIsPlainText() async throws {
+    func testTheSearchFieldFitsTheDetailAndTheStatusIsPlainText() async throws {
         let (toolbar, window) = try await makeToolbar()
         defer { window.close() }
-        XCTAssertEqual(MacWorkspaceToolbar.searchFieldWidth(listWidth: 320, isSidebarCollapsed: false), 216)
-        XCTAssertEqual(MacWorkspaceToolbar.searchFieldWidth(listWidth: 260, isSidebarCollapsed: false), 156,
-                       "Search and New Entry fit the list's minimum width")
-        XCTAssertEqual(MacWorkspaceToolbar.searchFieldWidth(listWidth: 400, isSidebarCollapsed: true), 156,
-                       "Beside the window controls and the sidebar toggle, the same field as beside a shown sidebar")
-        XCTAssertEqual(MacWorkspaceToolbar.searchFieldWidth(listWidth: 260, isSidebarCollapsed: true), 90,
-                       "Too narrow for a field: the system collapses it to an icon")
-        XCTAssertEqual(
-            MacWorkspaceToolbar.searchFieldWidth(listWidth: MacWorkspaceSplitViewController.collapsedListMinimumThickness,
-                                                 isSidebarCollapsed: true),
-            MacWorkspaceToolbar.searchFieldWidth(listWidth: MacWorkspaceSplitViewController.listMinimumThickness,
-                                                 isSidebarCollapsed: false),
-            "The list a hidden sidebar widens holds the field a shown sidebar leaves")
+        XCTAssertEqual(MacWorkspaceToolbar.searchFieldWidth(detailWidth: 520, isSidebarCollapsed: false), 220)
+        XCTAssertEqual(MacWorkspaceToolbar.searchFieldWidth(detailWidth: 280, isSidebarCollapsed: false), 160,
+                       "The narrowest detail keeps a field and room for the database's name")
+        XCTAssertEqual(MacWorkspaceToolbar.searchFieldWidth(detailWidth: 440, isSidebarCollapsed: true), 180,
+                       "Beside the status and its buttons")
+        XCTAssertEqual(MacWorkspaceToolbar.searchFieldWidth(detailWidth: 280, isSidebarCollapsed: true), 140)
         let splitView = try XCTUnwrap(window.contentView as? NSSplitView)
         splitView.setPosition(200, ofDividerAt: 0)
         splitView.setPosition(500, ofDividerAt: 1)
         await Task { @MainActor in }.value
         XCTAssertEqual(toolbar.searchItem.preferredWidthForSearchField,
-                       MacWorkspaceToolbar.searchFieldWidth(listWidth: splitView.arrangedSubviews[1].frame.width,
+                       MacWorkspaceToolbar.searchFieldWidth(detailWidth: splitView.arrangedSubviews[2].frame.width,
                                                             isSidebarCollapsed: false))
         XCTAssertEqual(toolbar.items[MacWorkspaceToolbar.Item.databaseStatus]?.isBordered, false)
     }
 
-    func testTheDatabaseNameIsPlainAndCentredOverTheDetail() async throws {
+    func testTheDatabaseNameIsPlainAndCentredBesideSearch() async throws {
         let (toolbar, window) = try await makeToolbar()
         defer { window.close() }
         await Task { @MainActor in }.value
@@ -196,8 +192,8 @@ final class MacWorkspaceToolbarTests: XCTestCase {
         window.contentView = host
         view.layout()
         let title = view.convert(view.titleField.frame, to: nil)
-        let column = detail.convert(detail.bounds, to: nil)
-        XCTAssertEqual(title.midX, column.midX, accuracy: 1, "Centred on the detail column, not on the item")
+        XCTAssertEqual(title.midX, view.convert(view.bounds, to: nil).midX, accuracy: 1,
+                       "Centred on the item, which the spaces centre between the list and search")
         XCTAssertGreaterThan(view.titleField.frame.width, ceil(view.titleField.intrinsicContentSize.width), "Never truncated")
         XCTAssertFalse(view.clipsToBounds)
     }
@@ -235,15 +231,15 @@ final class MacWorkspaceToolbarTests: XCTestCase {
 
         detail.frame = NSRect(x: 500, y: 0, width: 580, height: 650)
         view.layout()
-        let column = detail.convert(detail.bounds, to: nil)
         var title = view.convert(view.titleField.frame, to: nil)
         var pill = view.convert(view.readOnlyButton.frame, to: nil)
         XCTAssertGreaterThan(pill.minX, title.minX)
-        XCTAssertEqual((title.minX + 8 + pill.maxX) / 2, column.midX, accuracy: 1, "The name and Read-Only centre together")
+        XCTAssertEqual((title.minX + 8 + pill.maxX) / 2, view.convert(view.bounds, to: nil).midX, accuracy: 1, "The name and Read-Only centre together")
         XCTAssertGreaterThan(view.titleField.frame.width, ceil(view.titleField.intrinsicContentSize.width))
 
         view.titleField.stringValue = String(repeating: "Household Finances ", count: 6)
         detail.frame = NSRect(x: 600, y: 0, width: 300, height: 650)
+        view.frame = NSRect(x: 670, y: 650, width: 40, height: 28)
         view.layout()
         let narrow = detail.convert(detail.bounds, to: nil)
         title = view.convert(view.titleField.frame, to: nil)
@@ -252,7 +248,7 @@ final class MacWorkspaceToolbarTests: XCTestCase {
         XCTAssertEqual(view.readOnlyButton.frame.width, ceil(view.readOnlyButton.intrinsicContentSize.width),
                        "Read-Only never truncates")
         XCTAssertGreaterThanOrEqual(title.minX, narrow.minX)
-        XCTAssertLessThanOrEqual(pill.maxX, narrow.maxX)
+        XCTAssertLessThanOrEqual(pill.maxX, 780, "As far from the items on the right as from the list")
     }
 
     func testNewEntryIsOneButtonThatCreatesAnEntry() async throws {

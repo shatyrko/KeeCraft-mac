@@ -78,8 +78,8 @@ final class MacWorkspaceSplitViewController: NSSplitViewController {
     private var appliesDefaultWidths = true
     static let listMinimumThickness: CGFloat = 260
     static let listMaximumThickness: CGFloat = 460
-    /// With the sidebar hidden the list also holds the window controls and the toggle (about 140 pt on macOS 27),
-    /// so it keeps the room search has beside a shown sidebar; any less and the system collapses search to an icon.
+    /// With the sidebar hidden the list also holds the window controls and the toggle (about 140 pt on macOS 27)
+    /// beside New Entry and its menu.
     static let collapsedListMinimumThickness: CGFloat = listMinimumThickness + 140
 
     /// Each database keeps its own widths and collapse state; nil keeps the layout unsaved.

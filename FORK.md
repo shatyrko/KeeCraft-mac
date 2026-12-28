@@ -32,6 +32,7 @@ For the official app, use the App Store or the upstream releases.
   the other KeePass placeholders.
 - Favorites, deleting old versions, own images as icons, and a manual order.
 - A searchable library of color icons and logos, and colored sidebar rows (Mac).
+- A toolbar laid out like in Notes, with search on the right (Mac).
 - Entry types in the sidebar, shared with KeePassWM, with own types.
 - SSH keys with a passphrase, a question before the SSH agent signs, Auto-Type,
   and Large Type that fills the screen, also from the password generator.

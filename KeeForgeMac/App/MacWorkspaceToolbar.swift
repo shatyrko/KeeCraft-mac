@@ -22,15 +22,16 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
         static let listSeparator = NSToolbarItem.Identifier("workspace.list-separator")
     }
 
-    /// The boards' layout: the sidebar toggle over the sidebar, search, New
-    /// Entry and its menu of types (the glasses in a read-only database) over the entry list, between
-    /// the split's tracking separators, and the database's name centred over the
-    /// detail, whose header has Edit. The status card's line and buttons join the
+    /// The layout of Notes: the sidebar toggle at the sidebar's right edge, New
+    /// Entry and its menu of types (the glasses in a read-only database) at the entry list's, between
+    /// the split's tracking separators, and search at the window's right edge, over the
+    /// detail. The database's name has the room between. The status card's line and buttons join the
     /// detail only while the sidebar is hidden.
     static let itemIdentifiers: [NSToolbarItem.Identifier] = [
-        Item.toggleSidebar, Item.sidebarSeparator, Item.search, Item.add, Item.addOfType, Item.readOnly, Item.listSeparator,
+        .flexibleSpace, Item.toggleSidebar, Item.sidebarSeparator,
+        .flexibleSpace, Item.add, Item.addOfType, Item.readOnly, Item.listSeparator,
         .flexibleSpace, Item.title, .flexibleSpace,
-        Item.databaseStatus, Item.databaseSettings, Item.syncNow, Item.lock,
+        Item.databaseStatus, Item.databaseSettings, Item.syncNow, Item.lock, Item.search,
     ]
     static let statusItemIdentifiers: [NSToolbarItem.Identifier] = [
         Item.databaseStatus, Item.databaseSettings, Item.syncNow, Item.lock,
@@ -45,8 +46,7 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
     private let presentation: MacWorkspacePresentation
     private let observation = MacObservation()
     private var controls: [NSControl] = []
-    private weak var listPane: NSView?
-    private var listFrameObserver: NSObjectProtocol?
+    private weak var detailPane: NSView?
     private var detailFrameObserver: NSObjectProtocol?
     private var isSidebarCollapsed = false
 
@@ -69,9 +69,7 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
     }
 
     isolated deinit {
-        for observer in [listFrameObserver, detailFrameObserver].compactMap(\.self) {
-            NotificationCenter.default.removeObserver(observer)
-        }
+        detailFrameObserver.map(NotificationCenter.default.removeObserver)
     }
 
     /// The toolbar's buttons after the search field, in toolbar order, for the window's key-view loop.
@@ -95,6 +93,17 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
         willBeInsertedIntoToolbar flag: Bool
     ) -> NSToolbarItem? {
         items[itemIdentifier]
+    }
+
+    func toolbarWillAddItem(_ notification: Notification) {
+        // The toolbar makes its spaces itself, after a saved hidden sidebar was already applied.
+        Task { @MainActor [weak self] in self?.updateSidebarSpace() }
+    }
+
+    /// With the sidebar hidden, the toggle follows the window controls.
+    private func updateSidebarSpace() {
+        guard let space = toolbar.items.first, space.itemIdentifier == .flexibleSpace else { return }
+        if space.isHidden != isSidebarCollapsed { space.isHidden = isSidebarCollapsed }
     }
 
     // MARK: - Search
@@ -149,6 +158,7 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
         enable(Item.lock, state.status.canLock)
         for identifier in Self.statusItemIdentifiers { items[identifier]?.isHidden = state.isSidebarCollapsed == false }
         isSidebarCollapsed = state.isSidebarCollapsed
+        updateSidebarSpace()
         updateSearchFieldWidth()
         if state.status.offersSyncNow == false { items[Item.syncNow]?.isHidden = true }
         statusLineView.update(state.status.line, short: true)
@@ -159,11 +169,7 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
         titleView.readOnlyButton.isHidden = state.isReadOnly == false
         titleView.needsLayout = true
         updateSidebarToggle(isSidebarCollapsed: state.isSidebarCollapsed)
-        let placeholder = Self.searchPlaceholder(databaseName: state.databaseName, isSidebarCollapsed: state.isSidebarCollapsed)
-        if searchItem.searchField.placeholderString != placeholder {
-            searchItem.searchField.placeholderString = placeholder
-        }
-        let searchLabel = Self.searchPlaceholder(databaseName: state.databaseName, isSidebarCollapsed: false)
+        let searchLabel = String(localized: "Search \(state.databaseName)")
         if searchItem.searchField.accessibilityLabel() != searchLabel {
             searchItem.searchField.setAccessibilityLabel(searchLabel)
         }
@@ -172,22 +178,16 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
         }
     }
 
-    /// The search field takes what the list column leaves beside New Entry and its menu (and,
-    /// with the sidebar hidden, the window controls and the sidebar toggle), so
-    /// focusing it never pushes the list separator and it stays a field.
-    static func searchFieldWidth(listWidth: CGFloat, isSidebarCollapsed: Bool) -> CGFloat {
-        let neighbours: CGFloat = isSidebarCollapsed ? 140 + 72 : 72
-        return min(max(listWidth - neighbours - 32, 90), 260)
+    /// The search field leaves the detail column room for the database's name (and, with the
+    /// sidebar hidden, for the status and its buttons), so it stays a field in a narrow column.
+    static func searchFieldWidth(detailWidth: CGFloat, isSidebarCollapsed: Bool) -> CGFloat {
+        let neighbours: CGFloat = isSidebarCollapsed ? 260 : 120
+        return min(max(detailWidth - neighbours, 140), 220)
     }
 
     private func updateSearchFieldWidth() {
-        let width = Self.searchFieldWidth(listWidth: listPane?.frame.width ?? 320, isSidebarCollapsed: isSidebarCollapsed)
+        let width = Self.searchFieldWidth(detailWidth: detailPane?.frame.width ?? 440, isSidebarCollapsed: isSidebarCollapsed)
         if searchItem.preferredWidthForSearchField != width { searchItem.preferredWidthForSearchField = width }
-    }
-
-    /// The narrower field beside the window controls drops the name (SidebarHidden board); its label keeps it.
-    static func searchPlaceholder(databaseName: String, isSidebarCollapsed: Bool) -> String {
-        isSidebarCollapsed ? String(localized: "Search") : String(localized: "Search \(databaseName)")
     }
 
     static func sidebarToggleLabel(isSidebarCollapsed: Bool) -> String {
@@ -292,8 +292,8 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
                   target: self, action: #selector(showNewEntryMenu(_:)))
 
         searchItem.label = String(localized: "Search")
-        let detailPane = splitView.arrangedSubviews.count > 2 ? splitView.arrangedSubviews[2] : nil
-        titleView.centerReference = detailPane
+        detailPane = splitView.arrangedSubviews.count > 2 ? splitView.arrangedSubviews[2] : nil
+        titleView.column = detailPane
         titleView.readOnlyButton.target = self
         titleView.readOnlyButton.action = #selector(explainReadOnly(_:))
         detailPane?.postsFrameChangedNotifications = true
@@ -301,7 +301,10 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
             detailFrameObserver = NotificationCenter.default.addObserver(
                 forName: NSView.frameDidChangeNotification, object: detailPane, queue: .main
             ) { [weak self] _ in
-                MainActor.assumeIsolated { self?.titleView.needsLayout = true }
+                MainActor.assumeIsolated {
+                    self?.titleView.needsLayout = true
+                    self?.updateSearchFieldWidth()
+                }
             }
         }
         let titleItem = NSToolbarItem(itemIdentifier: Item.title)
@@ -311,17 +314,7 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
         titleItem.label = String(localized: "Database")
         items[Item.title] = titleItem
 
-        listPane = splitView.arrangedSubviews.count > 1 ? splitView.arrangedSubviews[1] : nil
-        listPane?.postsFrameChangedNotifications = true
-        if let listPane {
-            listFrameObserver = NotificationCenter.default.addObserver(
-                forName: NSView.frameDidChangeNotification, object: listPane, queue: .main
-            ) { [weak self] _ in
-                MainActor.assumeIsolated { self?.updateSearchFieldWidth() }
-            }
-        }
-        searchItem.searchField.placeholderString = Self.searchPlaceholder(databaseName: session.databaseDisplayName,
-                                                                          isSidebarCollapsed: false)
+        searchItem.searchField.placeholderString = String(localized: "Search")
         searchItem.searchField.toolTip = String(localized: "Finds text in all fields except passwords and protected custom fields. To search one field: user:, title:, url:, notes:, tag:, group:, field:. Also is:expired, is:favorite, has:code. A minus in front leaves matches out.")
         searchItem.searchField.delegate = self
         searchItem.searchField.target = self
@@ -361,10 +354,10 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
 }
 
 /// The database's name in the toolbar, between flexible spaces, followed by
-/// Read-Only in a read-only database (ReadOnly board). The status items pull
-/// that centre off the detail column's, so the pair is drawn at the column's
-/// centre instead (Main and SidebarHidden boards), past the small view's
-/// bounds, which do not clip. A narrow column truncates the name first.
+/// Read-Only in a read-only database (ReadOnly board). The spaces centre the
+/// small view between the detail column's left edge and the items on the right.
+/// The pair is drawn around that centre, past the view's bounds, which do not
+/// clip. A narrow column truncates the name first.
 final class MacToolbarTitleView: NSView {
     static let readOnlyIdentifier = "toolbar.title.read-only"
     static let readOnlyTint = MacStatusPalette.warning
@@ -373,7 +366,8 @@ final class MacToolbarTitleView: NSView {
 
     let titleField = NSTextField(labelWithString: "")
     let readOnlyButton: NSButton
-    weak var centerReference: NSView?
+    /// The detail column, whose left edge the name stays clear of.
+    weak var column: NSView?
 
     init() {
         let label = String(localized: "Read-Only")
@@ -410,7 +404,7 @@ final class MacToolbarTitleView: NSView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-    /// Moving with the toolbar's items moves the column's centre in this view.
+    /// Moving with the toolbar's items changes the room for the name.
     override func setFrameOrigin(_ newOrigin: NSPoint) {
         super.setFrameOrigin(newOrigin)
         needsLayout = true
@@ -426,11 +420,11 @@ final class MacToolbarTitleView: NSView {
         let size = titleField.intrinsicContentSize
         let pill = readOnlyButton.isHidden ? .zero : readOnlyButton.intrinsicContentSize
         let pillWidth = readOnlyButton.isHidden ? 0 : ceil(pill.width) + Self.gap
-        var midX = bounds.midX
+        let midX = bounds.midX
         var available = CGFloat.greatestFiniteMagnitude
-        if let reference = centerReference, reference.window != nil, reference.window === window {
-            midX = convert(NSPoint(x: reference.bounds.midX, y: 0), from: reference).x
-            available = reference.bounds.width - 2 * Self.margin
+        if let column, column.window != nil, column.window === window {
+            // The same room on both sides, so the name stays clear of the items on the right too.
+            available = 2 * (midX - convert(NSPoint(x: column.bounds.minX, y: 0), from: column).x - Self.margin)
         }
         // In the toolbar the measured width clipped the last glyph; centred slack keeps it.
         let titleWidth = max(min(ceil(size.width) + 16, available - pillWidth), 0)
