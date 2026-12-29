@@ -4,8 +4,9 @@ import Observation
 
 @MainActor @Observable
 final class MacWorkspacePresentation {
-    /// The inline entry editor in the detail column. While it is open the lists, search, New
-    /// Entry and the commands that would leave it are frozen (`freezesWorkspace`).
+    /// The inline entry editor in the detail column. While it is open the sidebar, New Entry and
+    /// the commands that would leave it are frozen (`freezesWorkspace`). Search and the entry list
+    /// go on: picking another entry there asks the editor to close (`MacEntryEditorSession.leave`).
     private(set) var entryEditor: MacEntryEditorSession? {
         didSet {
             if entryEditor == nil {
@@ -20,6 +21,8 @@ final class MacWorkspacePresentation {
     /// list is, instead of revealing it in its group.
     private(set) var selectsCreatedEntryInPlace = false
     var entryIconID: UUID?
+    /// Secure notes are shown as the Markdown that is saved, in the page and in the editor.
+    var showsNoteSource = false
     var groupEditor: GroupEditViewModel?
     var isShowingNewGroupSheet = false
     var newGroupName = ""
@@ -149,7 +152,11 @@ final class MacWorkspacePresentation {
     /// the selection, and the column goes back to the detail.
     private func finishEntryEditor(_ completion: EntryEditCompletion, in database: DatabaseViewModel) {
         guard let editor = entryEditor else { return }
-        if case .created(let entryID) = completion { showCreatedEntry(entryID, in: database) }
+        if let next = editor.nextEntryID, database.entry(withID: next) != nil {
+            database.workspace.selectedEntryID = next
+        } else if case .created(let entryID) = completion {
+            showCreatedEntry(entryID, in: database)
+        }
         if case .edit(let entryID) = editor.form.mode, database.workspace.selectedEntryID == entryID,
            database.entry(withID: entryID) == nil {
             database.workspace.selectedEntryID = nil
@@ -179,7 +186,7 @@ final class MacWorkspacePresentation {
         return .newEntry
     }
 
-    /// The lists, search and New Entry are disabled while a save runs or the editor is open,
+    /// The sidebar and New Entry are disabled while a save runs or the editor is open,
     /// so neither can change the selection out from under them.
     func freezesWorkspace(_ session: DatabaseViewModel) -> Bool {
         session.isSaving || currentEntryEditor(in: session) != nil
@@ -403,6 +410,7 @@ final class MacWorkspacePresentation {
         closeEntryEditor()
         closeEntryHistory()
         entryIconID = nil
+        showsNoteSource = false
         groupEditor = nil
         dismissNewGroup()
         pendingDeletion = nil

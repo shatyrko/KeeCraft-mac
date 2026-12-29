@@ -17,6 +17,14 @@ final class MacEntryEditorSession {
     var hasFocusedTitle = false
     /// Where a secure note's text takes the insertion point, and the focus instead of the title.
     @ObservationIgnored var noteInsertion: Int?
+    /// The formatted text of a secure note, which the toolbar's format buttons act on.
+    let noteModel = MacNoteEditorModel()
+    /// Cancel with unsaved changes: the editor asks before it drops them.
+    var asksToDiscard = false
+    /// The entry picked in the list while this one has unsaved changes: the editor asks what to do with them.
+    var entryAskedFor: UUID?
+    /// The entry to show once the editor has closed, instead of the edited one.
+    @ObservationIgnored private(set) var nextEntryID: UUID?
     private(set) var isPasswordVisible: Bool
     private(set) var isTOTPSecretVisible: Bool
     private(set) var revealedCustomFieldIDs: Set<UUID> = []
@@ -102,6 +110,34 @@ final class MacEntryEditorSession {
     func discard(resuming request: DatabaseViewModel.PendingLockRequest? = nil) {
         concealAll()
         coordinator.discard(resuming: request, onComplete: onComplete)
+    }
+
+    /// Cancel: closes a form without changes and asks about any other.
+    func cancel() {
+        guard isPresentingChild == false, coordinator.isSavingInProgress == false else { return }
+        if form.isDirty { asksToDiscard = true } else { discard() }
+    }
+
+    /// Another entry was picked in the list: a form without changes gives way, any other asks first.
+    func leave(for entryID: UUID) {
+        if case .edit(entryID) = form.mode { return }
+        guard isPresentingChild == false, coordinator.isSavingInProgress == false, coordinator.pendingLockRequest == nil else { return }
+        if form.isDirty || attachmentLoads.isLoading { entryAskedFor = entryID } else { discard(opening: entryID) }
+    }
+
+    func discard(opening entryID: UUID) {
+        nextEntryID = entryID
+        discard()
+    }
+
+    /// A save that fails keeps the editor open, and a later one stays on this entry.
+    func save(opening entryID: UUID) {
+        nextEntryID = entryID
+        let save = save()
+        Task { [weak self] in
+            await save.value
+            self?.nextEntryID = nil
+        }
     }
 
     /// A lock or window close is waiting on the editor. Returns whether the view closes its child

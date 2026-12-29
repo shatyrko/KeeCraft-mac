@@ -327,7 +327,8 @@ final class MacNoteTextView: NSTextView {
         view.usesRuler = false
         view.allowsUndo = false
         view.drawsBackground = false
-        view.isVerticallyResizable = true
+        // SwiftUI sets the height; a view that also sets its own ends up below its place.
+        view.isVerticallyResizable = false
         view.isHorizontallyResizable = false
         // Notes hold secrets: nothing may rewrite what was typed.
         view.isAutomaticQuoteSubstitutionEnabled = false
@@ -618,22 +619,26 @@ final class MacNoteTextView: NSTextView {
 
     /// Bare addresses open like links without becoming ones in the Markdown.
     private func markLinks(in range: NSRange) {
-        guard let storage = textStorage, range.length > 0 else { return }
+        guard let storage = textStorage else { return }
+        Self.markLinks(in: storage, range)
+    }
+
+    /// Bare addresses open like links, without becoming links of the note.
+    static func markLinks(in storage: NSMutableAttributedString, _ range: NSRange) {
+        guard range.length > 0 else { return }
+        func isCode(at location: Int) -> Bool {
+            if case .code = (storage.attribute(.noteParagraph, at: location, effectiveRange: nil) as? MacNoteParagraph)?.kind { return true }
+            return MarkdownNote.Style(rawValue: storage.attribute(.noteStyle, at: location, effectiveRange: nil) as? Int ?? 0).contains(.code)
+        }
         storage.enumerateAttribute(.noteLink, in: range) { value, part, _ in
             if value == nil { storage.removeAttribute(.link, range: part) }
         }
         let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
         detector?.enumerateMatches(in: storage.string, range: range) { match, _, _ in
-            guard let match, let url = match.url, self.isCode(at: match.range.location) == false, MacNoteStyle.openableURL(url.absoluteString) != nil,
+            guard let match, let url = match.url, isCode(at: match.range.location) == false, MacNoteStyle.openableURL(url.absoluteString) != nil,
                   storage.attribute(.noteLink, at: match.range.location, effectiveRange: nil) == nil else { return }
             storage.addAttribute(.link, value: url, range: match.range)
         }
-    }
-
-    private func isCode(at location: Int) -> Bool {
-        if case .code = paragraph(at: location).kind { return true }
-        let style = textStorage?.attribute(.noteStyle, at: location, effectiveRange: nil) as? Int ?? 0
-        return MarkdownNote.Style(rawValue: style).contains(.code)
     }
 
     // MARK: Paragraph commands
@@ -663,6 +668,7 @@ final class MacNoteTextView: NSTextView {
                 copy.setAttributes(MacNoteStyle.attributes(paragraph, isCode ? [] : style, link: isCode ? nil : link), range: piece)
             }
         }
+        Self.markLinks(in: copy, NSRange(location: 0, length: copy.length))
         replace(range, with: copy, select: selectedRange())
     }
 

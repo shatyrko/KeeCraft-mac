@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 import UniformTypeIdentifiers
 
 /// Window-bound file panels; ending a request rejects any late URL.
@@ -82,13 +83,28 @@ final class MacFilePanels: MacFilePanelPresenting {
         return await save(suggestedName, types: [type])
     }
 
-    private func save(_ name: String, types: [UTType]) async -> URL? {
+    /// The save panel with a note's export options under it.
+    func saveNote(suggestedName: String, as format: MacNoteExportFormat, form: MacNoteExporter.Form) async -> URL? {
+        let validator = MacNoteExportValidator(form: form)
+        let options = NSHostingView(rootView: MacNoteExportForm(form: form, format: format))
+        options.frame.size = options.fittingSize
+        let url = await save(suggestedName, types: [format.contentType]) { panel in
+            panel.accessoryView = options
+            panel.delegate = validator
+        }
+        // The panel does not own its delegate.
+        withExtendedLifetime(validator) {}
+        return url
+    }
+
+    private func save(_ name: String, types: [UTType], configure: (NSSavePanel) -> Void = { _ in }) async -> URL? {
         guard activePanel == nil else { return nil }
         let token = generation
         let panel = NSSavePanel()
         panel.nameFieldStringValue = name
         panel.allowedContentTypes = types
         panel.canCreateDirectories = true
+        configure(panel)
         activePanel = panel
         let result = await presentSave(panel, window.map(MacWorkspaceAlerts.topmostSheet))
         guard token == generation else { return nil }

@@ -20,7 +20,7 @@ struct MacWorkspaceDetailColumn: View {
     private var selectionDetail: some View {
         Group {
             if let editor = presentation.currentEntryEditor(in: viewModel) {
-                MacEntryEditorView(session: editor, viewModel: viewModel)
+                MacEntryEditorView(session: editor, viewModel: viewModel, showsNoteSource: presentation.showsNoteSource)
                     .id(editor.id)
             } else if let summary = MacEntrySelectionSummary.make(session: viewModel) {
                 MacEntrySelectionSummaryView(summary: summary, viewModel: viewModel, presentation: presentation)

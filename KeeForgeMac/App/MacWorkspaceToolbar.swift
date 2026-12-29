@@ -17,21 +17,32 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
         static let syncNow = NSToolbarItem.Identifier("database.cloud-sync-now")
         static let lock = NSToolbarItem.Identifier("lock.button")
         static let search = NSToolbarItem.Identifier("workspace.search")
-        static let title = NSToolbarItem.Identifier("workspace.database-title")
+        static let sort = NSToolbarItem.Identifier("entry-list.sort")
+        static let noteFormat = NSToolbarItem.Identifier("note.format")
+        static let noteChecklist = NSToolbarItem.Identifier("note.checklist")
+        static let noteTable = NSToolbarItem.Identifier("note.table")
+        static let noteLink = NSToolbarItem.Identifier("note.link")
+        static let noteSource = NSToolbarItem.Identifier("note.source")
+        static let favorite = NSToolbarItem.Identifier("entry-detail.favorite")
+        static let exportNote = NSToolbarItem.Identifier("note.export")
+        static let edit = NSToolbarItem.Identifier("entry-detail.edit")
+        static let cancelEdit = NSToolbarItem.Identifier("entry-edit.cancel")
+        static let saveEdit = NSToolbarItem.Identifier("entry-edit.save")
         static let sidebarSeparator = NSToolbarItem.Identifier("workspace.sidebar-separator")
         static let listSeparator = NSToolbarItem.Identifier("workspace.list-separator")
     }
 
-    /// The layout of Notes: the sidebar toggle at the sidebar's right edge, New
+    /// The layout of Notes: the sidebar toggle at the sidebar's right edge, Sort, New
     /// Entry and its menu of types (the glasses in a read-only database) at the entry list's, between
-    /// the split's tracking separators, and search at the window's right edge, over the
-    /// detail. The database's name has the room between. The status card's line and buttons join the
-    /// detail only while the sidebar is hidden.
+    /// the split's tracking separators, and over the detail a note's format buttons, what the entry
+    /// or its editor offers, and search at the window's right edge. The status card's line and
+    /// buttons join the detail only while the sidebar is hidden.
     static let itemIdentifiers: [NSToolbarItem.Identifier] = [
         .flexibleSpace, Item.toggleSidebar, Item.sidebarSeparator,
-        .flexibleSpace, Item.add, Item.addOfType, Item.readOnly, Item.listSeparator,
-        .flexibleSpace, Item.title, .flexibleSpace,
-        Item.databaseStatus, Item.databaseSettings, Item.syncNow, Item.lock, Item.search,
+        .flexibleSpace, Item.sort, .space, Item.add, Item.addOfType, Item.readOnly, Item.listSeparator,
+        Item.noteFormat, Item.noteChecklist, Item.noteTable, Item.noteLink, Item.noteSource, .flexibleSpace,
+        Item.databaseStatus, Item.databaseSettings, Item.syncNow, Item.lock,
+        Item.favorite, Item.exportNote, Item.edit, Item.cancelEdit, Item.saveEdit, Item.search,
     ]
     static let statusItemIdentifiers: [NSToolbarItem.Identifier] = [
         Item.databaseStatus, Item.databaseSettings, Item.syncNow, Item.lock,
@@ -41,7 +52,15 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
     let toolbar = NSToolbar(identifier: MacWorkspaceToolbar.identifier)
     let searchItem = NSSearchToolbarItem(itemIdentifier: Item.search)
     let statusLineView = MacStatusLineView()
-    let titleView = MacToolbarTitleView()
+    static let readOnlyTint = MacStatusPalette.warning
+    let noteExporter: MacNoteExporter
+    private let entryObservation = MacObservation()
+    private var popover: NSPopover?
+    /// The note whose ⌘K requests are followed, and the last one seen.
+    private var linkRequest: (model: ObjectIdentifier, id: Int)?
+    private var isEditingNote = false
+    /// The toolbar would stretch the field over the room the entry's buttons leave.
+    private lazy var searchFieldLimit = searchItem.searchField.widthAnchor.constraint(lessThanOrEqualToConstant: 220)
     private(set) var items: [NSToolbarItem.Identifier: NSToolbarItem] = [:]
     private let presentation: MacWorkspacePresentation
     private let observation = MacObservation()
@@ -50,18 +69,26 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
     private var detailFrameObserver: NSObjectProtocol?
     private var isSidebarCollapsed = false
 
-    /// `splitView` is the workspace split whose dividers the separators track.
-    init(session: DatabaseViewModel, presentation: MacWorkspacePresentation, splitView: NSSplitView) {
+    /// `splitView` is the workspace split whose dividers the separators track; `sortButton` the entry list's.
+    init(session: DatabaseViewModel, presentation: MacWorkspacePresentation, splitView: NSSplitView, sortButton: NSPopUpButton) {
         self.session = session
         self.presentation = presentation
+        noteExporter = MacNoteExporter(session: session)
         super.init()
-        makeItems(splitView: splitView)
+        makeItems(splitView: splitView, sortButton: sortButton)
         toolbar.delegate = self
         toolbar.displayMode = .iconOnly
         toolbar.allowsUserCustomization = false
         toolbar.autosavesConfiguration = false
         observation.start(reading: { [weak self] in
             self?.readState()
+        }, onChange: { [weak self] state in
+            guard let state else { return }
+            self?.apply(state)
+        })
+        // Apart from the rest: it reads the form, which changes with every key.
+        entryObservation.start(reading: { [weak self] in
+            self?.readEntryState()
         }, onChange: { [weak self] state in
             guard let state else { return }
             self?.apply(state)
@@ -150,7 +177,8 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
 
     private func apply(_ state: State) {
         for control in controls { control.isEnabled = state.isSaving == false }
-        searchItem.searchField.isEnabled = state.isFrozen == false
+        // Search stays on under an open editor: the list follows it, and the editor keeps its place.
+        searchItem.searchField.isEnabled = state.isSaving == false
         enable(Item.add, state.canNewEntry && state.isFrozen == false)
         enable(Item.addOfType, state.canNewEntry && state.isFrozen == false)
         enable(Item.databaseSettings, state.status.canShowSettings)
@@ -165,9 +193,6 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
         items[Item.readOnly]?.isHidden = state.isReadOnly == false
         items[Item.add]?.isHidden = state.isReadOnly
         items[Item.addOfType]?.isHidden = state.isReadOnly
-        titleView.titleField.stringValue = state.databaseName
-        titleView.readOnlyButton.isHidden = state.isReadOnly == false
-        titleView.needsLayout = true
         updateSidebarToggle(isSidebarCollapsed: state.isSidebarCollapsed)
         let searchLabel = String(localized: "Search \(state.databaseName)")
         if searchItem.searchField.accessibilityLabel() != searchLabel {
@@ -178,16 +203,19 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
         }
     }
 
-    /// The search field leaves the detail column room for the database's name (and, with the
-    /// sidebar hidden, for the status and its buttons), so it stays a field in a narrow column.
-    static func searchFieldWidth(detailWidth: CGFloat, isSidebarCollapsed: Bool) -> CGFloat {
-        let neighbours: CGFloat = isSidebarCollapsed ? 260 : 120
+    /// The search field leaves the detail column room for the entry's buttons (a note's format
+    /// buttons and, with the sidebar hidden, the status and its buttons too), so it stays a field
+    /// in a narrow column.
+    static func searchFieldWidth(detailWidth: CGFloat, isSidebarCollapsed: Bool, isEditingNote: Bool = false) -> CGFloat {
+        let neighbours: CGFloat = 190 + (isSidebarCollapsed ? 140 : 0) + (isEditingNote ? 120 : 0)
         return min(max(detailWidth - neighbours, 140), 220)
     }
 
     private func updateSearchFieldWidth() {
-        let width = Self.searchFieldWidth(detailWidth: detailPane?.frame.width ?? 440, isSidebarCollapsed: isSidebarCollapsed)
+        let width = Self.searchFieldWidth(detailWidth: detailPane?.frame.width ?? 440, isSidebarCollapsed: isSidebarCollapsed,
+                                          isEditingNote: isEditingNote)
         if searchItem.preferredWidthForSearchField != width { searchItem.preferredWidthForSearchField = width }
+        if searchFieldLimit.isActive == false { searchFieldLimit.isActive = true }
     }
 
     static func sidebarToggleLabel(isSidebarCollapsed: Bool) -> String {
@@ -253,9 +281,236 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
         items.values.lazy.compactMap { $0.view?.window }.first ?? NSApp.keyWindow
     }
 
+    // MARK: - The entry and its editor
+
+    /// What the buttons over the detail show: the open editor's, or the selected entry's.
+    private struct EntryState {
+        var editor: MacEntryEditorSession?
+        var isNote = false
+        var canFormat = false
+        var isChecklist = false
+        var isInTable = false
+        var linkRequestID = 0
+        var showsSource = false
+        var isCreating = false
+        var canSave = false
+        var canCancel = false
+        var showsEntry = false
+        var isFavorite = false
+        var canFavorite = false
+        var favoriteTitle = ""
+        var canEdit = false
+        var isReadOnly = false
+        var canExport = false
+    }
+
+    private func readEntryState() -> EntryState {
+        var state = EntryState()
+        state.showsSource = presentation.showsNoteSource
+        if let editor = presentation.currentEntryEditor(in: session) {
+            state.editor = editor
+            state.isNote = editor.form.entryType?.isSecureNote == true
+            state.isCreating = editor.isEditingExistingEntry == false
+            state.canSave = editor.canSave
+            state.canCancel = editor.coordinator.isSavingInProgress == false
+            guard state.isNote else { return state }
+            let note = editor.noteModel
+            state.canFormat = state.canCancel && state.showsSource == false && editor.masks(.notes) == false
+            if case .check = note.kind { state.isChecklist = true }
+            state.isInTable = note.isInTable
+            state.linkRequestID = note.linkRequestID
+            return state
+        }
+        guard session.state == .unlocked, let entryID = session.workspace.commandEntryID,
+              let entry = session.entry(withID: entryID) else { return state }
+        let actions = EntryRowActions(entry: entry, session: session)
+        state.showsEntry = true
+        state.isNote = session.entryType(of: entry)?.isSecureNote == true
+        state.isFavorite = entry.isFavorite
+        state.canFavorite = actions.canFavorite && session.isSaving == false
+        state.favoriteTitle = actions.favoriteTitle
+        state.isReadOnly = session.isReadOnly
+        state.canEdit = DatabaseCommands(session: session).canEditEntry && session.isSaving == false
+        state.canExport = entry.notes.isEmpty == false && noteExporter.isExporting == false
+        return state
+    }
+
+    private func apply(_ state: EntryState) {
+        let isEditing = state.editor != nil
+        let isNoteEditor = isEditing && state.isNote
+        for identifier in [Item.noteFormat, Item.noteChecklist, Item.noteTable, Item.noteLink] {
+            show(identifier, isNoteEditor)
+            enable(identifier, state.canFormat)
+        }
+        enable(Item.noteChecklist, state.canFormat && state.isInTable == false)
+        setSymbol(Item.noteChecklist, "checklist", isOn: state.isChecklist)
+        setSymbol(Item.noteTable, "tablecells", isOn: state.isInTable)
+        show(Item.noteSource, state.isNote)
+        setSymbol(Item.noteSource, "chevron.left.forwardslash.chevron.right", isOn: state.showsSource)
+        setLabel(Item.noteSource, state.showsSource ? String(localized: "Show Formatted Note") : String(localized: "Show Markdown"))
+
+        // A read-only database shows the star of a favorite only.
+        show(Item.favorite, state.showsEntry && (state.isReadOnly == false || state.isFavorite))
+        enable(Item.favorite, state.canFavorite)
+        setSymbol(Item.favorite, state.isFavorite ? "star.fill" : "star", isOn: state.isFavorite, tint: .systemYellow)
+        setLabel(Item.favorite, state.favoriteTitle)
+        show(Item.exportNote, state.showsEntry && state.isNote)
+        enable(Item.exportNote, state.canExport)
+        show(Item.edit, state.showsEntry && state.isReadOnly == false)
+        enable(Item.edit, state.canEdit)
+
+        show(Item.cancelEdit, isEditing)
+        enable(Item.cancelEdit, state.canCancel)
+        show(Item.saveEdit, isEditing)
+        enable(Item.saveEdit, state.canSave)
+        setLabel(Item.saveEdit, state.isCreating ? String(localized: "Create") : String(localized: "Save"), keys: "⌘S")
+
+        if isEditingNote != isNoteEditor {
+            isEditingNote = isNoteEditor
+            updateSearchFieldWidth()
+        }
+        if isNoteEditor == false { popover?.close() }
+        followLinkRequests(of: isNoteEditor ? state.editor?.noteModel : nil, id: state.linkRequestID)
+    }
+
+    private func followLinkRequests(of model: MacNoteEditorModel?, id: Int) {
+        guard let model else { linkRequest = nil; return }
+        let previous = linkRequest
+        linkRequest = (ObjectIdentifier(model), id)
+        if let previous, previous.model == ObjectIdentifier(model), previous.id != id { showLinkForm(nil) }
+    }
+
+    private func show(_ identifier: NSToolbarItem.Identifier, _ isShown: Bool) {
+        guard let item = items[identifier], item.isHidden == isShown else { return }
+        item.isHidden = isShown == false
+    }
+
+    /// Toolbar glass ignores contentTintColor, so the colour goes into the symbol.
+    private func setSymbol(_ identifier: NSToolbarItem.Identifier, _ symbol: String, isOn: Bool, tint: NSColor = .controlAccentColor) {
+        guard let button = items[identifier]?.view as? NSButton else { return }
+        let state = "\(symbol) \(isOn)"
+        guard button.identifier?.rawValue != state else { return }
+        button.identifier = NSUserInterfaceItemIdentifier(state)
+        let image = NSImage(systemSymbolName: symbol, accessibilityDescription: button.accessibilityLabel())
+        button.image = isOn ? image?.withSymbolConfiguration(.init(paletteColors: [tint])) : image
+        button.setAccessibilitySelected(isOn)
+    }
+
+    private func setLabel(_ identifier: NSToolbarItem.Identifier, _ label: String, keys: String? = nil) {
+        guard let item = items[identifier], item.label != label else { return }
+        let help = keys.map { "\(label) (\($0))" } ?? label
+        item.label = label
+        item.toolTip = help
+        item.menuFormRepresentation?.title = label
+        item.view?.toolTip = help
+        item.view?.setAccessibilityLabel(label)
+    }
+
+    private func makeEntryItems() {
+        func add(_ identifier: NSToolbarItem.Identifier, _ symbol: String, _ label: String, _ action: Selector) {
+            addButton(identifier, symbol: symbol, label: label, target: self, action: action, followsSaving: false)
+        }
+        add(Item.noteFormat, "textformat", String(localized: "Format"), #selector(showNoteStyles(_:)))
+        add(Item.noteChecklist, "checklist", String(localized: "Checklist (⇧⌘L)"), #selector(makeChecklist(_:)))
+        add(Item.noteTable, "tablecells", String(localized: "Table"), #selector(insertOrChangeTable(_:)))
+        add(Item.noteLink, "link", String(localized: "Link (⌘K)"), #selector(showLinkForm(_:)))
+        add(Item.noteSource, "chevron.left.forwardslash.chevron.right", String(localized: "Show Markdown"), #selector(toggleNoteSource(_:)))
+        add(Item.favorite, "star", String(localized: "Favorite"), #selector(toggleFavorite(_:)))
+        add(Item.exportNote, "square.and.arrow.up", String(localized: "Export Note"), #selector(showExportMenu(_:)))
+        add(Item.edit, "pencil", String(localized: "Edit"), #selector(editEntry(_:)))
+        add(Item.cancelEdit, "xmark", String(localized: "Cancel"), #selector(cancelEdit(_:)))
+        add(Item.saveEdit, "checkmark", String(localized: "Save"), #selector(saveEdit(_:)))
+        for identifier in [Item.edit, Item.cancelEdit, Item.saveEdit] { items[identifier]?.visibilityPriority = .high }
+        // The one button that stands out, as a confirming button does in the system's own toolbars.
+        if #available(macOS 26.0, *) { items[Item.saveEdit]?.style = .prominent }
+    }
+
+    private var editor: MacEntryEditorSession? { presentation.currentEntryEditor(in: session) }
+    private var selectedEntry: KPEntry? {
+        editor == nil ? session.workspace.commandEntryID.flatMap { session.entry(withID: $0) } : nil
+    }
+
+    @objc private func editEntry(_ sender: Any?) { presentation.beginSelectedEntryEdit(in: session) }
+    @objc private func cancelEdit(_ sender: Any?) { editor?.cancel() }
+    @objc private func saveEdit(_ sender: Any?) { presentation.saveEntryEditor() }
+    @objc private func toggleNoteSource(_ sender: Any?) { presentation.showsNoteSource.toggle() }
+    @objc private func toggleFavorite(_ sender: Any?) {
+        guard let selectedEntry else { return }
+        EntryRowActions(entry: selectedEntry, session: session).toggleFavorite()
+    }
+    @objc private func makeChecklist(_ sender: Any?) { editor?.noteModel.perform { $0.setKind(.check(false)) } }
+
+    @objc private func showNoteStyles(_ sender: Any?) {
+        guard let editor else { return }
+        present(MacNoteStylesPopover(model: editor.noteModel), from: Item.noteFormat)
+    }
+
+    @objc private func showLinkForm(_ sender: Any?) {
+        guard let model = editor?.noteModel, let selection = model.textView?.linkSelection else { return }
+        present(MacNoteLinkForm(url: selection.url, text: selection.text) { [weak self] link in
+            self?.popover?.close()
+            guard let link else { return model.focus() }
+            model.perform { $0.setLink(link.url, text: link.text, in: selection.range) }
+        }, from: Item.noteLink)
+    }
+
+    private func present(_ content: some View, from identifier: NSToolbarItem.Identifier) {
+        popover?.close()
+        guard let item = items[identifier], item.isHidden == false, toolbar.isVisible else { return }
+        let popover = NSPopover()
+        popover.behavior = .transient
+        popover.contentViewController = NSHostingController(rootView: content.modifier(MacHostingAppearance()))
+        popover.show(relativeTo: item)
+        self.popover = popover
+    }
+
+    @objc private func insertOrChangeTable(_ sender: Any?) {
+        guard let model = editor?.noteModel else { return }
+        guard model.isInTable else { return model.perform { $0.insertTable() } }
+        let menu = NSMenu()
+        for (title, change) in Self.tableChanges {
+            guard let change else { menu.addItem(.separator()); continue }
+            menu.addItem(MacActionMenuItem(title: title) { model.perform { $0.changeTable(change) } })
+        }
+        popUp(menu, from: Item.noteTable)
+    }
+
+    private static let tableChanges: [(String, MacNoteTextView.TableChange?)] = [
+        (String(localized: "Add Row"), .addRow), (String(localized: "Add Column"), .addColumn), ("", nil),
+        (String(localized: "Delete Row"), .deleteRow), (String(localized: "Delete Column"), .deleteColumn),
+        (String(localized: "Delete Table"), .deleteTable),
+    ]
+
+    @objc private func showExportMenu(_ sender: Any?) {
+        let menu = NSMenu()
+        for format in MacNoteExportFormat.allCases {
+            menu.addItem(MacActionMenuItem(title: format.commandTitle) { [weak self] in self?.exportNote(as: format) })
+        }
+        popUp(menu, from: Item.exportNote)
+    }
+
+    private func popUp(_ menu: NSMenu, from identifier: NSToolbarItem.Identifier) {
+        guard let button = items[identifier]?.view, button.window != nil else {
+            // From the overflow menu there is no button to hang from.
+            menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+            return
+        }
+        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.isFlipped ? button.bounds.maxY + 6 : -6), in: button)
+    }
+
+    var canExportNote: Bool {
+        guard session.state == .unlocked, let entry = selectedEntry, entry.notes.isEmpty == false else { return false }
+        return session.entryType(of: entry)?.isSecureNote == true && noteExporter.isExporting == false
+    }
+
+    func exportNote(as format: MacNoteExportFormat) {
+        guard canExportNote, let entry = selectedEntry else { return }
+        noteExporter.export(entry, as: format, from: toolbarWindow)
+    }
+
     // MARK: - Items
 
-    private func makeItems(splitView: NSSplitView) {
+    private func makeItems(splitView: NSSplitView, sortButton: NSPopUpButton) {
         items[Item.sidebarSeparator] = NSTrackingSeparatorToolbarItem(
             identifier: Item.sidebarSeparator, splitView: splitView, dividerIndex: 0)
         items[Item.listSeparator] = NSTrackingSeparatorToolbarItem(
@@ -283,8 +538,8 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
                                  target: self, action: #selector(explainReadOnly(_:)))
         // Toolbar glass ignores contentTintColor, so the colour goes into the symbol.
         readOnly.image = readOnly.image?.withSymbolConfiguration(
-            NSImage.SymbolConfiguration(paletteColors: [MacToolbarTitleView.readOnlyTint]))
-        readOnly.contentTintColor = MacToolbarTitleView.readOnlyTint
+            NSImage.SymbolConfiguration(paletteColors: [Self.readOnlyTint]))
+        readOnly.contentTintColor = Self.readOnlyTint
 
         addButton(Item.add, symbol: "plus", label: String(localized: "New Entry"),
                   target: self, action: #selector(newEntry(_:)))
@@ -293,26 +548,20 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
 
         searchItem.label = String(localized: "Search")
         detailPane = splitView.arrangedSubviews.count > 2 ? splitView.arrangedSubviews[2] : nil
-        titleView.column = detailPane
-        titleView.readOnlyButton.target = self
-        titleView.readOnlyButton.action = #selector(explainReadOnly(_:))
         detailPane?.postsFrameChangedNotifications = true
         if let detailPane {
             detailFrameObserver = NotificationCenter.default.addObserver(
                 forName: NSView.frameDidChangeNotification, object: detailPane, queue: .main
             ) { [weak self] _ in
                 MainActor.assumeIsolated {
-                    self?.titleView.needsLayout = true
                     self?.updateSearchFieldWidth()
                 }
             }
         }
-        let titleItem = NSToolbarItem(itemIdentifier: Item.title)
-        titleItem.view = titleView
-        // Plain text, between flexible spaces.
-        titleItem.isBordered = false
-        titleItem.label = String(localized: "Database")
-        items[Item.title] = titleItem
+        let sortLabel = String(localized: "Sort")
+        let sortMenuForm = NSMenuItem(title: sortLabel, action: nil, keyEquivalent: "")
+        addItem(Item.sort, view: sortButton, label: sortLabel, menuForm: sortMenuForm)
+        makeEntryItems()
 
         searchItem.searchField.placeholderString = String(localized: "Search")
         searchItem.searchField.toolTip = String(localized: "Finds text in all fields except passwords and protected custom fields. To search one field: user:, title:, url:, notes:, tag:, group:, field:. Also is:expired, is:favorite, has:code. A minus in front leaves matches out.")
@@ -328,7 +577,8 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
         symbol: String,
         label: String,
         target: AnyObject?,
-        action: Selector
+        action: Selector,
+        followsSaving: Bool = true
     ) -> NSButton {
         let image = NSImage(systemSymbolName: symbol, accessibilityDescription: label) ?? NSImage()
         let button = NSButton(image: image, target: target, action: action)
@@ -339,7 +589,7 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
         let menuForm = NSMenuItem(title: label, action: action, keyEquivalent: "")
         menuForm.target = target
         addItem(identifier, view: button, label: label, menuForm: menuForm)
-        controls.append(button)
+        if followsSaving { controls.append(button) }
         return button
     }
 
@@ -353,84 +603,19 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
     }
 }
 
-/// The database's name in the toolbar, between flexible spaces, followed by
-/// Read-Only in a read-only database (ReadOnly board). The spaces centre the
-/// small view between the detail column's left edge and the items on the right.
-/// The pair is drawn around that centre, past the view's bounds, which do not
-/// clip. A narrow column truncates the name first.
-final class MacToolbarTitleView: NSView {
-    static let readOnlyIdentifier = "toolbar.title.read-only"
-    static let readOnlyTint = MacStatusPalette.warning
-    private static let gap: CGFloat = 8
-    private static let margin: CGFloat = 12
+/// A menu item that runs a closure.
+@MainActor
+final class MacActionMenuItem: NSMenuItem {
+    private let run: @MainActor () -> Void
 
-    let titleField = NSTextField(labelWithString: "")
-    let readOnlyButton: NSButton
-    /// The detail column, whose left edge the name stays clear of.
-    weak var column: NSView?
-
-    init() {
-        let label = String(localized: "Read-Only")
-        readOnlyButton = NSButton(title: label, image: NSImage(systemSymbolName: "eyeglasses", accessibilityDescription: nil)
-            ?? NSImage(), target: nil, action: nil)
-        super.init(frame: NSRect(x: 0, y: 0, width: 40, height: 28))
-        clipsToBounds = false
-        titleField.font = .systemFont(ofSize: NSFont.systemFontSize, weight: .semibold)
-        titleField.textColor = .secondaryLabelColor
-        titleField.alignment = .center
-        titleField.lineBreakMode = .byTruncatingTail
-        titleField.cell?.truncatesLastVisibleLine = true
-        titleField.setAccessibilityIdentifier(MacWorkspaceToolbar.Item.title.rawValue)
-        addSubview(titleField)
-        readOnlyButton.isBordered = false
-        readOnlyButton.imagePosition = .imageLeading
-        readOnlyButton.imageHugsTitle = true
-        readOnlyButton.font = .systemFont(ofSize: 12, weight: .semibold)
-        readOnlyButton.contentTintColor = Self.readOnlyTint
-        readOnlyButton.attributedTitle = NSAttributedString(string: label, attributes: [
-            .foregroundColor: Self.readOnlyTint,
-            .font: NSFont.systemFont(ofSize: 12, weight: .semibold),
-        ])
-        readOnlyButton.toolTip = String(localized: "Read-only database")
-        readOnlyButton.setAccessibilityIdentifier(Self.readOnlyIdentifier)
-        readOnlyButton.isHidden = true
-        addSubview(readOnlyButton)
-        NSLayoutConstraint.activate([
-            widthAnchor.constraint(equalToConstant: 40),
-            heightAnchor.constraint(equalToConstant: 28),
-        ])
+    init(title: String, run: @escaping @MainActor () -> Void) {
+        self.run = run
+        super.init(title: title, action: #selector(perform(_:)), keyEquivalent: "")
+        target = self
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+    required init(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-    /// Moving with the toolbar's items changes the room for the name.
-    override func setFrameOrigin(_ newOrigin: NSPoint) {
-        super.setFrameOrigin(newOrigin)
-        needsLayout = true
-    }
-
-    override func viewDidMoveToWindow() {
-        super.viewDidMoveToWindow()
-        needsLayout = true
-    }
-
-    override func layout() {
-        super.layout()
-        let size = titleField.intrinsicContentSize
-        let pill = readOnlyButton.isHidden ? .zero : readOnlyButton.intrinsicContentSize
-        let pillWidth = readOnlyButton.isHidden ? 0 : ceil(pill.width) + Self.gap
-        let midX = bounds.midX
-        var available = CGFloat.greatestFiniteMagnitude
-        if let column, column.window != nil, column.window === window {
-            // The same room on both sides, so the name stays clear of the items on the right too.
-            available = 2 * (midX - convert(NSPoint(x: column.bounds.minX, y: 0), from: column).x - Self.margin)
-        }
-        // In the toolbar the measured width clipped the last glyph; centred slack keeps it.
-        let titleWidth = max(min(ceil(size.width) + 16, available - pillWidth), 0)
-        let start = midX - (titleWidth + pillWidth) / 2
-        titleField.frame = NSRect(x: start, y: (bounds.height - size.height) / 2, width: titleWidth, height: size.height)
-        readOnlyButton.frame = NSRect(x: start + titleWidth + Self.gap - 8, y: (bounds.height - pill.height) / 2,
-                                      width: ceil(pill.width), height: pill.height)
-    }
+    @objc private func perform(_ sender: Any?) { run() }
 }

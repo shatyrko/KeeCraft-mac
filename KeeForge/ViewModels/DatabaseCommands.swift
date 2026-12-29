@@ -72,7 +72,7 @@ struct DatabaseCommands {
     #endif
     var canEditEntry: Bool { isEditorClosed && session?.canEditSelectedEntry == true }
     var canDelete: Bool { isEditorClosed && session?.deletableSelection != nil }
-    var canFind: Bool { isUnlocked && isEditorClosed }
+    var canFind: Bool { isUnlocked }
     var canLock: Bool { isUnlocked }
 
     /// Mirrors the row context menus: a permanent delete has to say so in the menu bar too.

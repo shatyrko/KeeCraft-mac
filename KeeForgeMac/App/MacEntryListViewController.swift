@@ -245,6 +245,7 @@ final class MacEntryListViewController: NSViewController, NSTableViewDataSource,
         var selectedEntryID: UUID?
         var entrySelection: Set<UUID>?
         var isFrozen: Bool
+        var isSaving: Bool
         var isUnlocked: Bool
         var contentRevision: Int
         var showsPasswordStrength: Bool
@@ -262,6 +263,7 @@ final class MacEntryListViewController: NSViewController, NSTableViewDataSource,
             selectedEntryID: session.workspace.selectedEntryID,
             entrySelection: session.workspace.entrySelection,
             isFrozen: presentation.freezesWorkspace(session),
+            isSaving: session.isSaving,
             isUnlocked: session.state == .unlocked,
             contentRevision: session.contentRevision,
             showsPasswordStrength: session.showsPasswordStrengthInLists,
@@ -306,7 +308,8 @@ final class MacEntryListViewController: NSViewController, NSTableViewDataSource,
         }
         if state.isUnlocked == false, state.copied != nil { presentation.copyFeedback.clear() }
         selectModelRows()
-        tableView.isEnabled = state.isFrozen == false
+        // Another entry can be picked under an open editor, which is then asked to close.
+        tableView.isEnabled = state.isSaving == false
         updateChrome(state)
         updateVerificationCodeTimer()
     }
@@ -460,7 +463,7 @@ final class MacEntryListViewController: NSViewController, NSTableViewDataSource,
         footerField.setAccessibilityIdentifier(snapshot.footer?.accessibilityIdentifier)
         footerField.superview?.isHidden = snapshot.footer == nil
         header.update(snapshot.header, sortOrder: state.sortOrder, sortAscending: state.sortAscending,
-                      canSort: snapshot.rows.isEmpty == false && state.isFrozen == false
+                      canSort: snapshot.rows.isEmpty == false && state.isSaving == false
                           && snapshot.mode != .collection(.passwordReport))
         reportBar.isHidden = snapshot.mode != .collection(.passwordReport)
         if reportBar.isHidden == false {
@@ -617,6 +620,14 @@ final class MacEntryListViewController: NSViewController, NSTableViewDataSource,
     func tableViewSelectionDidChange(_ notification: Notification) {
         guard isApplyingModel == false else { return }
         let selected = tableView.selectedRowIndexes.filter { rows.indices.contains($0) }.map { rows[$0].id }
+        if let editor = presentation.currentEntryEditor(in: session) {
+            // The list keeps showing the edited entry until the editor has closed.
+            isApplyingModel = true
+            selectModelRows()
+            isApplyingModel = false
+            if selected.count == 1 { editor.leave(for: selected[0]) }
+            return
+        }
         MacEntryListSelection.apply(selectedIDs: selected, to: session.workspace)
     }
 
@@ -1632,8 +1643,8 @@ final class MacEntryListEmptyView: NSView {
 
 // MARK: - Header
 
-/// The board's 48 pt list header: the list's title, its count line, and the
-/// Sort pull-down (`sort.menu`), dimmed while the list is empty.
+/// The board's 48 pt list header: the list's title and its count line. It also keeps the
+/// Sort pull-down (`sort.menu`), which the toolbar shows, dimmed while the list is empty.
 final class MacEntryListHeaderView: NSView {
     static let height: CGFloat = 48
 
@@ -1667,8 +1678,6 @@ final class MacEntryListHeaderView: NSView {
         sortButton.setAccessibilityIdentifier("sort.menu")
         sortButton.setContentHuggingPriority(.required, for: .horizontal)
         sortButton.setContentCompressionResistancePriority(.required, for: .horizontal)
-        // The boards draw a round button.
-        if #available(macOS 26.0, *) { sortButton.borderShape = .circle }
         let menu = NSMenu()
         menu.autoenablesItems = false
         let face = NSMenuItem(title: label, action: nil, keyEquivalent: "")
@@ -1696,18 +1705,13 @@ final class MacEntryListHeaderView: NSView {
         text.orientation = .vertical
         text.alignment = .leading
         text.spacing = 0
-        for view in [text, sortButton] {
-            view.translatesAutoresizingMaskIntoConstraints = false
-            addSubview(view)
-        }
+        text.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(text)
         NSLayoutConstraint.activate([
             heightAnchor.constraint(equalToConstant: Self.height),
             text.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 20),
             text.centerYAnchor.constraint(equalTo: centerYAnchor),
-            sortButton.leadingAnchor.constraint(greaterThanOrEqualTo: text.trailingAnchor, constant: 10),
-            sortButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
-            sortButton.centerYAnchor.constraint(equalTo: centerYAnchor),
-            sortButton.widthAnchor.constraint(equalTo: sortButton.heightAnchor),
+            text.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -16),
         ])
     }
 

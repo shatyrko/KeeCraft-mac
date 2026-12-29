@@ -9,7 +9,7 @@ extension EntryType {
 
 // MARK: - Text
 
-/// What the format bar knows of the note being edited, and its way to change it.
+/// What the toolbar's format buttons know of the note being edited, and its way to change it.
 @MainActor @Observable
 final class MacNoteEditorModel {
     @ObservationIgnored fileprivate(set) weak var textView: MacNoteTextView?
@@ -114,102 +114,33 @@ struct MacNoteText: NSViewRepresentable {
     }
 }
 
-// MARK: - Format bar
+// MARK: - Format popovers
 
-/// The buttons of the Notes toolbar: styles, checklist, table, link, and the Markdown itself.
-struct MacNoteFormatBar: View {
-    let model: MacNoteEditorModel
-    @Binding var showsSource: Bool
-    @State private var showsStyles = false
-    @State private var showsLink = false
-    @State private var link = LinkForm()
+/// The link's address and text, shown under the toolbar's link button. Answers nil for Cancel.
+struct MacNoteLinkForm: View {
+    @State var url: String
+    @State var text: String
+    let onEnd: ((url: String, text: String)?) -> Void
 
-    private struct LinkForm {
-        var range = NSRange()
-        var url = ""
-        var text = ""
+    init(url: String, text: String, onEnd: @escaping ((url: String, text: String)?) -> Void) {
+        _url = State(initialValue: url)
+        _text = State(initialValue: text)
+        self.onEnd = onEnd
     }
 
     var body: some View {
-        HStack(spacing: 2) {
-            Group {
-                button("textformat", String(localized: "Format"), isOn: showsStyles) { showsStyles.toggle() }
-                    .popover(isPresented: $showsStyles, arrowEdge: .bottom) { MacNoteStylesPopover(model: model) }
-                    .accessibilityIdentifier("note.format")
-                button("checklist", String(localized: "Checklist (⇧⌘L)"), isOn: isChecklist) { model.perform { $0.setKind(.check(false)) } }
-                    .disabled(model.isInTable)
-                    .accessibilityIdentifier("note.checklist")
-                tableButton
-                button("link", String(localized: "Link (⌘K)"), isOn: showsLink) { openLink() }
-                    .popover(isPresented: $showsLink, arrowEdge: .bottom) { linkForm }
-                    .accessibilityIdentifier("note.link")
-            }
-            .disabled(showsSource)
-            Divider().frame(height: 16).padding(.horizontal, 4)
-            MacNoteSourceButton(showsSource: $showsSource)
-        }
-        .padding(.horizontal, 6)
-        .frame(height: 32)
-        .background(.quaternary.opacity(0.5), in: Capsule())
-        .fixedSize()
-        .onChange(of: model.linkRequestID) { openLink() }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text("Formatting"))
-    }
-
-    private var isChecklist: Bool {
-        if case .check = model.kind { return true }
-        return false
-    }
-
-    private func button(_ image: String, _ label: String, isOn: Bool, action: @escaping () -> Void) -> some View {
-        MacDetailIconButton(systemImage: image, label: label, isOn: isOn, action: action)
-    }
-
-    @ViewBuilder
-    private var tableButton: some View {
-        if model.isInTable {
-            Menu {
-                Button("Add Row") { model.perform { $0.changeTable(.addRow) } }
-                Button("Add Column") { model.perform { $0.changeTable(.addColumn) } }
-                Divider()
-                Button("Delete Row") { model.perform { $0.changeTable(.deleteRow) } }
-                Button("Delete Column") { model.perform { $0.changeTable(.deleteColumn) } }
-                Button("Delete Table") { model.perform { $0.changeTable(.deleteTable) } }
-            } label: {
-                Image(systemName: "tablecells").foregroundStyle(.tint)
-            }
-            .menuStyle(.borderlessButton)
-            .fixedSize()
-            .accessibilityLabel(Text("Table"))
-            .accessibilityIdentifier("note.table")
-        } else {
-            button("tablecells", String(localized: "Table"), isOn: false) { model.perform { $0.insertTable() } }
-                .accessibilityIdentifier("note.table")
-        }
-    }
-
-    private func openLink() {
-        guard let selection = model.textView?.linkSelection else { return }
-        link = LinkForm(range: selection.range, url: selection.url, text: selection.text)
-        showsLink = true
-    }
-
-    private var linkForm: some View {
         VStack(alignment: .leading, spacing: 10) {
-            TextField("Link", text: $link.url, prompt: Text(verbatim: "https://"))
+            TextField("Link", text: $url, prompt: Text(verbatim: "https://"))
                 .accessibilityIdentifier("note.link.url")
-            TextField("Text", text: $link.text)
+            TextField("Text", text: $text)
                 .accessibilityIdentifier("note.link.text")
             HStack {
                 Spacer()
-                Button("Cancel") { showsLink = false }
-                Button("OK") {
-                    showsLink = false
-                    model.perform { $0.setLink(link.url, text: link.text, in: link.range) }
-                }
-                .keyboardShortcut(.defaultAction)
-                .disabled(link.url.isEmpty && link.text.isEmpty)
+                Button("Cancel") { onEnd(nil) }
+                    .keyboardShortcut(.cancelAction)
+                Button("OK") { onEnd((url, text)) }
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(url.isEmpty && text.isEmpty)
             }
         }
         .textFieldStyle(.roundedBorder)
@@ -218,21 +149,8 @@ struct MacNoteFormatBar: View {
     }
 }
 
-/// Shows the note as the Markdown that is saved.
-struct MacNoteSourceButton: View {
-    @Binding var showsSource: Bool
-
-    var body: some View {
-        MacDetailIconButton(
-            systemImage: "chevron.left.forwardslash.chevron.right",
-            label: showsSource ? String(localized: "Show Formatted Note") : String(localized: "Show Markdown"), isOn: showsSource
-        ) { showsSource.toggle() }
-            .accessibilityIdentifier("note.source")
-    }
-}
-
 /// The Format popover of Notes: character styles on top, then the paragraph styles in their own look.
-private struct MacNoteStylesPopover: View {
+struct MacNoteStylesPopover: View {
     let model: MacNoteEditorModel
 
     var body: some View {
@@ -323,13 +241,21 @@ private struct MacNoteStyleRow: View {
 
 // MARK: - Pages
 
-/// The date over a note's title, as Notes shows it.
+/// The date over a note's title, as Notes shows it, with the note's place in the database.
 struct MacNoteDate: View {
     let date: Date?
+    var path = ""
+
+    private var text: String {
+        [date?.formatted(date: .long, time: .shortened), path].compactMap(\.self).filter { $0.isEmpty == false }
+            .joined(separator: "  ·  ")
+    }
 
     var body: some View {
-        if let date {
-            Text(date.formatted(date: .long, time: .shortened))
+        if text.isEmpty == false {
+            Text(text)
+                .lineLimit(1)
+                .truncationMode(.middle)
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity)

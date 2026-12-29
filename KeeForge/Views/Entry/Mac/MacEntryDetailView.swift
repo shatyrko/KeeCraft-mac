@@ -3,7 +3,7 @@ import AppKit
 import SwiftUI
 
 /// The Mac entry detail (Main, EntryVariants, LongText and ReadOnly boards): a header with the
-/// icon, title, path and Edit, cards of label/value rows, and a footer with the dates and the
+/// icon, title and path, cards of label/value rows, and a footer with the dates and the
 /// History link. Every value, reveal and copy comes from `MacEntryDetailModel`.
 struct MacEntryDetailView: View {
     let model: MacEntryDetailModel
@@ -13,7 +13,6 @@ struct MacEntryDetailView: View {
 
     @State private var width: CGFloat = 600
     @State private var hasClosed = false
-    @State private var showsNoteSource = false
 
     private var entryID: UUID { model.source.entryID }
     private var metrics: MacDetailMetrics { .forWidth(width) }
@@ -133,18 +132,7 @@ struct MacEntryDetailView: View {
         let tags = model.tags
         let showsTags = tags.own.isEmpty == false || tags.inherited.isEmpty == false
         return VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                Text(model.pathComponents.joined(separator: " › "))
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                MacNoteSourceButton(showsSource: $showsNoteSource)
-                favoriteButton(entry)
-                editButton
-            }
-            MacNoteDate(date: model.modified)
+            MacNoteDate(date: model.modified, path: model.pathComponents.joined(separator: " › "))
             Text(model.title.isEmpty ? String(localized: "(untitled)") : model.title)
                 .font(Font(MacNoteStyle.font(.heading(1), [])))
                 .textSelection(.enabled)
@@ -154,7 +142,7 @@ struct MacEntryDetailView: View {
                     .foregroundStyle(Theme.State.danger)
                     .accessibilityIdentifier("entry-detail.expired-warning")
             }
-            MacNoteReader(entry: entry, model: model, viewModel: viewModel, presentation: presentation, showsSource: showsNoteSource)
+            MacNoteReader(entry: entry, model: model, viewModel: viewModel, presentation: presentation, showsSource: presentation.showsNoteSource)
             if others.isEmpty == false || attachments.isEmpty == false || showsTags {
                 MacDetailCard {
                     ForEach(Array(others.enumerated()), id: \.element.id) { index, field in
@@ -196,51 +184,14 @@ struct MacEntryDetailView: View {
         HStack(alignment: .center, spacing: metrics.headerGap) {
             iconButton(entry)
             VStack(alignment: .leading, spacing: 3) {
-                HStack(alignment: .top, spacing: 12) {
-                    Text(model.title.isEmpty ? String(localized: "(untitled)") : model.title)
-                        .font(.largeTitle.bold())
-                        .lineLimit(2)
-                        .truncationMode(.tail)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .accessibilityIdentifier("entry-detail.title")
-                    favoriteButton(entry)
-                    editButton
-                }
+                Text(model.title.isEmpty ? String(localized: "(untitled)") : model.title)
+                    .font(.largeTitle.bold())
+                    .lineLimit(2)
+                    .truncationMode(.tail)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier("entry-detail.title")
                 MacEntryPathLine(components: model.pathComponents, modified: model.modified)
             }
-        }
-    }
-
-    @ViewBuilder
-    private var editButton: some View {
-        if viewModel.isReadOnly == false {
-            Button("Edit") {
-                presentation.beginEntryEdit(entryID: entryID, in: viewModel)
-            }
-            .buttonStyle(.bordered)
-            .macNeutralTint()
-            .buttonBorderShape(.capsule)
-            .controlSize(.large)
-            .disabled(DatabaseCommands(session: viewModel).canEditEntry == false)
-            .accessibilityIdentifier("entry-detail.edit")
-        }
-    }
-
-    /// Saved at once like the icon; a read-only database shows the star of a favorite only.
-    @ViewBuilder
-    private func favoriteButton(_ entry: KPEntry) -> some View {
-        let actions = EntryRowActions(entry: entry, session: viewModel)
-        if actions.canFavorite || entry.isFavorite {
-            Button(action: actions.toggleFavorite) {
-                Image(systemName: entry.isFavorite ? "star.fill" : "star")
-                    .foregroundStyle(entry.isFavorite ? AnyShapeStyle(.yellow) : AnyShapeStyle(.secondary))
-            }
-            .buttonStyle(.borderless)
-            .controlSize(.large)
-            .disabled(actions.canFavorite == false || presentation.freezesWorkspace(viewModel))
-            .macHelp(actions.favoriteTitle)
-            .accessibilityLabel(actions.favoriteTitle)
-            .accessibilityIdentifier("entry-detail.favorite")
         }
     }
 

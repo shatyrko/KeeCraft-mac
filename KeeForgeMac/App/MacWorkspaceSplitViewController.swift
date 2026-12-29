@@ -49,7 +49,8 @@ final class MacWindowWorkspace {
                                             currentSession: currentSession)
         }
         toolbar = controller.map {
-            MacWorkspaceToolbar(session: $0.session, presentation: presentation, splitView: $0.splitView)
+            MacWorkspaceToolbar(session: $0.session, presentation: presentation, splitView: $0.splitView,
+                                sortButton: $0.entryList.header.sortButton)
         }
         if let controller, let toolbar {
             controller.connectKeyViewLoop(search: toolbar.searchItem.searchField, toolbarButtons: toolbar.keyViewButtons)

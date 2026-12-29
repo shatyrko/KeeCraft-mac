@@ -4,18 +4,7 @@ import OneTimeCodes
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The editor header's controls: at the window's minimum width (compact metrics) Cancel and Save
-/// drop to regular size and Save loses its ⌘S hint, so the title field keeps its room.
-struct MacEntryEditorHeaderLayout: Equatable {
-    let controlSize: ControlSize
-    let showsShortcutHint: Bool
-
-    init(metrics: MacDetailMetrics) {
-        let isCompact = metrics == .compact
-        controlSize = isCompact ? .regular : .large
-        showsShortcutHint = isCompact == false
-    }
-
+enum MacEntryEditorHeaderLayout {
     /// Black at 14% vanishes on the dark column, so dark mode dims harder.
     static let savingScrimColor = NSColor(name: nil) { appearance in
         NSColor.black.withAlphaComponent(appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? 0.45 : 0.14)
@@ -24,15 +13,16 @@ struct MacEntryEditorHeaderLayout: Equatable {
 }
 
 /// The inline entry editor (EditEntry, NewEntry, CodeSetup and UnsavedChanges boards): a header
-/// with the title field, Cancel and Save / Create, then cards in the detail's grid. The form, its
+/// with the title field, then cards in the detail's grid. The form, its
 /// coordinator and its reveals live on `MacEntryEditorSession`, so a redraw keeps unsaved work.
 struct MacEntryEditorView: View {
-    let session: MacEntryEditorSession
+    @Bindable var session: MacEntryEditorSession
     @Bindable var form: EntryEditViewModel
     @Bindable var viewModel: DatabaseViewModel
+    /// A secure note is written as Markdown instead of formatted text.
+    var showsNoteSource = false
 
     @State private var width: CGFloat = 600
-    @State private var showDiscardConfirmation = false
     @State private var showGenerator = false
     @State private var showTOTPSetup = false
     @State private var showRemoveTOTPConfirmation = false
@@ -40,14 +30,13 @@ struct MacEntryEditorView: View {
     @State private var showCustomFieldOrder = false
     @State private var isTOTPAdvancedExpanded = false
     @State private var attachmentErrorMessage: String?
-    @State private var noteModel = MacNoteEditorModel()
-    @State private var showsNoteSource = false
     /// Committed to the form only when it parses to a positive period; focus loss snaps it back.
     @State private var totpPeriodText: String
     @FocusState private var isTitleFocused: Bool
     @FocusState private var isTOTPPeriodFocused: Bool
 
-    init(session: MacEntryEditorSession, viewModel: DatabaseViewModel) {
+    init(session: MacEntryEditorSession, viewModel: DatabaseViewModel, showsNoteSource: Bool = false) {
+        self.showsNoteSource = showsNoteSource
         self.session = session
         form = session.form
         self.viewModel = viewModel
@@ -55,10 +44,9 @@ struct MacEntryEditorView: View {
     }
 
     private var metrics: MacDetailMetrics { .forWidth(width) }
-    private var headerLayout: MacEntryEditorHeaderLayout { .init(metrics: metrics) }
     private var isPresentingChild: Bool {
         showGenerator || showTOTPSetup || showCustomFieldOrder || showAttachmentImporter
-            || showDiscardConfirmation || showRemoveTOTPConfirmation
+            || session.asksToDiscard || session.entryAskedFor != nil || showRemoveTOTPConfirmation
     }
     private var coordinator: DatabaseEditorCoordinator { session.coordinator }
     private var pendingLockRequest: DatabaseViewModel.PendingLockRequest? { coordinator.pendingLockRequest }
@@ -74,6 +62,7 @@ struct MacEntryEditorView: View {
         .background(MacDetailPalette.column)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .disabled(coordinator.isSavingInProgress)
+        .background { cancelShortcut }
         .overlay { savingOverlay }
         .modifier(MacEntryEditorLifecycle(
             session: session, form: form, viewModel: viewModel,
@@ -82,7 +71,6 @@ struct MacEntryEditorView: View {
         ))
         .modifier(MacEntryEditorAlerts(
             session: session, form: form,
-            showDiscardConfirmation: $showDiscardConfirmation,
             showRemoveTOTPConfirmation: $showRemoveTOTPConfirmation,
             attachmentErrorMessage: $attachmentErrorMessage,
             onRemoveTOTP: removeTOTP
@@ -114,23 +102,13 @@ struct MacEntryEditorView: View {
     /// A secure note is written on its page, formatted; its type, tags and the rest follow the text.
     private var notePage: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                MacNoteFormatBar(model: noteModel, showsSource: $showsNoteSource)
-                    .disabled(session.masks(.notes))
-                Spacer(minLength: 8)
-                cancelButton
-                saveButton
-            }
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel(session.headerAccessibilityLabel)
             unavailableLabel
             TextField("Title", text: $form.title)
                 .textFieldStyle(.plain)
                 .font(Font(MacNoteStyle.font(.heading(1), [])))
                 .focused($isTitleFocused)
-                .onSubmit { noteModel.focus() }
+                .onSubmit { session.noteModel.focus() }
                 .accessibilityIdentifier("entry-edit.title-field")
-                .padding(.top, 8)
             noteEditor
             if let type = form.entryType, type.fields.contains(where: { $0.key != "Notes" }) || form.showsVerificationCodeField
                 || ["UserName", "Password", "URL"].contains(where: form.showsLoginField) {
@@ -171,7 +149,7 @@ struct MacEntryEditorView: View {
                     .accessibilityIdentifier("entry-edit.notes-field")
             } else {
                 MacNoteText(markdown: form.notes, isEditable: true, minimumHeight: 280, initialInsertion: session.noteInsertion,
-                            model: noteModel) { form.notes = $0 }
+                            model: session.noteModel) { form.notes = $0 }
                     .accessibilityLabel(Text("Notes"))
                     .accessibilityIdentifier("entry-edit.notes-field")
             }
@@ -260,45 +238,21 @@ struct MacEntryEditorView: View {
                 .focused($isTitleFocused)
                 .accessibilityIdentifier("entry-edit.title-field")
                 .layoutPriority(1)
-            cancelButton
-            saveButton
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(session.headerAccessibilityLabel)
     }
 
-    private var cancelButton: some View {
-        Button("Cancel", action: cancelTapped)
-            .keyboardShortcut(.cancelAction)
-            .buttonStyle(.bordered)
-            .macNeutralTint()
-            .buttonBorderShape(.capsule)
-            .controlSize(headerLayout.controlSize)
-            .fixedSize()
-            .disabled(coordinator.isSavingInProgress)
-            .accessibilityIdentifier("entry-edit.cancel")
-    }
-
-    /// ⌘S comes from File ▸ Save, which saves this editor; Return stays in the fields.
-    private var saveButton: some View {
-        Button { session.save() } label: {
-            HStack(spacing: 6) {
-                Text(session.isEditingExistingEntry ? String(localized: "Save") : String(localized: "Create"))
-                    .fontWeight(.semibold)
-                if headerLayout.showsShortcutHint {
-                    Text(verbatim: "⌘S")
-                        .font(.caption.weight(.medium))
-                        .opacity(0.72)
-                        .accessibilityHidden(true)
-                }
-            }
+    /// Escape cancels; the toolbar has the button. In the search field it clears the search first.
+    private var cancelShortcut: some View {
+        Button("Cancel") {
+            guard MacSearchEscape.handle() == false else { return }
+            session.cancel()
         }
-        .buttonStyle(.borderedProminent)
-        .buttonBorderShape(.capsule)
-        .controlSize(headerLayout.controlSize)
-        .fixedSize()
-        .disabled(session.canSave == false)
-        .accessibilityIdentifier("entry-edit.save")
+        .keyboardShortcut(.cancelAction)
+        .opacity(0)
+        .frame(width: 0, height: 0)
+        .accessibilityHidden(true)
     }
 
     @ViewBuilder
@@ -903,15 +857,6 @@ struct MacEntryEditorView: View {
 
     // MARK: - Actions
 
-    private func cancelTapped() {
-        guard session.isPresentingChild == false else { return }
-        if form.isDirty {
-            showDiscardConfirmation = true
-        } else {
-            session.discard()
-        }
-    }
-
     private func removeTOTP() {
         form.removeTOTP()
         isTOTPAdvancedExpanded = false
@@ -938,10 +883,27 @@ struct MacEntryEditorView: View {
         showGenerator = false
         showTOTPSetup = false
         showRemoveTOTPConfirmation = false
-        showDiscardConfirmation = false
+        session.asksToDiscard = false
+        session.entryAskedFor = nil
         showAttachmentImporter = false
         showCustomFieldOrder = false
         attachmentErrorMessage = nil
+    }
+}
+
+/// Escape in the window's search field, which the editor's Escape would otherwise take:
+/// it clears the search, and leaves the field once that is empty.
+@MainActor
+enum MacSearchEscape {
+    static func handle(in window: NSWindow? = NSApp.keyWindow) -> Bool {
+        guard let field = (window?.firstResponder as? NSTextView)?.delegate as? NSSearchField else { return false }
+        if field.stringValue.isEmpty {
+            window?.makeFirstResponder(nil)
+        } else {
+            field.stringValue = ""
+            field.sendAction(field.action, to: field.target)
+        }
+        return true
     }
 }
 
@@ -982,9 +944,8 @@ private struct MacEntryEditorLifecycle: ViewModifier {
 }
 
 private struct MacEntryEditorAlerts: ViewModifier {
-    let session: MacEntryEditorSession
+    @Bindable var session: MacEntryEditorSession
     let form: EntryEditViewModel
-    @Binding var showDiscardConfirmation: Bool
     @Binding var showRemoveTOTPConfirmation: Bool
     @Binding var attachmentErrorMessage: String?
     let onRemoveTOTP: () -> Void
@@ -993,6 +954,13 @@ private struct MacEntryEditorAlerts: ViewModifier {
 
     /// How long an automatic lock waits for an answer before it saves by itself.
     private static let unansweredLockDelay: Duration = .seconds(60)
+
+    /// Nothing saves behind the editor's own alert, so it is gone before the answer runs.
+    private func answer(_ action: () -> Void) {
+        session.entryAskedFor = nil
+        session.isPresentingChild = false
+        action()
+    }
 
     func body(content: Content) -> some View {
         content
@@ -1025,7 +993,18 @@ private struct MacEntryEditorAlerts: ViewModifier {
             } message: {
                 Text(verbatim: form.saveBeforeLockMessage)
             }
-            .alert("Discard changes?", isPresented: $showDiscardConfirmation) {
+            .alert("Save your changes?", isPresented: Binding(
+                get: { session.entryAskedFor != nil && pendingLockRequest == nil },
+                set: { if $0 == false { session.entryAskedFor = nil } }
+            ), presenting: session.entryAskedFor) { entryID in
+                Button("Save") { answer { session.save(opening: entryID) } }
+                    .disabled(session.canSaveAndLock == false || session.cannotSaveReason != nil)
+                Button("Discard Changes", role: .destructive) { answer { session.discard(opening: entryID) } }
+                Button("Keep Editing", role: .cancel) { session.entryAskedFor = nil }
+            } message: { _ in
+                Text("You picked another entry while this one has unsaved changes.")
+            }
+            .alert("Discard changes?", isPresented: $session.asksToDiscard) {
                 Button("Discard Changes", role: .destructive) { session.discard() }
                 Button("Keep Editing", role: .cancel) {}
             } message: {
