@@ -4,6 +4,11 @@
 
 ### New Features
 
+- On Mac, a Secure Note shows its Markdown formatted, as in Notes: headings, lists, checklists, tables, quotes, code and links. Edit it as formatted text with the format buttons in the toolbar, or as Markdown with the button beside them. Tick a checklist without opening the editor, and double-click the text to edit at that place. The note is saved as plain Markdown, so other KeePass apps show its text.
+- On Mac, export a Secure Note as a Markdown or PDF file with the share button in the toolbar or in the File menu. A PDF can have a password, a paper size, a text size and page numbers.
+- On Mac, search inside a note: with the cursor in a note, Find (⌘F) searches it and Find Next (⌘G) goes through the matches. Find in Entries (⌥⌘F) always searches the entries.
+- On Mac, a bar with the open database is at the top of the sidebar, with Database Settings and the lock. Its name opens a menu of your other databases, which switches to one or locks it.
+- On Mac, sync a database directly between your own devices: Settings → Sync. Pair two devices by comparing a six-digit code, set the database to Internal on both, and press Sync. The file goes encrypted from one device to the other in your network, with no server between them. When both copies changed, KeeForge shows what merging changes here first, and keeps a backup of the copy on this Mac. It speaks version 1 of a sync protocol that KeeCraft on Linux uses too. Nothing listens in the network until you turn it on for a database or open the Sync page.
 - On Mac, File ▸ Import Passwords… also reads exports from Proton Pass (ZIP, JSON and CSV), Bitwarden (JSON and ZIP) and 1Password (.1pux), and any other CSV file, where you choose what each column becomes. Notes, cards, identities, SSH keys, passkeys, verification codes, extra fields, attached files, folders, favorites and dates come along. The preview names what can't be imported and why, and leaves the other app's trash out unless you include it. An encrypted export is recognized, and KeeForge says which format to choose instead.
 - On Mac, File ▸ Export Unencrypted… writes the open database to a CSV file with KeePassXC's columns, an HTML page to read or print, or a KeePass XML file with everything in it, attachments included, that KeePass and KeePassXC import. It asks for Touch ID or your password every time. Anyone can read such a file, so delete it when you are done.
 - On Mac, Large Type fills the screen: a password shows in large numbered cells, in one row when it fits and in even rows when it doesn't. Open it with the arrows button beside a password, or beside Generate Another in the password generator.
@@ -28,6 +33,10 @@
 
 ### Changes
 
+- On Mac, locking closes two doors over the database, and unlocking opens them. With Reduce Motion on, they fade instead.
+- On Mac, Edit, Save, Cancel and the favorite star are in the toolbar, as is the Sort menu.
+- On Mac, search and the entry list stay usable while you edit an entry. Picking another entry closes an unchanged editor, and asks about unsaved changes.
+- On Mac, a database whose file name starts with a small letter is shown with a capital one. The file keeps its name.
 - On Mac, the toolbar is laid out like in Notes: search is at the right edge of the window and just says Search, the sidebar button is at the sidebar's right edge, and New Entry is at the entry list's.
 - Password strength now recognizes common passwords, words, names, letter swaps such as `P@ssw0rd`, keyboard runs, sequences, repeats and dates, and rates them like KeePassXC does. `Password123!` used to count as good and is now very weak.
 - On Mac, an open database shows another program's save at once, for example when a sync tool brings in a new version. Your selection, search and scroll position stay. With unsaved changes or an editor open, KeeForge waits until you are done. If the master key was changed elsewhere, KeeForge keeps showing the version you have and asks you to lock and unlock.

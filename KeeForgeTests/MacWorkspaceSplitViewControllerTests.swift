@@ -21,8 +21,8 @@ final class MacWorkspaceSplitViewControllerTests: XCTestCase {
         XCTAssertEqual(sidebar.behavior, .sidebar)
         let outline = try XCTUnwrap(sidebar.viewController as? MacSidebarViewController)
         XCTAssertTrue(outline.session === session)
-        let stack = try XCTUnwrap(outline.view as? NSStackView)
-        XCTAssertTrue(stack.arrangedSubviews.last === outline.statusCard, "The status card sits under the outline")
+        let stack = try XCTUnwrap(outline.view.subviews.first as? NSStackView)
+        XCTAssertTrue(stack.arrangedSubviews.first === outline.statusCard, "The database bar sits above the outline")
         XCTAssertFalse(outline.statusCard.isHidden, "Always shown for an open database")
         XCTAssertTrue(sidebar.canCollapse)
         XCTAssertEqual(sidebar.minimumThickness, 200)
@@ -206,8 +206,10 @@ final class MacWorkspaceSplitViewControllerTests: XCTestCase {
         let toolbar = try XCTUnwrap(workspace.toolbar)
         let buttons = toolbar.keyViewButtons
         XCTAssertEqual(buttons.map { $0.accessibilityIdentifier() }, [
-            "sidebar.left", "entry-list.add-entry", "entry-list.add-entry-of-type", "database.read-only-indicator",
+            "sidebar.left", "sort.menu", "entry-list.add-entry", "entry-list.add-entry-of-type", "database.read-only-indicator",
+            "note.format", "note.checklist", "note.table", "note.link", "note.source",
             "database-details.button", "database.cloud-sync-now", "lock.button",
+            "entry-detail.favorite", "note.export", "entry-detail.edit", "entry-edit.cancel", "entry-edit.save",
         ])
         let outline: NSView = split.sidebar.outlineView
         let expected: [NSView] = [outline, toolbar.searchItem.searchField, split.entryList.tableView,

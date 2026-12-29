@@ -448,8 +448,7 @@ final class MacSidebarViewControllerTests: MacSidebarSessionTestCase {
         XCTAssertFalse(card.isHidden, "Always shown for an open database")
         XCTAssertEqual(card.accessibilityIdentifier(), "sidebar.status-card")
         XCTAssertEqual(card.nameField.stringValue, session.databaseDisplayName)
-        XCTAssertEqual(card.lineView.textField.stringValue,
-                       "\(session.databaseFilename) · \(String(localized: "On This Mac"))")
+        XCTAssertEqual(card.lineView.textField.stringValue, String(localized: "On This Mac"))
         XCTAssertTrue(card.lineView.dotView.isHidden)
         XCTAssertTrue(card.actionButton.isHidden)
         XCTAssertTrue(card.syncButton.isHidden, "A database on this Mac has no Sync Now")
@@ -469,8 +468,7 @@ final class MacSidebarViewControllerTests: MacSidebarSessionTestCase {
         XCTAssertTrue(session.isSaving)
         XCTAssertFalse(controller.outlineView.isEnabled)
         XCTAssertTrue(menuItems.allSatisfy { controller.validateMenuItem($0) == false })
-        XCTAssertEqual(card.lineView.textField.stringValue,
-                       "\(session.databaseFilename) · \(String(localized: "Saving…"))")
+        XCTAssertEqual(card.lineView.textField.stringValue, String(localized: "Saving…"))
         XCTAssertTrue(card.actionButton.isHidden)
         XCTAssertFalse(card.lockButton.isEnabled)
         XCTAssertFalse(card.settingsButton.isEnabled)
@@ -479,8 +477,7 @@ final class MacSidebarViewControllerTests: MacSidebarSessionTestCase {
         await save.value
         await settle()
         XCTAssertTrue(controller.outlineView.isEnabled)
-        XCTAssertEqual(card.lineView.textField.stringValue,
-                       "\(session.databaseFilename) · \(String(localized: "On This Mac"))")
+        XCTAssertEqual(card.lineView.textField.stringValue, String(localized: "On This Mac"))
         XCTAssertTrue(card.lockButton.isEnabled)
     }
 
@@ -533,20 +530,7 @@ final class MacSidebarViewControllerTests: MacSidebarSessionTestCase {
         XCTAssertEqual(session.pendingLockRequest?.reason, .draft, "Lock goes through the guarded lock request")
     }
 
-    func testTheCardFillIsVisibleInLightAndDark() {
-        let card = MacSidebarStatusCardView()
-        for (name, minimumAlpha) in [(NSAppearance.Name.aqua, 0.5), (.darkAqua, 0.05)] {
-            let appearance = try? XCTUnwrap(NSAppearance(named: name))
-            var alpha: CGFloat = 0
-            appearance?.performAsCurrentDrawingAppearance {
-                alpha = card.box.fillColor.usingColorSpace(.deviceRGB)?.alphaComponent ?? 0
-            }
-            XCTAssertGreaterThanOrEqual(alpha, minimumAlpha, name.rawValue)
-        }
-        XCTAssertEqual(card.box.borderWidth, 0.5)
-    }
-
-    func testAtTheMinimumWidthTheCardKeepsTheNameWholeAndDropsTheStorage() throws {
+    func testAtTheMinimumWidthTheCardKeepsTheNameAndTheReadOnlyPill() throws {
         var state = MacDatabaseStatus.State()
         state.name = "Personal"
         state.storage = .local(filename: "Personal.kdbx")
@@ -559,7 +543,7 @@ final class MacSidebarViewControllerTests: MacSidebarSessionTestCase {
         card.frame = NSRect(x: 0, y: 0, width: 260, height: 80)
         card.layoutSubtreeIfNeeded()
         XCTAssertFalse(card.isCompact)
-        XCTAssertEqual(card.lineView.textField.stringValue, "Personal.kdbx · \(String(localized: "On This Mac"))")
+        XCTAssertEqual(card.lineView.textField.stringValue, String(localized: "On This Mac"))
         XCTAssertEqual(card.readOnlyBadge.attributedTitle.string, String(localized: "Read-only").uppercased())
         XCTAssertGreaterThanOrEqual(card.nameField.frame.width.rounded(.up),
                                     card.nameField.intrinsicContentSize.width.rounded(.down), "The name is not truncated")
@@ -567,12 +551,12 @@ final class MacSidebarViewControllerTests: MacSidebarSessionTestCase {
         card.frame = NSRect(x: 0, y: 0, width: 200, height: 80)
         card.layoutSubtreeIfNeeded()
         XCTAssertTrue(card.isCompact)
-        XCTAssertEqual(card.lineView.textField.stringValue, String(localized: "On This Mac"), "DarkMin drops the storage")
+        XCTAssertEqual(card.lineView.textField.stringValue, String(localized: "On This Mac"))
         XCTAssertNil(card.readOnlyBadge.image, "The pill stays at every width")
         XCTAssertEqual(card.readOnlyBadge.attributedTitle.string, String(localized: "Read-only").uppercased())
         XCTAssertFalse(card.readOnlyBadge.isHidden)
         XCTAssertEqual(card.readOnlyBadge.accessibilityLabel(), String(localized: "Read-only database"))
-        XCTAssertEqual(card.nameField.toolTip, "Personal", "A name the pill squeezes is still in the tooltip")
+        XCTAssertEqual(card.nameButton.toolTip?.hasPrefix("Personal\n"), true, "A name the pill squeezes is still in the tooltip")
     }
 
     func testTheReadOnlyPillLeavesTheNameIdentifiableInEnglishAndGermanAtTheMinimumAndDefaultWidths() throws {
@@ -601,10 +585,10 @@ final class MacSidebarViewControllerTests: MacSidebarSessionTestCase {
                 XCTAssertFalse(badge.isHidden, label)
                 XCTAssertGreaterThanOrEqual(badge.frame.width.rounded(.up), badge.intrinsicContentSize.width.rounded(.down), label)
                 let badgeFrame = badge.convert(badge.bounds, to: card)
-                XCTAssertLessThanOrEqual(badgeFrame.maxX, card.box.frame.maxX + 0.5, "\(label): the pill stays inside the card")
-                XCTAssertGreaterThanOrEqual(badgeFrame.minX, card.box.frame.minX - 0.5, label)
+                XCTAssertLessThanOrEqual(badgeFrame.maxX, card.pill.frame.maxX + 0.5, "\(label): the pill stays inside the card")
+                XCTAssertGreaterThanOrEqual(badgeFrame.minX, card.pill.frame.minX - 0.5, label)
                 let lock = card.lockButton.convert(card.lockButton.bounds, to: card)
-                XCTAssertLessThanOrEqual(lock.maxX, card.box.frame.maxX + 0.5, "\(label): the header fits")
+                XCTAssertLessThanOrEqual(lock.maxX, card.pill.frame.maxX + 0.5, "\(label): the header fits")
             }
         }
     }
@@ -616,7 +600,7 @@ final class MacSidebarViewControllerTests: MacSidebarSessionTestCase {
         state.hasSaveConflict = true
         let card = MacSidebarStatusCardView()
         card.update(MacDatabaseStatus(state))
-        XCTAssertEqual(card.nameField.toolTip, state.name)
+        XCTAssertEqual(card.nameButton.toolTip?.hasPrefix(state.name), true)
 
         let text = card.lineView.textField.attributedStringValue
         let warning = (text.string as NSString).range(of: String(localized: "Save conflict"))
@@ -627,7 +611,7 @@ final class MacSidebarViewControllerTests: MacSidebarSessionTestCase {
         light.performAsCurrentDrawingAppearance { rgb = MacStatusPalette.warning.usingColorSpace(.sRGB) }
         XCTAssertEqual(rgb?.redComponent ?? 0, 0xa0 / 255, accuracy: 0.01, "#a05a00 in light mode")
         XCTAssertEqual(rgb?.greenComponent ?? 0, 0x5a / 255, accuracy: 0.01)
-        XCTAssertTrue(MacToolbarTitleView.readOnlyTint === MacStatusPalette.warning, "One amber for every status surface")
+        XCTAssertTrue(MacWorkspaceToolbar.readOnlyTint === MacStatusPalette.warning, "One amber for every status surface")
     }
 
     func testANoticeHasTheAmberTriangleAndAnIndentedAccentButton() throws {
@@ -665,18 +649,23 @@ final class MacSidebarViewControllerTests: MacSidebarSessionTestCase {
     func testAmberAndSecondaryTextOnTheCardKeepTheirContrastInBothThemes() throws {
         for name in [NSAppearance.Name.aqua, .darkAqua] {
             let appearance = try XCTUnwrap(NSAppearance(named: name))
-            var resolved: (card: NSColor?, amber: NSColor?, secondary: NSColor?) = (nil, nil, nil)
-            appearance.performAsCurrentDrawingAppearance {
-                let base = NSColor.windowBackgroundColor.usingColorSpace(.sRGB)
-                resolved = (base.flatMap { Self.composite(MacSidebarStatusCardView.fillColor, over: $0) },
-                            MacStatusPalette.warning.usingColorSpace(.sRGB),
-                            NSColor.secondaryLabelColor.usingColorSpace(.sRGB))
+            // The line is in the lower half of the bar, which gets darker downwards in dark mode.
+            let fills = MacGlassPillView.fillColors(isDark: name == .darkAqua)
+            let middle = try XCTUnwrap(fills[0].blended(withFraction: 0.5, of: fills[1]))
+            for fill in [middle, fills[1]] {
+                var resolved: (card: NSColor?, amber: NSColor?, secondary: NSColor?) = (nil, nil, nil)
+                appearance.performAsCurrentDrawingAppearance {
+                    let base = NSColor.windowBackgroundColor.usingColorSpace(.sRGB)
+                    resolved = (base.flatMap { Self.composite(fill, over: $0) },
+                                MacStatusPalette.warning.usingColorSpace(.sRGB),
+                                NSColor.secondaryLabelColor.usingColorSpace(.sRGB))
+                }
+                let card = try XCTUnwrap(resolved.card)
+                let amber = try XCTUnwrap(resolved.amber)
+                let secondary = try XCTUnwrap(Self.composite(try XCTUnwrap(resolved.secondary), over: card))
+                XCTAssertGreaterThanOrEqual(Self.contrast(amber, card), 4.5, "Amber warning text, \(name.rawValue)")
+                XCTAssertGreaterThanOrEqual(Self.contrast(secondary, card), 3, "Secondary text, \(name.rawValue)")
             }
-            let card = try XCTUnwrap(resolved.card)
-            let amber = try XCTUnwrap(resolved.amber)
-            let secondary = try XCTUnwrap(Self.composite(try XCTUnwrap(resolved.secondary), over: card))
-            XCTAssertGreaterThanOrEqual(Self.contrast(amber, card), 4.5, "Amber warning text, \(name.rawValue)")
-            XCTAssertGreaterThanOrEqual(Self.contrast(secondary, card), 3, "Secondary text, \(name.rawValue)")
         }
     }
 

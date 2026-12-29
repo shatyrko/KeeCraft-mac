@@ -114,7 +114,7 @@ final class MacDatabasesLauncherViewModelTests: XCTestCase {
 
         let rows = launcher.rows
         XCTAssertEqual(rows.map(\.id), [local.id, webDAV.id, ftp.id])
-        XCTAssertEqual(rows[0].title, "archive-2019")
+        XCTAssertEqual(rows[0].title, "Archive-2019", "The file's name, as a title")
         XCTAssertEqual(rows[0].subtitle, "archive-2019.kdbx · \(String(localized: "On This Mac"))")
         XCTAssertEqual(rows[0].storage, .thisMac)
         XCTAssertTrue(rows[0].isUnlocked)

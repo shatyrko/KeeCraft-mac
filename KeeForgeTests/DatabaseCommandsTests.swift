@@ -78,7 +78,7 @@ final class DatabaseCommandsTests: XCTestCase {
             XCTAssertFalse(commands.canNewGroup)
             XCTAssertFalse(commands.canEditEntry)
             XCTAssertFalse(commands.canDelete)
-            XCTAssertFalse(commands.canFind)
+            XCTAssertTrue(commands.canFind, "Search goes on under an open editor")
             XCTAssertTrue(commands.canLock, "Lock asks the editor first")
             XCTAssertTrue(commands.canCloseDatabase)
             commands.newEntry()

@@ -33,6 +33,11 @@ For the official app, use the App Store or the upstream releases.
 - Favorites, deleting old versions, own images as icons, and a manual order.
 - A searchable library of color icons and logos, and colored sidebar rows (Mac).
 - A toolbar laid out like in Notes, with search on the right (Mac).
+- Secure Notes with formatted Markdown, search inside them, and export to
+  Markdown and PDF (Mac).
+- A database bar with a menu of the other databases, and doors that close and
+  open when locking and unlocking (Mac).
+- Sync of a database directly between paired devices, off until turned on (Mac).
 - Entry types in the sidebar, shared with KeePassWM, with own types.
 - SSH keys with a passphrase, a question before the SSH agent signs, Auto-Type,
   and Large Type that fills the screen, also from the password generator.

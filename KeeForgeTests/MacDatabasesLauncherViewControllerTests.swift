@@ -172,7 +172,7 @@ final class MacDatabasesLauncherViewControllerTests: XCTestCase {
         first.layoutSubtreeIfNeeded()
         XCTAssertGreaterThanOrEqual(first.titleField.frame.width, first.titleField.intrinsicContentSize.width,
                                     "The name is not squeezed out of the row")
-        XCTAssertEqual(first.titleField.stringValue, "archive")
+        XCTAssertEqual(first.titleField.stringValue, "Archive")
         XCTAssertEqual(first.titleField.accessibilityIdentifier(), "database.row")
         XCTAssertEqual(first.subtitleField.stringValue, "archive.kdbx · \(String(localized: "On This Mac"))")
         XCTAssertFalse(first.openStack.isHidden)

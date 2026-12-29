@@ -10,10 +10,12 @@ final class MacWorkspaceToolbarTests: XCTestCase {
         defer { window.close() }
         XCTAssertEqual(toolbar.toolbar.items.map(\.itemIdentifier.rawValue), [
             NSToolbarItem.Identifier.flexibleSpace.rawValue, "sidebar.left", "workspace.sidebar-separator",
-            NSToolbarItem.Identifier.flexibleSpace.rawValue, "entry-list.add-entry", "entry-list.add-entry-of-type", "database.read-only-indicator", "workspace.list-separator",
-            NSToolbarItem.Identifier.flexibleSpace.rawValue, "workspace.database-title",
+            "entry-list.sort", NSToolbarItem.Identifier.flexibleSpace.rawValue,
+            "entry-list.add-entry", "entry-list.add-entry-of-type", "database.read-only-indicator", "workspace.list-separator",
+            "note.format", "note.checklist", "note.table", "note.link", "note.source",
             NSToolbarItem.Identifier.flexibleSpace.rawValue, "workspace.database-status",
-            "database-details.button", "database.cloud-sync-now", "lock.button", "workspace.search",
+            "database-details.button", "database.cloud-sync-now", "lock.button",
+            "entry-detail.favorite", "note.export", "entry-detail.edit", "entry-edit.cancel", "entry-edit.save", "workspace.search",
         ])
         let statusInsets = toolbar.statusLineView.edgeInsets
         XCTAssertGreaterThanOrEqual(min(statusInsets.left, statusInsets.right), 8,
@@ -23,8 +25,8 @@ final class MacWorkspaceToolbarTests: XCTestCase {
             .compactMap { toolbar.items[$0] as? NSTrackingSeparatorToolbarItem }
         XCTAssertEqual(separators.map(\.dividerIndex), [0, 1], "New Entry sits over the entry list, search over the detail")
         XCTAssertTrue(separators.allSatisfy { $0.splitView === splitView })
-        XCTAssertNil(toolbar.items[NSToolbarItem.Identifier("sort.menu")], "Sort moved to the list header")
-        XCTAssertNil(toolbar.items[NSToolbarItem.Identifier("entry-detail.edit")], "Edit is in the detail header")
+        XCTAssertTrue(toolbar.items[MacWorkspaceToolbar.Item.sort]?.view is NSPopUpButton, "The entry list's own Sort menu")
+        XCTAssertEqual((toolbar.items[MacWorkspaceToolbar.Item.edit]?.view as? NSButton)?.title, localized("Edit"), "A word, not a pencil")
         let labels = [
             "sidebar.left": "Hide Sidebar", "lock.button": "Lock Database",
             "database.read-only-indicator": "Read-only database", "entry-list.add-entry": "New Entry",
@@ -74,7 +76,7 @@ final class MacWorkspaceToolbarTests: XCTestCase {
         }
     }
 
-    func testTheInlineEditorDisablesSearchAndNewEntryButKeepsLock() async throws {
+    func testTheInlineEditorDisablesNewEntryButKeepsSearchAndLock() async throws {
         let presentation = MacWorkspacePresentation()
         let (toolbar, window, _) = try await makeToolbarAndSplitView(presentation: presentation)
         defer { window.close() }
@@ -83,7 +85,7 @@ final class MacWorkspaceToolbarTests: XCTestCase {
         let lock = try XCTUnwrap(toolbar.items[MacWorkspaceToolbar.Item.lock]?.view as? NSControl)
         presentation.beginNewEntry(in: session)
         await Task { @MainActor in }.value
-        XCTAssertFalse(toolbar.searchItem.searchField.isEnabled)
+        XCTAssertTrue(toolbar.searchItem.searchField.isEnabled, "The list follows it and the editor keeps its place")
         XCTAssertFalse(add.isEnabled)
         XCTAssertTrue(lock.isEnabled, "Lock stays: it asks the editor first")
 
@@ -155,9 +157,11 @@ final class MacWorkspaceToolbarTests: XCTestCase {
         let (toolbar, window) = try await makeToolbar()
         defer { window.close() }
         XCTAssertEqual(MacWorkspaceToolbar.searchFieldWidth(detailWidth: 520, isSidebarCollapsed: false), 220)
-        XCTAssertEqual(MacWorkspaceToolbar.searchFieldWidth(detailWidth: 280, isSidebarCollapsed: false), 160,
-                       "The narrowest detail keeps a field and room for the database's name")
-        XCTAssertEqual(MacWorkspaceToolbar.searchFieldWidth(detailWidth: 440, isSidebarCollapsed: true), 180,
+        XCTAssertEqual(MacWorkspaceToolbar.searchFieldWidth(detailWidth: 280, isSidebarCollapsed: false), 140,
+                       "The narrowest detail keeps a field and room for the entry's buttons")
+        XCTAssertEqual(MacWorkspaceToolbar.searchFieldWidth(detailWidth: 520, isSidebarCollapsed: false, isEditingNote: true), 210,
+                       "Beside a note's format buttons")
+        XCTAssertEqual(MacWorkspaceToolbar.searchFieldWidth(detailWidth: 510, isSidebarCollapsed: true), 180,
                        "Beside the status and its buttons")
         XCTAssertEqual(MacWorkspaceToolbar.searchFieldWidth(detailWidth: 280, isSidebarCollapsed: true), 140)
         let splitView = try XCTUnwrap(window.contentView as? NSSplitView)
@@ -170,85 +174,47 @@ final class MacWorkspaceToolbarTests: XCTestCase {
         XCTAssertEqual(toolbar.items[MacWorkspaceToolbar.Item.databaseStatus]?.isBordered, false)
     }
 
-    func testTheDatabaseNameIsPlainAndCentredBesideSearch() async throws {
-        let (toolbar, window) = try await makeToolbar()
+    func testTheDetailsButtonsFollowTheEntryAndItsEditor() async throws {
+        let presentation = MacWorkspacePresentation()
+        let (toolbar, window, _) = try await makeToolbarAndSplitView(presentation: presentation)
         defer { window.close() }
-        await Task { @MainActor in }.value
-        let item = try XCTUnwrap(toolbar.items[MacWorkspaceToolbar.Item.title])
-        XCTAssertFalse(item.isBordered, "Plain text, no shared background")
-        XCTAssertEqual(toolbar.titleView.titleField.stringValue, toolbar.session.databaseDisplayName)
-        XCTAssertEqual(toolbar.titleView.titleField.accessibilityIdentifier(), "workspace.database-title")
+        let session = toolbar.session
+        func shown(_ identifiers: [NSToolbarItem.Identifier]) -> [Bool] { identifiers.map { toolbar.items[$0]?.isHidden == false } }
+        let entryItems = [MacWorkspaceToolbar.Item.favorite, MacWorkspaceToolbar.Item.edit]
+        let editorItems = [MacWorkspaceToolbar.Item.cancelEdit, MacWorkspaceToolbar.Item.saveEdit]
+        XCTAssertEqual(shown(entryItems + editorItems), [false, false, false, false], "Nothing is selected")
 
-        let splitView = try XCTUnwrap(window.contentView as? NSSplitView)
-        let detail = splitView.arrangedSubviews[2]
-        let view = toolbar.titleView
-        // Laid out standalone, standing in for the stretch the toolbar gives it.
-        let host = NSView(frame: NSRect(x: 0, y: 0, width: 1080, height: 700))
-        host.addSubview(view)
-        view.translatesAutoresizingMaskIntoConstraints = true
-        view.frame = NSRect(x: 520, y: 650, width: 480, height: 28)
-        detail.frame = NSRect(x: 500, y: 0, width: 580, height: 650)
-        host.addSubview(detail)
-        window.contentView = host
-        view.layout()
-        let title = view.convert(view.titleField.frame, to: nil)
-        XCTAssertEqual(title.midX, view.convert(view.bounds, to: nil).midX, accuracy: 1,
-                       "Centred on the item, which the spaces centre between the list and search")
-        XCTAssertGreaterThan(view.titleField.frame.width, ceil(view.titleField.intrinsicContentSize.width), "Never truncated")
-        XCTAssertFalse(view.clipsToBounds)
+        session.workspace.selectedEntryID = try XCTUnwrap(session.rootGroup?.allEntries.first).id
+        await Task { @MainActor in }.value
+        XCTAssertEqual(shown(entryItems + editorItems), [true, true, false, false])
+
+        presentation.beginSelectedEntryEdit(in: session)
+        await Task { @MainActor in }.value
+        XCTAssertEqual(shown(entryItems + editorItems), [false, false, true, true])
+        XCTAssertEqual((toolbar.items[MacWorkspaceToolbar.Item.saveEdit]?.view as? NSControl)?.isEnabled, false, "Nothing changed yet")
+        try XCTUnwrap(presentation.entryEditor).form.title = "Changed"
+        await Task { @MainActor in }.value
+        XCTAssertEqual((toolbar.items[MacWorkspaceToolbar.Item.saveEdit]?.view as? NSControl)?.isEnabled, true)
+        presentation.closeEntryEditor()
     }
 
-    func testReadOnlyFollowsTheNameAndExplainsWhenClicked() async throws {
-        for readOnly in [false, true] {
-            let (toolbar, window) = try await makeToolbar(readOnly: readOnly)
-            defer { window.close() }
-            await Task { @MainActor in }.value
-            let button = toolbar.titleView.readOnlyButton
-            XCTAssertEqual(button.isHidden, !readOnly)
-            XCTAssertEqual(button.accessibilityIdentifier(), "toolbar.title.read-only")
-            XCTAssertEqual(button.title, localized("Read-Only"), "A control, so Title Case as the ReadOnly board draws it")
-            XCTAssertTrue(button.target === toolbar)
-            XCTAssertEqual(button.action, NSSelectorFromString("explainReadOnly:"),
-                           "The glasses item's explanation, no new path")
-            XCTAssertEqual(toolbar.items[MacWorkspaceToolbar.Item.readOnly]?.view.flatMap { ($0 as? NSButton)?.action },
-                           button.action)
-        }
-    }
-
-    func testReadOnlyKeepsThePairCentredAndTruncatesTheNameFirst() async throws {
-        let (toolbar, window) = try await makeToolbar(readOnly: true)
+    func testANotesFormatButtonsShowOnlyInItsEditor() async throws {
+        let presentation = MacWorkspacePresentation()
+        let (toolbar, window, _) = try await makeToolbarAndSplitView(presentation: presentation)
         defer { window.close() }
+        let session = toolbar.session
+        let format = [MacWorkspaceToolbar.Item.noteFormat, MacWorkspaceToolbar.Item.noteChecklist, MacWorkspaceToolbar.Item.noteTable,
+                      MacWorkspaceToolbar.Item.noteLink, MacWorkspaceToolbar.Item.noteSource]
+        presentation.beginNewEntry(in: session)
         await Task { @MainActor in }.value
-        let splitView = try XCTUnwrap(window.contentView as? NSSplitView)
-        let detail = splitView.arrangedSubviews[2]
-        let view = toolbar.titleView
-        let host = NSView(frame: NSRect(x: 0, y: 0, width: 1080, height: 700))
-        host.addSubview(view)
-        view.translatesAutoresizingMaskIntoConstraints = true
-        view.frame = NSRect(x: 520, y: 650, width: 480, height: 28)
-        host.addSubview(detail)
-        window.contentView = host
+        XCTAssertTrue(format.allSatisfy { toolbar.items[$0]?.isHidden == true }, "A login has none")
+        presentation.closeEntryEditor()
 
-        detail.frame = NSRect(x: 500, y: 0, width: 580, height: 650)
-        view.layout()
-        var title = view.convert(view.titleField.frame, to: nil)
-        var pill = view.convert(view.readOnlyButton.frame, to: nil)
-        XCTAssertGreaterThan(pill.minX, title.minX)
-        XCTAssertEqual((title.minX + 8 + pill.maxX) / 2, view.convert(view.bounds, to: nil).midX, accuracy: 1, "The name and Read-Only centre together")
-        XCTAssertGreaterThan(view.titleField.frame.width, ceil(view.titleField.intrinsicContentSize.width))
-
-        view.titleField.stringValue = String(repeating: "Household Finances ", count: 6)
-        detail.frame = NSRect(x: 600, y: 0, width: 300, height: 650)
-        view.frame = NSRect(x: 670, y: 650, width: 40, height: 28)
-        view.layout()
-        let narrow = detail.convert(detail.bounds, to: nil)
-        title = view.convert(view.titleField.frame, to: nil)
-        pill = view.convert(view.readOnlyButton.frame, to: nil)
-        XCTAssertLessThan(view.titleField.frame.width, view.titleField.intrinsicContentSize.width, "The name truncates")
-        XCTAssertEqual(view.readOnlyButton.frame.width, ceil(view.readOnlyButton.intrinsicContentSize.width),
-                       "Read-Only never truncates")
-        XCTAssertGreaterThanOrEqual(title.minX, narrow.minX)
-        XCTAssertLessThanOrEqual(pill.maxX, 780, "As far from the items on the right as from the list")
+        let note = try XCTUnwrap(session.allEntryTypes.first(where: \.isSecureNote))
+        MacWorkspaceCommands(session: session, presentation: presentation).newEntry(ofType: note)
+        await Task { @MainActor in }.value
+        XCTAssertTrue(format.allSatisfy { toolbar.items[$0]?.isHidden == false })
+        presentation.closeEntryEditor()
     }
 
     func testNewEntryIsOneButtonThatCreatesAnEntry() async throws {
@@ -281,7 +247,7 @@ final class MacWorkspaceToolbarTests: XCTestCase {
         let splitView = NSSplitView()
         splitView.isVertical = true
         for _ in 0..<3 { splitView.addArrangedSubview(NSView()) }
-        let toolbar = MacWorkspaceToolbar(session: session, presentation: presentation, splitView: splitView)
+        let toolbar = MacWorkspaceToolbar(session: session, presentation: presentation, splitView: splitView, sortButton: NSPopUpButton())
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1080, height: 700),
                               styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false

@@ -296,55 +296,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeForge verwendet dein lokales Netzwerk, um eine Verbindung zu den von dir hinzugefügten WebDAV- und FTP-Servern herzustellen."
+            "value" : "KeeForge verwendet dein lokales Netzwerk, um eine Verbindung zu den von dir hinzugefügten WebDAV- und FTP-Servern herzustellen und mit deinen gekoppelten Geräten zu synchronisieren."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeForge uses your local network to connect to WebDAV and FTP servers you add."
+            "value" : "KeeForge uses your local network to connect to WebDAV and FTP servers you add, and to sync with your paired devices."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeForge usa tu red local para conectarse a los servidores WebDAV y FTP que has añadido."
+            "value" : "KeeForge usa tu red local para conectarse a los servidores WebDAV y FTP que has añadido y para sincronizar con tus dispositivos enlazados."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeForge utilise votre réseau local pour se connecter aux serveurs WebDAV et FTP que vous ajoutez."
+            "value" : "KeeForge utilise votre réseau local pour se connecter aux serveurs WebDAV et FTP que vous ajoutez et pour synchroniser avec vos appareils jumelés."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeForge usa la tua rete locale per connettersi ai server WebDAV e FTP che aggiungi."
+            "value" : "KeeForge usa la tua rete locale per connettersi ai server WebDAV e FTP che aggiungi e per sincronizzare con i tuoi dispositivi abbinati."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeForge は、追加された WebDAV サーバと FTP サーバに接続するためにローカルネットワークを使用します。"
+            "value" : "KeeForge は、追加された WebDAV サーバと FTP サーバへの接続と、ペアリングしたデバイスとの同期のためにローカルネットワークを使用します。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeForge использует вашу локальную сеть для подключения к добавленным вами серверам WebDAV и FTP."
+            "value" : "KeeForge использует вашу локальную сеть для подключения к добавленным вами серверам WebDAV и FTP и для синхронизации с сопряжёнными устройствами."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeForge 使用本地网络连接你添加的 WebDAV 和 FTP 服务器。"
+            "value" : "KeeForge 使用本地网络连接你添加的 WebDAV 和 FTP 服务器，并与已配对的设备同步。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeForge 使用區域網路連接你加入的 WebDAV 和 FTP 伺服器。"
+            "value" : "KeeForge 使用區域網路連接你加入的 WebDAV 和 FTP 伺服器，並與已配對的裝置同步。"
           }
         }
       }

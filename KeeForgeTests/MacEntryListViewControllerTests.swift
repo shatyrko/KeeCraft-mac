@@ -163,7 +163,7 @@ final class MacEntryListViewControllerTests: MacSidebarSessionTestCase {
         XCTAssertLessThanOrEqual(rows.maxY, header.frame.minY + 0.5, "The rows start under the header")
         let sort = header.sortButton
         XCTAssertEqual(sort.accessibilityIdentifier(), "sort.menu")
-        if #available(macOS 26.0, *) { XCTAssertEqual(sort.borderShape, .circle, "The boards draw a round Sort button") }
+        XCTAssertNil(sort.superview, "The toolbar shows it")
         XCTAssertEqual(sort.accessibilityLabel(), String(localized: "Sort"))
         let items = try XCTUnwrap(sort.menu?.items.dropFirst(), "The first item is the pull-down's face")
         XCTAssertEqual(items.map(\.title), [String(localized: "Sort By")] + DatabaseViewModel.SortOrder.allCases.map(\.title)
@@ -852,14 +852,14 @@ final class MacEntryListViewControllerTests: MacSidebarSessionTestCase {
         XCTAssertTrue(controller.header.sortButton.isEnabled)
     }
 
-    func testTheInlineEditorFreezesTheTableItsMenuAndOpenUntilItCloses() async throws {
+    func testTheInlineEditorFreezesTheRowsMenuAndOpenUntilItCloses() async throws {
         let (controller, session, presentation, tree) = try await makeController()
         let entryID = tree.work.entries[0].id
         session.workspace.selectedEntryID = entryID
         presentation.beginEntryEdit(entryID: entryID, in: session)
         await settle()
-        XCTAssertFalse(controller.tableView.isEnabled)
-        XCTAssertFalse(controller.header.sortButton.isEnabled)
+        XCTAssertTrue(controller.tableView.isEnabled, "Another entry can be picked, which asks the editor to close")
+        XCTAssertTrue(controller.header.sortButton.isEnabled)
         XCTAssertTrue(controller.contextMenuItems(forRow: 0).allSatisfy { controller.validateMenuItem($0) == false })
         let menu = NSMenu()
         controller.menuNeedsUpdate(menu)
@@ -875,6 +875,31 @@ final class MacEntryListViewControllerTests: MacSidebarSessionTestCase {
         XCTAssertTrue(controller.header.sortButton.isEnabled)
         controller.openEntry(atRow: 1)
         XCTAssertEqual(session.workspace.editEntryRequestID, requests + 1, "Double-click opens once the editor is closed")
+    }
+
+    func testPickingAnotherEntryClosesAnUnchangedEditorAndAsksAChangedOne() async throws {
+        let (controller, session, presentation, tree) = try await makeController()
+        let entries = tree.work.entries
+        session.workspace.selectedEntryID = entries[0].id
+        presentation.beginEntryEdit(entryID: entries[0].id, in: session)
+        await settle()
+        controller.tableView.selectRowIndexes([1], byExtendingSelection: false)
+        await settle()
+        XCTAssertNil(presentation.entryEditor, "Nothing to lose")
+        let next = try XCTUnwrap(session.workspace.selectedEntryID)
+        XCTAssertNotEqual(next, entries[0].id)
+
+        presentation.beginEntryEdit(entryID: next, in: session)
+        let editor = try XCTUnwrap(presentation.entryEditor)
+        editor.form.title = "Unsaved"
+        await settle()
+        controller.tableView.selectRowIndexes([0], byExtendingSelection: false)
+        await settle()
+        XCTAssertTrue(presentation.entryEditor === editor, "It asks what to do with the changes")
+        XCTAssertNotNil(editor.entryAskedFor)
+        XCTAssertEqual(session.workspace.selectedEntryID, next)
+        XCTAssertEqual(controller.tableView.selectedRow, 1, "The list goes back to the edited entry")
+        presentation.closeEntryEditor()
     }
 
     // MARK: - Verification codes

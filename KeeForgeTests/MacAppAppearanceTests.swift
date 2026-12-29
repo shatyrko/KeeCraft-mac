@@ -66,15 +66,4 @@ final class MacAppAppearanceTests: XCTestCase {
         XCTAssertNotEqual(MacLockedPageHeader.tileShadow(for: .light), MacLockedPageHeader.tileShadow(for: .dark))
     }
 }
-
-final class MacEntryEditorHeaderLayoutTests: XCTestCase {
-    func testCompactWidthShrinksTheButtonsAndDropsTheShortcutHint() {
-        let regular = MacEntryEditorHeaderLayout(metrics: .forWidth(600))
-        XCTAssertEqual(regular.controlSize, .large)
-        XCTAssertTrue(regular.showsShortcutHint)
-        let compact = MacEntryEditorHeaderLayout(metrics: .forWidth(440))
-        XCTAssertEqual(compact.controlSize, .regular)
-        XCTAssertFalse(compact.showsShortcutHint)
-    }
-}
 #endif

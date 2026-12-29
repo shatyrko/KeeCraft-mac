@@ -409,11 +409,12 @@ final class DatabaseWindowControllerTests: XCTestCase {
         let presentation = controller.workspacePresentation
         presentation.beginEntryEdit(entryID: entry.id, in: session)
         let editor = try XCTUnwrap(presentation.entryEditor)
-        for selector in ["newEntry:", "newGroup:", "editEntry:", "deleteSelection:", "findEntry:",
+        for selector in ["newEntry:", "newGroup:", "editEntry:", "deleteSelection:",
                          "duplicateSelectedEntry:", "moveSelectedEntries:", "showAllEntries:"] {
             XCTAssertFalse(controller.validateMenuItem(item(selector)), selector)
         }
         XCTAssertTrue(controller.validateMenuItem(item("lockDatabase:")))
+        XCTAssertTrue(controller.validateMenuItem(item("findEntry:")), "The editor keeps its place while the list is searched")
         XCTAssertTrue(controller.validateMenuItem(item("copyUsername:")), "Copies act on the edited entry")
         XCTAssertFalse(controller.validateMenuItem(item("saveDatabase:")), "Nothing changed in the editor")
 

@@ -89,7 +89,7 @@ final class MacDatabaseNameButton: NSView {
         super.init(frame: .zero)
         wantsLayer = true
         layer?.cornerRadius = 6
-        nameField.font = .systemFont(ofSize: 15, weight: .semibold)
+        nameField.font = .systemFont(ofSize: 14, weight: .semibold)
         nameField.lineBreakMode = .byTruncatingTail
         nameField.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         nameField.setAccessibilityIdentifier("sidebar.status-card.name")
@@ -109,7 +109,8 @@ final class MacDatabaseNameButton: NSView {
             nameField.centerYAnchor.constraint(equalTo: centerYAnchor),
             chevron.leadingAnchor.constraint(equalTo: nameField.trailingAnchor, constant: 4),
             chevron.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -2),
-            chevron.centerYAnchor.constraint(equalTo: centerYAnchor),
+            // The arrows stand on the line the name is written on.
+            chevron.bottomAnchor.constraint(equalTo: nameField.firstBaselineAnchor, constant: -1),
         ])
         setAccessibilityElement(true)
         setAccessibilityRole(.popUpButton)
@@ -176,6 +177,7 @@ final class MacSidebarStatusCardView: NSView {
     private(set) var isCompact = false
     /// The pill sits after the name while both fit, on its own line otherwise.
     private(set) var readOnlyBadgeHasOwnLine = false
+    let pill: MacGlassPillView
     private let header: NSStackView
     private let stack: NSStackView
     private lazy var nameMinimumWidth = nameField.widthAnchor.constraint(greaterThanOrEqualToConstant: 0)
@@ -185,6 +187,8 @@ final class MacSidebarStatusCardView: NSView {
         spacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
         header = NSStackView(views: [nameButton, readOnlyBadge, spacer, settingsButton, syncButton, lockButton])
         stack = NSStackView(views: [header, lineView, actionButton])
+        let content = NSView()
+        pill = MacGlassPillView(content: content, cornerRadius: Self.cornerRadius)
         super.init(frame: .zero)
         setAccessibilityElement(true)
         setAccessibilityRole(.group)
@@ -241,7 +245,6 @@ final class MacSidebarStatusCardView: NSView {
         header.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -20).isActive = true
         lineView.widthAnchor.constraint(lessThanOrEqualTo: stack.widthAnchor, constant: -20).isActive = true
 
-        let content = NSView()
         content.addSubview(stack)
         NSLayoutConstraint.activate([
             stack.leadingAnchor.constraint(equalTo: content.leadingAnchor),
@@ -249,7 +252,6 @@ final class MacSidebarStatusCardView: NSView {
             stack.topAnchor.constraint(equalTo: content.topAnchor),
             stack.bottomAnchor.constraint(equalTo: content.bottomAnchor),
         ])
-        let pill = MacGlassPillView(content: content, cornerRadius: Self.cornerRadius)
         addSubview(pill)
         NSLayoutConstraint.activate([
             pill.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
@@ -266,7 +268,8 @@ final class MacSidebarStatusCardView: NSView {
         guard status != self.status else { return }
         self.status = status
         nameField.stringValue = status.name
-        nameButton.toolTip = String(localized: "Switch Database")
+        // The name too: a long one is cut off.
+        nameButton.toolTip = "\(status.name)\n\(String(localized: "Switch Database"))"
         nameButton.setAccessibilityLabel(status.name)
         nameMinimumWidth.constant = min(nameField.intrinsicContentSize.width, Self.minimumNameWidth).rounded(.up)
         readOnlyBadge.isHidden = status.isReadOnly == false
@@ -377,13 +380,18 @@ final class MacGlassPillView: NSView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
+    /// The body, from the top to the bottom.
+    static func fillColors(isDark: Bool) -> [NSColor] {
+        (isDark ? [0.17, 0.07] : [0.95, 0.55]).map { NSColor.white.withAlphaComponent($0) }
+    }
+
     override var wantsUpdateLayer: Bool { true }
 
     override func updateLayer() {
         let isDark = effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
         func white(_ alpha: CGFloat) -> CGColor { NSColor.white.withAlphaComponent(alpha).cgColor }
         let line = NSColor.black.withAlphaComponent(isDark ? 0.3 : 0.08).cgColor
-        fill.colors = isDark ? [white(0.17), white(0.07)] : [white(0.95), white(0.55)]
+        fill.colors = Self.fillColors(isDark: isDark).map(\.cgColor)
         edge.colors = isDark ? [white(0.5), white(0.1), white(0.1), white(0.35)] : [white(1), line, line, white(1)]
         shade.shadowColor = .black
         shade.shadowOpacity = isDark ? 0.35 : 0.14

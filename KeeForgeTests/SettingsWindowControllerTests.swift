@@ -13,9 +13,14 @@ final class SettingsWindowControllerTests: XCTestCase {
         let bridgeDefaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         let store = BrowserPairingStore(defaults: UserDefaults(suiteName: suite)!, keychain: FakeBrowserBridgeKeychain())
         let bridge = MacBrowserBridgeController(defaults: bridgeDefaults, store: store, socketPath: nil)
-        return SettingsWindowController(listViewModel: DatabaseListViewModel(), sessionStore: DatabaseSessionStore(),
+        let list = DatabaseListViewModel()
+        let sessions = DatabaseSessionStore()
+        let syncStore = DeviceSyncStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(suite))
+        let sync = DeviceSyncService(store: syncStore, databases: DeviceSyncOpenDatabases(
+            sessionStore: sessions, backups: syncStore.directory, references: { list.databases }))
+        return SettingsWindowController(listViewModel: list, sessionStore: sessions,
                                         quickAccess: MacQuickAccessController(), sshAgent: agent,
-                                        browserBridge: bridge, browserHosts: FakeBrowserHostInstaller())
+                                        browserBridge: bridge, browserHosts: FakeBrowserHostInstaller(), deviceSync: sync)
     }
 
     func testToolbarTabOrderIdentifiersDefaultAndWindowTitle() throws {
