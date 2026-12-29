@@ -11,6 +11,8 @@ struct MacUnlockView: View {
     let card: MacDatabaseOpenPage.FailureCard?
     let footer: String?
     let onClose: () -> Void
+    /// Where the doors have their padlock.
+    var onPadlockFrame: (CGRect) -> Void = { _ in }
 
     @State private var feedbackContext: FeedbackComposerContext?
     @State private var isFieldFocused = false
@@ -22,14 +24,17 @@ struct MacUnlockView: View {
         MacLockedPageLayout {
             VStack(spacing: 0) {
                 MacLockedPageHeader(tile: .brand, title: summary.name, subtitle: summary.subline)
+                    .modifier(besidePadlock)
                 switch form.layout {
                 case .biometricPrimary: biometricPrimaryForm
                 case .passwordPrimary: passwordPrimaryForm
                 }
                 keyLine
+                    .modifier(besidePadlock)
                     .padding(.top, 18)
                 if form.showsHardwareKey {
                     hardwareKeyLine
+                        .modifier(besidePadlock)
                         .padding(.top, 8)
                 }
             }
@@ -50,6 +55,11 @@ struct MacUnlockView: View {
         }
     }
 
+    /// Only the padlock is left while the key is checked, and then the doors open from it.
+    private var besidePadlock: MacBesidePadlock {
+        MacBesidePadlock(isHidden: session.state == .unlocking && form.layout == .passwordPrimary)
+    }
+
     // MARK: - Layouts
 
     private var biometricPrimaryForm: some View {
@@ -66,6 +76,7 @@ struct MacUnlockView: View {
             .controlSize(.extraLarge)
             .disabled(form.canUnlockWithBiometrics == false)
             .accessibilityIdentifier("unlock.biometric.button")
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { onPadlockFrame($0) }
             .padding(.top, 30)
 
             HStack(spacing: 10) {
@@ -88,11 +99,14 @@ struct MacUnlockView: View {
     private var passwordPrimaryForm: some View {
         VStack(spacing: 0) {
             passwordField(trailing: .visibilityToggle)
+                .modifier(besidePadlock)
                 .padding(.top, 24)
 
             failureCard
+                .modifier(besidePadlock)
 
-            MacUnlockPadlockButton(isReady: form.canSubmit, action: submit)
+            MacUnlockPadlockButton(isReady: form.canSubmit, isWorking: session.state == .unlocking, action: submit)
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { onPadlockFrame($0) }
                 .padding(.top, 26)
 
             if form.showsBiometricUnavailableNote {
@@ -360,42 +374,13 @@ struct MacUnlockView: View {
     }
 }
 
-/// The big padlock that unlocks: grey until there is something to unlock with, then green, and it opens under the pointer.
-private struct MacUnlockPadlockButton: View {
-    let isReady: Bool
-    let action: () -> Void
-    @State private var isHovering = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+private struct MacBesidePadlock: ViewModifier {
+    let isHidden: Bool
 
-    private static let side: CGFloat = 76
-
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: isReady && isHovering ? "lock.open.fill" : "lock.fill")
-                .font(.system(size: 32, weight: .medium))
-                .foregroundStyle(isReady ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
-                .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
-                .frame(width: Self.side, height: Self.side)
-                .background {
-                    Circle().fill(isReady ? AnyShapeStyle(Color.green.gradient) : AnyShapeStyle(Color.primary.opacity(0.07)))
-                }
-                .shadow(color: .green.opacity(isReady ? (isHovering ? 0.45 : 0.25) : 0), radius: isHovering ? 14 : 9, y: 4)
-                .contentShape(Circle())
-        }
-        .buttonStyle(MacPressedScaleStyle())
-        .disabled(isReady == false)
-        .onHover { isHovering = $0 }
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: isReady)
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: isHovering)
-        .accessibilityLabel(Text("Unlock Database"))
-        .accessibilityIdentifier("unlock.button")
-        .macHelp(String(localized: "Unlock Database"))
-    }
-}
-
-private struct MacPressedScaleStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label.scaleEffect(configuration.isPressed ? 0.94 : 1)
+    func body(content: Content) -> some View {
+        content
+            .opacity(isHidden ? 0 : 1)
+            .animation(.easeOut(duration: 0.2), value: isHidden)
     }
 }
 #endif

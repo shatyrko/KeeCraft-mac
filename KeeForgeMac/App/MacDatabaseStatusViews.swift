@@ -76,68 +76,10 @@ final class MacStatusLineView: NSStackView {
     }
 }
 
-/// The database's initial on a colour of its own, which stays the same from one time to the next.
-final class MacDatabaseTileView: NSView {
-    static let side: CGFloat = 30
-    private static let colours: [NSColor] = [.systemBlue, .systemIndigo, .systemPurple, .systemPink, .systemOrange, .systemTeal, .systemGreen]
-    private let gradient = CAGradientLayer()
-    private let letter = NSTextField(labelWithString: "")
-    private var colour = NSColor.systemBlue
-
-    init() {
-        super.init(frame: .zero)
-        wantsLayer = true
-        gradient.cornerRadius = 8
-        gradient.cornerCurve = .continuous
-        layer?.addSublayer(gradient)
-        letter.font = NSFont.systemFont(ofSize: 15, weight: .bold).rounded
-        letter.textColor = .white
-        letter.setAccessibilityElement(false)
-        letter.translatesAutoresizingMaskIntoConstraints = false
-        translatesAutoresizingMaskIntoConstraints = false
-        addSubview(letter)
-        NSLayoutConstraint.activate([
-            widthAnchor.constraint(equalToConstant: Self.side),
-            heightAnchor.constraint(equalToConstant: Self.side),
-            letter.centerXAnchor.constraint(equalTo: centerXAnchor),
-            letter.centerYAnchor.constraint(equalTo: centerYAnchor),
-        ])
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
-
-    override var wantsUpdateLayer: Bool { true }
-
-    func update(name: String) {
-        letter.stringValue = String(name.prefix(1)).localizedUppercase
-        // Not `hashValue`, which is another one after every launch.
-        colour = Self.colours[name.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) % 9973 } % Self.colours.count]
-        needsDisplay = true
-    }
-
-    override func updateLayer() {
-        let top = colour.blended(withFraction: 0.25, of: .white) ?? colour
-        let bottom = colour.blended(withFraction: 0.15, of: .black) ?? colour
-        // The layer's origin is at the bottom.
-        gradient.colors = [bottom.cgColor, top.cgColor]
-    }
-
-    override func layout() {
-        super.layout()
-        gradient.frame = bounds
-    }
-}
-
-private extension NSFont {
-    var rounded: NSFont { fontDescriptor.withDesign(.rounded).flatMap { NSFont(descriptor: $0, size: pointSize) } ?? self }
-}
-
-/// The database's tile and name with a chevron, which opens the menu of databases.
+/// The database's name with a chevron, which opens the menu of databases.
 final class MacDatabaseNameButton: NSView {
     /// What it needs beside the name.
-    static let otherRoom: CGFloat = 16 + MacDatabaseTileView.side + 9
-    let tile = MacDatabaseTileView()
+    static let otherRoom: CGFloat = 16
     let nameField = NSTextField(labelWithString: "")
     var onPress: (() -> Void)?
     private let chevron = NSImageView()
@@ -156,16 +98,14 @@ final class MacDatabaseNameButton: NSView {
         chevron.contentTintColor = .secondaryLabelColor
         chevron.setContentHuggingPriority(.required, for: .horizontal)
         chevron.setContentCompressionResistancePriority(.required, for: .horizontal)
-        for view in [tile, nameField, chevron] {
+        for view in [nameField, chevron] {
             view.translatesAutoresizingMaskIntoConstraints = false
             addSubview(view)
         }
         translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            heightAnchor.constraint(equalToConstant: 34),
-            tile.leadingAnchor.constraint(equalTo: leadingAnchor),
-            tile.centerYAnchor.constraint(equalTo: centerYAnchor),
-            nameField.leadingAnchor.constraint(equalTo: tile.trailingAnchor, constant: 9),
+            heightAnchor.constraint(equalToConstant: 28),
+            nameField.leadingAnchor.constraint(equalTo: leadingAnchor),
             nameField.centerYAnchor.constraint(equalTo: centerYAnchor),
             chevron.leadingAnchor.constraint(equalTo: nameField.trailingAnchor, constant: 4),
             chevron.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -2),
@@ -214,17 +154,6 @@ final class MacSidebarStatusCardView: NSView {
         case databases
     }
 
-    /// The board's fills, which the system has no equivalent for: white over
-    /// the light sidebar, a faint white over the dark one.
-    static let fillColor = NSColor(name: nil) { appearance in
-        appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-            ? NSColor.white.withAlphaComponent(0.08) : NSColor.white.withAlphaComponent(0.85)
-    }
-    static let borderColor = NSColor(name: nil) { appearance in
-        appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-            ? NSColor.white.withAlphaComponent(0.1) : NSColor.black.withAlphaComponent(0.08)
-    }
-
     var onControl: ((Control) -> Void)?
     private(set) var status: MacDatabaseStatus?
     let nameButton = MacDatabaseNameButton()
@@ -237,10 +166,11 @@ final class MacSidebarStatusCardView: NSView {
     let lockButton = MacLockButton()
     let lineView = MacStatusLineView()
     let actionButton = NSButton(title: "", target: nil, action: nil)
-    let box = NSBox()
     /// Below this width (the sidebar's minimum is 200, its ideal 240) the line
     /// drops the storage name so the card keeps the name whole (DarkMin).
     static let compactWidth: CGFloat = 230
+    /// Half the height of the bar with its one row: a pill.
+    static let cornerRadius: CGFloat = 19
     /// The narrowest the name gets beside the read-only pill; below it the pill takes its own line.
     static let minimumNameWidth: CGFloat = 64
     private(set) var isCompact = false
@@ -259,14 +189,6 @@ final class MacSidebarStatusCardView: NSView {
         setAccessibilityElement(true)
         setAccessibilityRole(.group)
         setAccessibilityIdentifier(Self.identifier)
-
-        box.boxType = .custom
-        box.borderWidth = 0.5
-        box.borderColor = Self.borderColor
-        box.cornerRadius = 16
-        box.fillColor = Self.fillColor
-        box.contentViewMargins = .zero
-        box.translatesAutoresizingMaskIntoConstraints = false
 
         nameButton.onPress = { [weak self] in self?.onControl?(.databases) }
         nameMinimumWidth.priority = .defaultHigh
@@ -313,10 +235,10 @@ final class MacSidebarStatusCardView: NSView {
         stack.spacing = 3
         stack.setCustomSpacing(8, after: lineView)
         stack.detachesHiddenViews = true
-        stack.edgeInsets = NSEdgeInsets(top: 7, left: 8, bottom: 7, right: 8)
+        stack.edgeInsets = NSEdgeInsets(top: 5, left: 15, bottom: 5, right: 5)
         stack.translatesAutoresizingMaskIntoConstraints = false
         header.translatesAutoresizingMaskIntoConstraints = false
-        header.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -16).isActive = true
+        header.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -20).isActive = true
         lineView.widthAnchor.constraint(lessThanOrEqualTo: stack.widthAnchor, constant: -20).isActive = true
 
         let content = NSView()
@@ -327,13 +249,13 @@ final class MacSidebarStatusCardView: NSView {
             stack.topAnchor.constraint(equalTo: content.topAnchor),
             stack.bottomAnchor.constraint(equalTo: content.bottomAnchor),
         ])
-        box.contentView = content
-        addSubview(box)
+        let pill = MacGlassPillView(content: content, cornerRadius: Self.cornerRadius)
+        addSubview(pill)
         NSLayoutConstraint.activate([
-            box.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
-            box.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
-            box.topAnchor.constraint(equalTo: topAnchor, constant: 4),
-            box.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -6),
+            pill.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
+            pill.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
+            pill.topAnchor.constraint(equalTo: topAnchor, constant: 4),
+            pill.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -8),
         ])
     }
 
@@ -344,7 +266,6 @@ final class MacSidebarStatusCardView: NSView {
         guard status != self.status else { return }
         self.status = status
         nameField.stringValue = status.name
-        nameButton.tile.update(name: status.name)
         nameButton.toolTip = String(localized: "Switch Database")
         nameButton.setAccessibilityLabel(status.name)
         nameMinimumWidth.constant = min(nameField.intrinsicContentSize.width, Self.minimumNameWidth).rounded(.up)
@@ -415,16 +336,89 @@ final class MacSidebarStatusCardView: NSView {
     }
 }
 
+/// A drop of glass: a clear body that is lighter at the top, an edge that catches the light at two
+/// corners, and a soft shadow. The system's own glass goes flat on a sidebar, which is glass itself.
+final class MacGlassPillView: NSView {
+    private let radius: CGFloat
+    private let shade = CALayer()
+    private let fill = CAGradientLayer()
+    private let edge = CAGradientLayer()
+    private let edgeMask = CAShapeLayer()
+
+    init(content: NSView, cornerRadius: CGFloat) {
+        radius = cornerRadius
+        super.init(frame: .zero)
+        wantsLayer = true
+        translatesAutoresizingMaskIntoConstraints = false
+        shade.shadowOffset = CGSize(width: 0, height: -2)
+        shade.shadowRadius = 5
+        fill.cornerRadius = cornerRadius
+        // Layer coordinates start at the bottom.
+        fill.startPoint = CGPoint(x: 0.5, y: 1)
+        fill.endPoint = CGPoint(x: 0.5, y: 0)
+        edge.startPoint = CGPoint(x: 0, y: 1)
+        edge.endPoint = CGPoint(x: 1, y: 0)
+        edge.locations = [0, 0.3, 0.7, 1]
+        edgeMask.fillColor = nil
+        edgeMask.strokeColor = .black
+        edgeMask.lineWidth = 1
+        edge.mask = edgeMask
+        for part in [shade, fill, edge] { layer?.addSublayer(part) }
+        content.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(content)
+        NSLayoutConstraint.activate([
+            content.leadingAnchor.constraint(equalTo: leadingAnchor),
+            content.trailingAnchor.constraint(equalTo: trailingAnchor),
+            content.topAnchor.constraint(equalTo: topAnchor),
+            content.bottomAnchor.constraint(equalTo: bottomAnchor),
+        ])
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    override var wantsUpdateLayer: Bool { true }
+
+    override func updateLayer() {
+        let isDark = effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+        func white(_ alpha: CGFloat) -> CGColor { NSColor.white.withAlphaComponent(alpha).cgColor }
+        let line = NSColor.black.withAlphaComponent(isDark ? 0.3 : 0.08).cgColor
+        fill.colors = isDark ? [white(0.17), white(0.07)] : [white(0.95), white(0.55)]
+        edge.colors = isDark ? [white(0.5), white(0.1), white(0.1), white(0.35)] : [white(1), line, line, white(1)]
+        shade.shadowColor = .black
+        shade.shadowOpacity = isDark ? 0.35 : 0.14
+    }
+
+    override func layout() {
+        super.layout()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        let corner = min(radius, bounds.height / 2)
+        for part in [shade, fill, edge, edgeMask] as [CALayer] { part.frame = bounds }
+        shade.shadowPath = CGPath(roundedRect: bounds, cornerWidth: corner, cornerHeight: corner, transform: nil)
+        edgeMask.path = CGPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), cornerWidth: corner - 0.5, cornerHeight: corner - 0.5, transform: nil)
+        // The shadow only falls outside: the body is clear.
+        let outside = CAShapeLayer()
+        let path = CGMutablePath()
+        path.addRect(bounds.insetBy(dx: -20, dy: -20))
+        path.addRoundedRect(in: bounds, cornerWidth: corner, cornerHeight: corner)
+        outside.path = path
+        outside.fillRule = .evenOdd
+        shade.mask = outside
+        CATransaction.commit()
+    }
+}
+
 /// The lock at the end of the bar: a red padlock on a pale red circle, as the padlock on the doors.
 final class MacLockButton: NSButton {
-    private static let side: CGFloat = 32
+    private static let side: CGFloat = 28
     private var isHovering = false { didSet { needsDisplay = true } }
 
     init() {
         super.init(frame: .zero)
         let label = String(localized: "Lock Database")
         image = NSImage(systemSymbolName: "lock.fill", accessibilityDescription: label)
-        symbolConfiguration = .init(pointSize: 16, weight: .semibold)
+        symbolConfiguration = .init(pointSize: 14, weight: .semibold)
         contentTintColor = .systemRed
         isBordered = false
         imagePosition = .imageOnly

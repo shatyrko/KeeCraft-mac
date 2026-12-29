@@ -25,6 +25,10 @@ final class MacWorkspacePresentation {
     var showsNoteSource = false
     /// The doors move over the pages, which then change at once under them.
     @ObservationIgnored var showsVaultDoors = false
+    /// Keeps the unlock page while a key is checked, which mostly takes less than a second.
+    var holdsUnlockForm = false
+    /// The middle of the unlock page's padlock, in the window's content, y down.
+    @ObservationIgnored var padlockFrame: CGRect?
     /// Locks with the doors closing; false when the lock has to go its plain way.
     @ObservationIgnored var lockBehindDoors: (@MainActor () -> Bool)?
     /// Search inside the note on screen.

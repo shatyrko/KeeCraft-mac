@@ -19,6 +19,12 @@ struct MacDatabaseRootView: View {
     let unlockForm: MacUnlockFormModel
     let actions: MacLockedWindowActions
     @Environment(MacWorkspacePresentation.self) private var presentation
+    @State private var lastForm = LastForm()
+
+    /// What the unlock page said before the key was tried, so that nothing on it moves meanwhile.
+    private final class LastForm {
+        var page: MacDatabaseOpenPage?
+    }
 
     var body: some View {
         content
@@ -30,7 +36,7 @@ struct MacDatabaseRootView: View {
     }
 
     @ViewBuilder private var content: some View {
-        if let page = MacDatabaseOpenPage.make(for: session) {
+        if let page = shownPage {
             lockedPage(page)
                 .transition(.opacity)
         } else {
@@ -39,13 +45,23 @@ struct MacDatabaseRootView: View {
         }
     }
 
+    private var shownPage: MacDatabaseOpenPage? {
+        let page = MacDatabaseOpenPage.make(for: session)
+        switch page {
+        case .form: lastForm.page = page
+        case .opening: if presentation.holdsUnlockForm, let form = lastForm.page { return form }
+        default: break
+        }
+        return page
+    }
+
     @ViewBuilder private func lockedPage(_ page: MacDatabaseOpenPage) -> some View {
         let summary = MacLockedDatabaseSummary(reference: session.databaseReference,
             lastOpened: DatabaseListViewModel.lastOpenedDescription(for: session.databaseReference))
         switch page {
         case .form(let card, let footer):
             MacUnlockView(session: session, form: unlockForm, summary: summary, card: card, footer: footer,
-                          onClose: actions.close)
+                          onClose: actions.close, onPadlockFrame: { [presentation] in presentation.padlockFrame = $0 })
         case .opening(let opening):
             MacDatabaseOpeningView(summary: summary, opening: opening, onCancel: { _ = session.cancelUnlockAttempt() })
         case .recovery(let recovery):
