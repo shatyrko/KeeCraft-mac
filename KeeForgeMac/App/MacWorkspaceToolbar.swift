@@ -32,14 +32,14 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
         static let listSeparator = NSToolbarItem.Identifier("workspace.list-separator")
     }
 
-    /// The layout of Notes: the sidebar toggle at the sidebar's right edge, Sort, New
-    /// Entry and its menu of types (the glasses in a read-only database) at the entry list's, between
-    /// the split's tracking separators, and over the detail a note's format buttons, what the entry
+    /// The layout of Notes: the sidebar toggle at the sidebar's right edge, Sort at the entry list's
+    /// left edge and New Entry and its menu of types (the glasses in a read-only database) at its
+    /// right one, between the split's tracking separators, and over the detail a note's format buttons, what the entry
     /// or its editor offers, and search at the window's right edge. The status card's line and
     /// buttons join the detail only while the sidebar is hidden.
     static let itemIdentifiers: [NSToolbarItem.Identifier] = [
         .flexibleSpace, Item.toggleSidebar, Item.sidebarSeparator,
-        .flexibleSpace, Item.sort, .space, Item.add, Item.addOfType, Item.readOnly, Item.listSeparator,
+        Item.sort, .flexibleSpace, Item.add, Item.addOfType, Item.readOnly, Item.listSeparator,
         Item.noteFormat, Item.noteChecklist, Item.noteTable, Item.noteLink, Item.noteSource, .flexibleSpace,
         Item.databaseStatus, Item.databaseSettings, Item.syncNow, Item.lock,
         Item.favorite, Item.exportNote, Item.edit, Item.cancelEdit, Item.saveEdit, Item.search,
@@ -59,6 +59,9 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
     /// The note whose ⌘K requests are followed, and the last one seen.
     private var linkRequest: (model: ObjectIdentifier, id: Int)?
     private var isEditingNote = false
+    /// Whether the detail shows a secure note or its editor, and which entry it is.
+    private(set) var showsNote = false
+    private var shownEntryID: UUID?
     /// The toolbar would stretch the field over the room the entry's buttons leave.
     private lazy var searchFieldLimit = searchItem.searchField.widthAnchor.constraint(lessThanOrEqualToConstant: 220)
     private(set) var items: [NSToolbarItem.Identifier: NSToolbarItem] = [:]
@@ -145,7 +148,37 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
 
     private func pushSearchText() {
         let text = searchItem.searchField.stringValue
-        if session.searchText != text { session.searchText = text }
+        if finder.isInNote {
+            finder.search(text)
+        } else if session.searchText != text {
+            session.searchText = text
+        }
+    }
+
+    /// Return goes through the note's matches.
+    func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
+        guard finder.isInNote, selector == #selector(NSResponder.insertNewline(_:)) else { return false }
+        finder.step(by: NSApp.currentEvent?.modifierFlags.contains(.shift) == true ? -1 : 1)
+        return true
+    }
+
+    /// ⌥⌘F: the entries, wherever the user is.
+    func focusEntrySearch() {
+        finder.leave()
+        showSearchText()
+        focusSearch()
+    }
+
+    private var finder: MacNoteFinder { presentation.noteFinder }
+
+    /// The field shows the search of the place it works in.
+    private func showSearchText() {
+        let text = finder.isInNote ? finder.query : session.searchText
+        if searchItem.searchField.stringValue != text { searchItem.searchField.stringValue = text }
+        let prompt = finder.isInNote ? String(localized: "Search in Note") : String(localized: "Search")
+        if searchItem.searchField.placeholderString != prompt { searchItem.searchField.placeholderString = prompt }
+        let label = finder.isInNote ? prompt : String(localized: "Search \(session.databaseDisplayName)")
+        if searchItem.searchField.accessibilityLabel() != label { searchItem.searchField.setAccessibilityLabel(label) }
     }
 
     // MARK: - State
@@ -158,6 +191,7 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
         var isSidebarCollapsed: Bool
         var canNewEntry: Bool
         var searchText: String
+        var isInNote: Bool
         var databaseName: String
     }
 
@@ -170,7 +204,8 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
             status: MacDatabaseStatus.make(session: session, presentation: presentation),
             isSidebarCollapsed: presentation.isSidebarCollapsed,
             canNewEntry: commands.canNewEntry,
-            searchText: session.searchText,
+            searchText: finder.isInNote ? finder.query : session.searchText,
+            isInNote: finder.isInNote,
             databaseName: session.databaseDisplayName
         )
     }
@@ -194,13 +229,7 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
         items[Item.add]?.isHidden = state.isReadOnly
         items[Item.addOfType]?.isHidden = state.isReadOnly
         updateSidebarToggle(isSidebarCollapsed: state.isSidebarCollapsed)
-        let searchLabel = String(localized: "Search \(state.databaseName)")
-        if searchItem.searchField.accessibilityLabel() != searchLabel {
-            searchItem.searchField.setAccessibilityLabel(searchLabel)
-        }
-        if searchItem.searchField.stringValue != state.searchText {
-            searchItem.searchField.stringValue = state.searchText
-        }
+        showSearchText()
     }
 
     /// The search field leaves the detail column room for the entry's buttons (a note's format
@@ -286,6 +315,7 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
     /// What the buttons over the detail show: the open editor's, or the selected entry's.
     private struct EntryState {
         var editor: MacEntryEditorSession?
+        var entryID: UUID?
         var isNote = false
         var canFormat = false
         var isChecklist = false
@@ -310,6 +340,7 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
         if let editor = presentation.currentEntryEditor(in: session) {
             state.editor = editor
             state.isNote = editor.form.entryType?.isSecureNote == true
+            if case .edit(let entryID) = editor.form.mode { state.entryID = entryID }
             state.isCreating = editor.isEditingExistingEntry == false
             state.canSave = editor.canSave
             state.canCancel = editor.coordinator.isSavingInProgress == false
@@ -325,6 +356,7 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
               let entry = session.entry(withID: entryID) else { return state }
         let actions = EntryRowActions(entry: entry, session: session)
         state.showsEntry = true
+        state.entryID = entryID
         state.isNote = session.entryType(of: entry)?.isSecureNote == true
         state.isFavorite = entry.isFavorite
         state.canFavorite = actions.canFavorite && session.isSaving == false
@@ -338,6 +370,11 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
     private func apply(_ state: EntryState) {
         let isEditing = state.editor != nil
         let isNoteEditor = isEditing && state.isNote
+        if showsNote != state.isNote || shownEntryID != state.entryID { finder.leave() }
+        showsNote = state.isNote
+        shownEntryID = state.entryID
+        // The page and the editor, formatted or not, are different views of the same text.
+        finder.refresh()
         for identifier in [Item.noteFormat, Item.noteChecklist, Item.noteTable, Item.noteLink] {
             show(identifier, isNoteEditor)
             enable(identifier, state.canFormat)
@@ -454,13 +491,25 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
         }, from: Item.noteLink)
     }
 
+    func closePopover() { popover?.close() }
+
     private func present(_ content: some View, from identifier: NSToolbarItem.Identifier) {
         popover?.close()
         guard let item = items[identifier], item.isHidden == false, toolbar.isVisible else { return }
         let popover = NSPopover()
         popover.behavior = .transient
-        popover.contentViewController = NSHostingController(rootView: content.modifier(MacHostingAppearance()))
-        popover.show(relativeTo: item)
+        let hosting = NSHostingController(rootView: content.modifier(MacHostingAppearance()))
+        // Its size is known before it is placed: one that shrinks later keeps its lower edge and
+        // hangs in the air, away from the button.
+        hosting.sizingOptions = []
+        popover.contentViewController = hosting
+        popover.contentSize = hosting.sizeThatFits(in: NSSize(width: 1000, height: 1000))
+        if let button = item.view, button.window != nil {
+            // The item itself would be anchored at the toolbar's lower edge, a gap below its button.
+            popover.show(relativeTo: button.bounds, of: button, preferredEdge: button.isFlipped ? .maxY : .minY)
+        } else {
+            popover.show(relativeTo: item)
+        }
         self.popover = popover
     }
 
@@ -527,7 +576,7 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
         statusItem.label = String(localized: "Status")
         statusLineView.setAccessibilityIdentifier(Item.databaseStatus.rawValue)
         items[Item.databaseStatus] = statusItem
-        addButton(Item.databaseSettings, symbol: "slider.horizontal.3", label: String(localized: "Database Settings"),
+        addButton(Item.databaseSettings, symbol: "gearshape", label: String(localized: "Database Settings"),
                   target: self, action: #selector(showDatabaseSettings(_:)))
         addButton(Item.syncNow, symbol: "arrow.triangle.2.circlepath", label: String(localized: "Sync Now"),
                   target: self, action: #selector(syncCloudNow(_:)))
@@ -610,12 +659,13 @@ final class MacActionMenuItem: NSMenuItem {
 
     init(title: String, run: @escaping @MainActor () -> Void) {
         self.run = run
-        super.init(title: title, action: #selector(perform(_:)), keyEquivalent: "")
+        super.init(title: title, action: #selector(runClosure(_:)), keyEquivalent: "")
         target = self
     }
 
     @available(*, unavailable)
     required init(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-    @objc private func perform(_ sender: Any?) { run() }
+    /// Not `perform(_:)`: that is `performSelector:`, which would take the sender for a selector.
+    @objc private func runClosure(_ sender: Any?) { run() }
 }

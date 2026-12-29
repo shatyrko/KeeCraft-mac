@@ -381,6 +381,7 @@ final class MacWindowCoordinator {
         controller.onRemoveFromList = { [weak self] in self?.removeFromList(databaseID: databaseID) }
         controller.onWillClose = { [weak self] in self?.windowWillClose($0) }
         controller.workspacePresentation.pendingUploads = .list(listViewModel)
+        controller.workspacePresentation.databaseSwitcher = databaseSwitcher
         controller.loadWindow()
         guard let window = controller.window else { return }
         if let restoredFrame {
@@ -395,6 +396,36 @@ final class MacWindowCoordinator {
         registry.register(window, databaseID: databaseID, isRestoring: restoredFrame != nil)
         startObservingSessions()
         present(controller)
+    }
+
+    private var databaseSwitcher: MacDatabaseSwitcher {
+        MacDatabaseSwitcher(
+            databases: { [weak self] in
+                guard let self else { return [] }
+                return self.launcher.databases.map { .init(id: $0.id, name: $0.displayName, isUnlocked: self.isUnlocked($0.id)) }
+            },
+            show: { [weak self] in self?.switchDatabase(to: $0, inPlaceOf: $1) },
+            lock: { [weak self] in
+                guard let controller = self?.databaseWindows[$0], controller.session.state == .unlocked else { return }
+                MacDatabaseStatusActions(session: controller.session, presentation: controller.workspacePresentation).lock()
+            },
+            showAll: { [weak self] in self?.showDatabasesWindow() }
+        )
+    }
+
+    /// The database's window comes up where the current one is, which stays open behind it.
+    func switchDatabase(to databaseID: UUID, inPlaceOf window: NSWindow?) {
+        guard let reference = reference(for: databaseID) else { return }
+        let frame = window.flatMap { $0.styleMask.contains(.fullScreen) || $0.isZoomed ? nil : $0.frame }
+        // Placed before it is shown, so an open window does not jump on screen.
+        if let frame, let open = databaseWindows[databaseID]?.window, open.styleMask.contains(.fullScreen) == false {
+            open.setFrame(frame, display: true)
+        }
+        self.open(reference)
+        if let frame, let opened = databaseWindows[databaseID]?.window, opened.styleMask.contains(.fullScreen) == false,
+           opened.frame != frame {
+            opened.setFrame(frame, display: true)
+        }
     }
 
     /// Remove from List on a locked window's recovery page: the Databases

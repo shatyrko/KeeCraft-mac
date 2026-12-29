@@ -23,6 +23,12 @@ final class MacWorkspacePresentation {
     var entryIconID: UUID?
     /// Secure notes are shown as the Markdown that is saved, in the page and in the editor.
     var showsNoteSource = false
+    /// The doors move over the pages, which then change at once under them.
+    @ObservationIgnored var showsVaultDoors = false
+    /// Locks with the doors closing; false when the lock has to go its plain way.
+    @ObservationIgnored var lockBehindDoors: (@MainActor () -> Bool)?
+    /// Search inside the note on screen.
+    let noteFinder = MacNoteFinder()
     var groupEditor: GroupEditViewModel?
     var isShowingNewGroupSheet = false
     var newGroupName = ""
@@ -60,6 +66,8 @@ final class MacWorkspacePresentation {
     private(set) var saveConflictPromptRequestID = 0
     /// Set once by the window's owner; the database list holds the markers.
     @ObservationIgnored var pendingUploads = MacPendingUploads.none
+    /// The other databases, and the way to them; set once by the window's owner.
+    @ObservationIgnored var databaseSwitcher = MacDatabaseSwitcher()
     /// What went wrong with a Push Pending Changes this window asked for, shown in this window.
     private(set) var pushAlert: PendingUploadAlert?
     /// Advanced every minute while the workspace is shown, so "Synced 5 minutes ago" keeps up.

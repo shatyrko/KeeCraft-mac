@@ -296,10 +296,7 @@ struct MacNoteReader: View {
     @ViewBuilder
     private func content(_ text: String, isSecret: Bool) -> some View {
         if showsSource {
-            Text(verbatim: text)
-                .font(.system(size: 12.5, design: .monospaced))
-                .modifier(MacNoteSelection(isEnabled: isSecret == false))
-                .frame(maxWidth: .infinity, alignment: .leading)
+            MacNoteSourceText(text: text, isSelectable: isSecret == false)
                 .accessibilityIdentifier("entry.notes")
         } else {
             MacNoteText(markdown: text, isSelectable: isSecret == false, minimumHeight: 200,
@@ -345,14 +342,6 @@ struct MacNoteReader: View {
         } catch {
             viewModel.presentSaveError(error)
         }
-    }
-}
-
-private struct MacNoteSelection: ViewModifier {
-    let isEnabled: Bool
-
-    func body(content: Content) -> some View {
-        if isEnabled { content.textSelection(.enabled) } else { content.textSelection(.disabled) }
     }
 }
 #endif

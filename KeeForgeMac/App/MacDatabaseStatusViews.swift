@@ -76,8 +76,70 @@ final class MacStatusLineView: NSStackView {
     }
 }
 
-/// The database's card at the bottom of the sidebar: its name, Database
-/// Settings, Sync Now (cloud only) and Lock, the status line, and the one
+/// The database's name with a chevron, which opens the menu of databases.
+final class MacDatabaseNameButton: NSView {
+    static let chevronRoom: CGFloat = 16
+    let nameField = NSTextField(labelWithString: "")
+    var onPress: (() -> Void)?
+    private let chevron = NSImageView()
+    private var isHovering = false { didSet { updateHighlight() } }
+
+    init() {
+        super.init(frame: .zero)
+        wantsLayer = true
+        layer?.cornerRadius = 6
+        nameField.font = .systemFont(ofSize: 13, weight: .semibold)
+        nameField.lineBreakMode = .byTruncatingTail
+        nameField.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        nameField.setAccessibilityIdentifier("sidebar.status-card.name")
+        chevron.image = NSImage(systemSymbolName: "chevron.up.chevron.down", accessibilityDescription: nil)?
+            .withSymbolConfiguration(.init(pointSize: 9, weight: .semibold))
+        chevron.contentTintColor = .secondaryLabelColor
+        chevron.setContentHuggingPriority(.required, for: .horizontal)
+        chevron.setContentCompressionResistancePriority(.required, for: .horizontal)
+        for view in [nameField, chevron] {
+            view.translatesAutoresizingMaskIntoConstraints = false
+            addSubview(view)
+        }
+        translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            heightAnchor.constraint(equalToConstant: 24),
+            nameField.leadingAnchor.constraint(equalTo: leadingAnchor),
+            nameField.centerYAnchor.constraint(equalTo: centerYAnchor),
+            chevron.leadingAnchor.constraint(equalTo: nameField.trailingAnchor, constant: 4),
+            chevron.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -2),
+            chevron.centerYAnchor.constraint(equalTo: centerYAnchor),
+        ])
+        setAccessibilityElement(true)
+        setAccessibilityRole(.popUpButton)
+        setAccessibilityIdentifier("sidebar.status-card.databases")
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    private func updateHighlight() {
+        chevron.contentTintColor = isHovering ? .labelColor : .secondaryLabelColor
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        trackingAreas.forEach(removeTrackingArea)
+        addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeInActiveApp, .inVisibleRect], owner: self))
+    }
+
+    override func hitTest(_ point: NSPoint) -> NSView? { super.hitTest(point) == nil ? nil : self }
+    override func mouseEntered(with event: NSEvent) { isHovering = true }
+    override func mouseExited(with event: NSEvent) { isHovering = false }
+    override func mouseDown(with event: NSEvent) { onPress?() }
+    override func accessibilityPerformPress() -> Bool {
+        onPress?()
+        return true
+    }
+}
+
+/// The database's card at the top of the sidebar: its name, which opens the menu of the
+/// other databases, Database Settings, Sync Now (cloud only) and Lock, the status line, and the one
 /// recovery action the state offers. Always shown while the database is open.
 final class MacSidebarStatusCardView: NSView {
     static let identifier = "sidebar.status-card"
@@ -88,6 +150,7 @@ final class MacSidebarStatusCardView: NSView {
         case lock
         case action
         case readOnly
+        case databases
     }
 
     /// The board's fills, which the system has no equivalent for: white over
@@ -103,14 +166,15 @@ final class MacSidebarStatusCardView: NSView {
 
     var onControl: ((Control) -> Void)?
     private(set) var status: MacDatabaseStatus?
-    let nameField = NSTextField(labelWithString: "")
+    let nameButton = MacDatabaseNameButton()
+    var nameField: NSTextField { nameButton.nameField }
     let readOnlyBadge = NSButton(title: "", target: nil, action: nil)
     let settingsButton = MacSidebarStatusCardView.iconButton(
-        symbol: "slider.horizontal.3", label: String(localized: "Database Settings"), identifier: "database-details.button")
+        symbol: "gearshape", label: String(localized: "Database Settings"), identifier: "database-details.button")
     let syncButton = MacSidebarStatusCardView.iconButton(
         symbol: "arrow.triangle.2.circlepath", label: String(localized: "Sync Now"), identifier: "database.cloud-sync-now")
     let lockButton = MacSidebarStatusCardView.iconButton(
-        symbol: "lock.fill", label: String(localized: "Lock Database"), identifier: "lock.button")
+        symbol: "lock", label: String(localized: "Lock Database"), identifier: "lock.button")
     let lineView = MacStatusLineView()
     let actionButton = NSButton(title: "", target: nil, action: nil)
     let box = NSBox()
@@ -129,7 +193,7 @@ final class MacSidebarStatusCardView: NSView {
     init() {
         let spacer = NSView()
         spacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
-        header = NSStackView(views: [nameField, readOnlyBadge, spacer, settingsButton, syncButton, lockButton])
+        header = NSStackView(views: [nameButton, readOnlyBadge, spacer, settingsButton, syncButton, lockButton])
         stack = NSStackView(views: [header, lineView, actionButton])
         super.init(frame: .zero)
         setAccessibilityElement(true)
@@ -139,15 +203,12 @@ final class MacSidebarStatusCardView: NSView {
         box.boxType = .custom
         box.borderWidth = 0.5
         box.borderColor = Self.borderColor
-        box.cornerRadius = 10
+        box.cornerRadius = 14
         box.fillColor = Self.fillColor
         box.contentViewMargins = .zero
         box.translatesAutoresizingMaskIntoConstraints = false
 
-        nameField.font = .systemFont(ofSize: 12, weight: .semibold)
-        nameField.lineBreakMode = .byTruncatingTail
-        nameField.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        nameField.setAccessibilityIdentifier("sidebar.status-card.name")
+        nameButton.onPress = { [weak self] in self?.onControl?(.databases) }
         nameMinimumWidth.priority = .defaultHigh
         nameMinimumWidth.isActive = true
 
@@ -182,7 +243,7 @@ final class MacSidebarStatusCardView: NSView {
         header.orientation = .horizontal
         header.alignment = .centerY
         header.spacing = 2
-        header.setCustomSpacing(6, after: nameField)
+        header.setCustomSpacing(4, after: nameButton)
         header.detachesHiddenViews = true
 
         stack.orientation = .vertical
@@ -190,11 +251,11 @@ final class MacSidebarStatusCardView: NSView {
         stack.spacing = 3
         stack.setCustomSpacing(8, after: lineView)
         stack.detachesHiddenViews = true
-        stack.edgeInsets = NSEdgeInsets(top: 6, left: 10, bottom: 8, right: 6)
+        stack.edgeInsets = NSEdgeInsets(top: 5, left: 12, bottom: 9, right: 6)
         stack.translatesAutoresizingMaskIntoConstraints = false
         header.translatesAutoresizingMaskIntoConstraints = false
-        header.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -16).isActive = true
-        lineView.widthAnchor.constraint(lessThanOrEqualTo: stack.widthAnchor, constant: -16).isActive = true
+        header.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -18).isActive = true
+        lineView.widthAnchor.constraint(lessThanOrEqualTo: stack.widthAnchor, constant: -20).isActive = true
 
         let content = NSView()
         content.addSubview(stack)
@@ -209,8 +270,8 @@ final class MacSidebarStatusCardView: NSView {
         NSLayoutConstraint.activate([
             box.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
             box.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
-            box.topAnchor.constraint(equalTo: topAnchor, constant: 6),
-            box.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -8),
+            box.topAnchor.constraint(equalTo: topAnchor, constant: 4),
+            box.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -6),
         ])
     }
 
@@ -221,7 +282,8 @@ final class MacSidebarStatusCardView: NSView {
         guard status != self.status else { return }
         self.status = status
         nameField.stringValue = status.name
-        nameField.toolTip = status.name
+        nameButton.toolTip = String(localized: "Switch Database")
+        nameButton.setAccessibilityLabel(status.name)
         nameMinimumWidth.constant = min(nameField.intrinsicContentSize.width, Self.minimumNameWidth).rounded(.up)
         readOnlyBadge.isHidden = status.isReadOnly == false
         settingsButton.isEnabled = status.canShowSettings
@@ -250,7 +312,7 @@ final class MacSidebarStatusCardView: NSView {
         guard header.frame.width > 0 else { return }
         let buttons = [settingsButton, syncButton, lockButton].filter { $0.isHidden == false }
         let trailing = buttons.reduce(header.spacing) { $0 + header.spacing + $1.fittingSize.width }
-        let needed = nameMinimumWidth.constant + header.customSpacing(after: nameField)
+        let needed = nameMinimumWidth.constant + MacDatabaseNameButton.chevronRoom + header.customSpacing(after: nameButton)
             + readOnlyBadge.intrinsicContentSize.width + trailing
         let ownLine = readOnlyBadge.isHidden == false && header.frame.width < needed
         guard ownLine != readOnlyBadgeHasOwnLine else { return }
@@ -290,7 +352,7 @@ final class MacSidebarStatusCardView: NSView {
 }
 
 private extension MacSidebarStatusCardView.Control {
-    static let all: [Self] = [.settings, .syncNow, .lock, .action, .readOnly]
+    static let all: [Self] = [.settings, .syncNow, .lock, .action, .readOnly, .databases]
 
     var tag: Int { Self.all.firstIndex(of: self) ?? 0 }
 

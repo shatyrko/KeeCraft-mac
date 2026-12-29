@@ -48,7 +48,9 @@ struct MacDatabaseStatusActions {
 
     func showSettings() { MacWorkspaceCommands(session: session, presentation: presentation).showDatabaseSettings() }
     func syncNow() { MacWorkspaceCommands(session: session, presentation: presentation).syncNow() }
-    func lock() { DatabaseCommands(session: session).lock() }
+    func lock() {
+        if presentation.lockBehindDoors?() != true { DatabaseCommands(session: session).lock() }
+    }
 
     func explainReadOnly(from window: NSWindow?) {
         let alert = NSAlert()

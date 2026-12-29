@@ -14,6 +14,7 @@ struct MacWorkspaceDetailColumn: View {
             selectionDetail
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .overlay(alignment: .topTrailing) { MacNoteFindBar(finder: presentation.noteFinder) }
     }
 
     @ViewBuilder

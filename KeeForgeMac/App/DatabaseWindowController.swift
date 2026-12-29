@@ -31,6 +31,7 @@ final class DatabaseWindowController: NSWindowController, NSMenuItemValidation {
     private let unlockFormObservation = MacObservation()
     private let lockedPageObservation = MacObservation()
     private(set) lazy var removalAlerts = window.map { MacAlertQueue(window: $0) }
+    private(set) lazy var doors = MacVaultDoors(session: session, presentation: workspacePresentation)
     let filePanels: MacFilePanels
     /// The locked pages' form, kept across the locked, opening and error pages.
     private(set) lazy var unlockForm = MacUnlockFormModel(session: session, filePicker: filePanels,
@@ -141,6 +142,7 @@ final class DatabaseWindowController: NSWindowController, NSMenuItemValidation {
         window.center()
         self.window = window
         filePanels.window = window
+        doors.start(in: window)
         reconnectSheet.start()
         workspaceSheets.start()
         workspaceAlerts.start()
@@ -150,6 +152,7 @@ final class DatabaseWindowController: NSWindowController, NSMenuItemValidation {
         ) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self else { return }
+                self.doors.stop()
                 self.workspaceAlerts.invalidate()
                 self.workspaceSheets.invalidate()
                 self.databaseExportTask?.cancel()
@@ -320,7 +323,16 @@ final class DatabaseWindowController: NSWindowController, NSMenuItemValidation {
         guard commands.canFind else { return }
         workspace.toolbar?.focusSearch()
     }
-    @objc func lockDatabase(_ sender: Any?) { commands.lock() }
+    @objc func findInEntries(_ sender: Any?) {
+        guard commands.canFind else { return }
+        workspace.toolbar?.focusEntrySearch()
+    }
+    @objc func findNext(_ sender: Any?) { workspacePresentation.noteFinder.step(by: 1) }
+    @objc func findPrevious(_ sender: Any?) { workspacePresentation.noteFinder.step(by: -1) }
+    @objc func lockDatabase(_ sender: Any?) {
+        guard commands.canLock else { return }
+        MacDatabaseStatusActions(session: session, presentation: workspacePresentation).lock()
+    }
     @objc func duplicateSelectedEntry(_ sender: Any?) { workspaceCommands.duplicate() }
     @objc func moveSelectedEntries(_ sender: Any?) { workspaceCommands.moveToGroup() }
     @objc func showAllEntries(_ sender: Any?) { workspaceCommands.show(.allEntries) }
@@ -419,7 +431,8 @@ final class DatabaseWindowController: NSWindowController, NSMenuItemValidation {
         case #selector(deleteSelection):
             item.title = commands.deletesPermanently ? String(localized: "Delete Permanently") : String(localized: "Delete")
             return commands.canDelete
-        case #selector(findEntry): return commands.canFind
+        case #selector(findEntry), #selector(findInEntries): return commands.canFind
+        case #selector(findNext), #selector(findPrevious): return isCommandTarget() && workspacePresentation.noteFinder.matchCount > 0
         case #selector(lockDatabase): return commands.canLock
         case #selector(duplicateSelectedEntry): return workspaceCommands.canDuplicate
         case #selector(moveSelectedEntries): return workspaceCommands.canMoveToGroup

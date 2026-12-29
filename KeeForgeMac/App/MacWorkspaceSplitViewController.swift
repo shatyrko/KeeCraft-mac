@@ -53,6 +53,7 @@ final class MacWindowWorkspace {
                                 sortButton: $0.entryList.header.sortButton)
         }
         if let controller, let toolbar {
+            controller.searchScope.showsNote = { [weak toolbar] in toolbar?.showsNote ?? false }
             controller.connectKeyViewLoop(search: toolbar.searchItem.searchField, toolbarButtons: toolbar.keyViewButtons)
         }
         splitViewController = controller
@@ -65,6 +66,9 @@ final class MacWorkspaceSplitViewController: NSSplitViewController {
     let entryList: MacEntryListViewController
     let sidebar: MacSidebarViewController
     private let presentation: MacWorkspacePresentation
+    private(set) lazy var searchScope = MacSearchScope(
+        session: session, finder: presentation.noteFinder, detail: splitViewItems[2].viewController.view,
+        entryViews: [sidebar.view, entryList.view])
     private var sidebarCollapseObservation: NSKeyValueObservation?
     private var statusClock: Timer?
     /// The list's width before a hidden sidebar widened it, put back when the sidebar returns.
@@ -154,6 +158,7 @@ final class MacWorkspaceSplitViewController: NSSplitViewController {
     override func viewDidAppear() {
         super.viewDidAppear()
         applyDefaultWidthsIfUnsaved()
+        view.window.map(searchScope.start)
         statusClock?.invalidate()
         statusClock = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.presentation.advanceStatusClock() }
@@ -175,6 +180,8 @@ final class MacWorkspaceSplitViewController: NSSplitViewController {
 
     override func viewWillDisappear() {
         super.viewWillDisappear()
+        searchScope.stop()
+        presentation.noteFinder.leave()
         statusClock?.invalidate()
         statusClock = nil
     }

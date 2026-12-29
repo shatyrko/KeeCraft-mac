@@ -76,6 +76,9 @@ enum MainMenu {
         add(String(localized: "Delete"), #selector(DatabaseWindowController.deleteSelection), key: "\u{8}", to: edit)
         edit.addItem(.separator())
         add(String(localized: "Find"), #selector(DatabaseWindowController.findEntry), key: "f", to: edit)
+        add(String(localized: "Find in Entries"), #selector(DatabaseWindowController.findInEntries), key: "f", modifiers: [.command, .option], to: edit)
+        add(String(localized: "Find Next in Note"), #selector(DatabaseWindowController.findNext), key: "g", to: edit)
+        add(String(localized: "Find Previous in Note"), #selector(DatabaseWindowController.findPrevious), key: "g", modifiers: [.command, .shift], to: edit)
 
         let view = submenu(String(localized: "View"), in: menu)
         add(String(localized: "Hide Sidebar"), #selector(NSSplitViewController.toggleSidebar(_:)), key: "s", modifiers: [.command, .control], to: view)

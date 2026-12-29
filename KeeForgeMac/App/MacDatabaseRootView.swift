@@ -23,7 +23,7 @@ struct MacDatabaseRootView: View {
     var body: some View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .animation(.easeInOut(duration: 0.25), value: session.state)
+            .animation(presentation.showsVaultDoors ? nil : .easeInOut(duration: 0.25), value: session.state)
             // Above the state switch: mounting counts as opening and may prompt.
             .background { MacBiometricAutoUnlockObserver(viewModel: session) }
             .modifier(MacIncomingPresentation(session: session, enrollment: enrollment, passkeyImport: passkeyImport))

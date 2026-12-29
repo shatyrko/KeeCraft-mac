@@ -41,7 +41,7 @@ final class MacSidebarOutlineItem: NSObject {
 }
 
 /// The database window's sidebar: `MacSidebarSnapshot` in a source-list
-/// outline, with the status card pinned beneath it. Sheets and confirmations
+/// outline, with the status card pinned above it. Sheets and confirmations
 /// its menu raises stay with `MacWorkspacePresentationHost`.
 @MainActor
 final class MacSidebarViewController: NSViewController, NSOutlineViewDataSource, NSOutlineViewDelegate,
@@ -104,7 +104,7 @@ final class MacSidebarViewController: NSViewController, NSOutlineViewDataSource,
         scrollView.hasVerticalScroller = true
         scrollView.autohidesScrollers = true
 
-        let stack = NSStackView(views: [scrollView, statusCard])
+        let stack = NSStackView(views: [statusCard, scrollView])
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 0
@@ -115,7 +115,17 @@ final class MacSidebarViewController: NSViewController, NSOutlineViewDataSource,
         }
         scrollView.setContentHuggingPriority(.defaultLow, for: .vertical)
         statusCard.setContentHuggingPriority(.required, for: .vertical)
-        view = stack
+        // The card stays clear of the window's controls, which lie over the sidebar.
+        let container = NSView()
+        container.addSubview(stack)
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: container.safeAreaLayoutGuide.topAnchor),
+            stack.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+            stack.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            stack.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+        ])
+        view = container
     }
 
     override func viewDidLoad() {
@@ -141,6 +151,10 @@ final class MacSidebarViewController: NSViewController, NSOutlineViewDataSource,
         case .syncNow: actions.syncNow()
         case .lock: actions.lock()
         case .readOnly: actions.explainReadOnly(from: view.window)
+        case .databases:
+            let button = statusCard.nameButton
+            presentation.databaseSwitcher.menu(current: session, in: view.window)
+                .popUp(positioning: nil, at: NSPoint(x: -8, y: button.isFlipped ? button.bounds.maxY + 6 : -6), in: button)
         case .action:
             guard let action = statusCard.status?.action else { return }
             actions.perform(action)
