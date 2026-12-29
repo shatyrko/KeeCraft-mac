@@ -1142,7 +1142,7 @@ final class DatabaseViewModel {
     }
 
     var databaseDisplayName: String {
-        databaseReference.displayName
+        databaseReference.titleName
     }
 
     var databaseFilename: String {

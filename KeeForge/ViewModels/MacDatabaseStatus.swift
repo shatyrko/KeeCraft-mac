@@ -251,6 +251,8 @@ struct MacDatabaseStatus: Equatable {
     let name: String
     let isReadOnly: Bool
     let line: Line
+    /// Whether the line says anything about the database's state: where a file on this Mac is does not.
+    let showsLine: Bool
     let action: Action?
     let isActionEnabled: Bool
     /// A database on this Mac has nothing to sync, so it has no Sync Now.
@@ -265,6 +267,7 @@ struct MacDatabaseStatus: Equatable {
         isReadOnly = state.isReadOnly
         let (line, action) = Self.line(for: state, now: now)
         self.line = line
+        if case .cloud = state.storage { showsLine = true } else { showsLine = line.dot == .warning }
         self.action = action
         if case .reconnect = action {
             isActionEnabled = state.isReconnectInFlight == false

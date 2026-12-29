@@ -454,7 +454,12 @@ final class MacWorkspaceToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDeleg
         add(Item.noteSource, "chevron.left.forwardslash.chevron.right", String(localized: "Show Markdown"), #selector(toggleNoteSource(_:)))
         add(Item.favorite, "star", String(localized: "Favorite"), #selector(toggleFavorite(_:)))
         add(Item.exportNote, "square.and.arrow.up", String(localized: "Export Note"), #selector(showExportMenu(_:)))
-        add(Item.edit, "pencil", String(localized: "Edit"), #selector(editEntry(_:)))
+        // The word, as in Contacts and Passwords: a pencil alone does not say what it does.
+        let edit = addButton(Item.edit, symbol: "pencil", label: String(localized: "Edit"), target: self,
+                             action: #selector(editEntry(_:)), followsSaving: false)
+        edit.image = nil
+        edit.title = String(localized: "Edit")
+        edit.imagePosition = .noImage
         add(Item.cancelEdit, "xmark", String(localized: "Cancel"), #selector(cancelEdit(_:)))
         add(Item.saveEdit, "checkmark", String(localized: "Save"), #selector(saveEdit(_:)))
         for identifier in [Item.edit, Item.cancelEdit, Item.saveEdit] { items[identifier]?.visibilityPriority = .high }

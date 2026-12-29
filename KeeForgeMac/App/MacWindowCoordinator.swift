@@ -402,7 +402,7 @@ final class MacWindowCoordinator {
         MacDatabaseSwitcher(
             databases: { [weak self] in
                 guard let self else { return [] }
-                return self.launcher.databases.map { .init(id: $0.id, name: $0.displayName, isUnlocked: self.isUnlocked($0.id)) }
+                return self.launcher.databases.map { .init(id: $0.id, name: $0.titleName, isUnlocked: self.isUnlocked($0.id)) }
             },
             show: { [weak self] in self?.switchDatabase(to: $0, inPlaceOf: $1) },
             lock: { [weak self] in

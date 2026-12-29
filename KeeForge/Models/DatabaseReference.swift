@@ -42,6 +42,11 @@ struct DatabaseReference: Identifiable, Codable, Hashable, Sendable {
     /// Only meaningful for cloud-backed references.
     var cloudSyncPolicy: CloudSyncPolicy = .onOpen
 
+    /// The name as a title: a file called “work” is shown as “Work”.
+    var titleName: String {
+        displayName.prefix(1).localizedUppercase + displayName.dropFirst()
+    }
+
     var displayName: String {
         let trimmedNickname = nickname?.trimmingCharacters(in: .whitespacesAndNewlines)
         if let trimmedNickname, !trimmedNickname.isEmpty {

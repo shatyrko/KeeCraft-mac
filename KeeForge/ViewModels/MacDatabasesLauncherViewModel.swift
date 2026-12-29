@@ -202,7 +202,7 @@ final class MacDatabasesLauncherViewModel {
         let detail = summary.notices.first.map { Row.Detail.problem($0.text) } ?? lastOpened.map(Row.Detail.lastOpened)
         return Row(
             id: reference.id,
-            title: reference.displayName,
+            title: reference.titleName,
             subtitle: MacLockedDatabaseSummary.fileAndStorage(for: reference),
             storage: reference.isCloudBacked ? .server : .thisMac,
             detail: detail,

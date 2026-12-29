@@ -261,7 +261,7 @@ struct MacEntryDetailView: View {
 
 // MARK: - Header pieces
 
-/// The entry icon as a button; a pencil badge appears on hover.
+/// The entry icon as a button; “Edit” appears on it on hover, as on a picture in Contacts.
 private struct MacEntryIconButton<Icon: View>: View {
     let icon: Icon
     let action: () -> Void
@@ -270,13 +270,14 @@ private struct MacEntryIconButton<Icon: View>: View {
     var body: some View {
         Button(action: action) {
             icon
-                .overlay(alignment: .bottomTrailing) {
-                    Image(systemName: "pencil.circle.fill")
-                        .symbolRenderingMode(.palette)
-                        .foregroundStyle(.white, .tint)
-                        .font(.system(size: 20))
-                        .background(Circle().fill(MacDetailPalette.column).padding(-2))
-                        .offset(x: 4, y: 4)
+                .overlay(alignment: .bottom) {
+                    Text("Edit")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 2)
+                        .background(.black.opacity(0.6), in: Capsule())
+                        .padding(.bottom, 4)
                         .opacity(isHovering ? 1 : 0)
                         .accessibilityHidden(true)
                 }

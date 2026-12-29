@@ -92,17 +92,8 @@ struct MacUnlockView: View {
 
             failureCard
 
-            Button(action: submit) {
-                Label("Unlock Database", systemImage: "lock.open.fill")
-                    .font(.system(size: 13, weight: .semibold))
-                    .padding(.horizontal, 8)
-            }
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.capsule)
-            .controlSize(.large)
-            .disabled(form.canSubmit == false)
-            .accessibilityIdentifier("unlock.button")
-            .padding(.top, 14)
+            MacUnlockPadlockButton(isReady: form.canSubmit, action: submit)
+                .padding(.top, 26)
 
             if form.showsBiometricUnavailableNote {
                 biometricUnavailableNote
@@ -149,10 +140,11 @@ struct MacUnlockView: View {
             switch trailing {
             case .inlineUnlock:
                 Button(action: submit) {
-                    Image(systemName: "arrow.turn.down.left")
-                        .font(.system(size: 12, weight: .semibold))
+                    Image(systemName: "lock.open.fill")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(form.canSubmit ? Color.green : Color.secondary)
                         .frame(width: 26, height: 26)
-                        .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                        .background((form.canSubmit ? Color.green : Color.primary).opacity(0.12), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -365,6 +357,45 @@ struct MacUnlockView: View {
         .foregroundStyle(.secondary)
         .lineLimit(1)
         .task(id: form.hardwareKey) { await form.refreshHardwareKeySlots() }
+    }
+}
+
+/// The big padlock that unlocks: grey until there is something to unlock with, then green, and it opens under the pointer.
+private struct MacUnlockPadlockButton: View {
+    let isReady: Bool
+    let action: () -> Void
+    @State private var isHovering = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private static let side: CGFloat = 76
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: isReady && isHovering ? "lock.open.fill" : "lock.fill")
+                .font(.system(size: 32, weight: .medium))
+                .foregroundStyle(isReady ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
+                .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
+                .frame(width: Self.side, height: Self.side)
+                .background {
+                    Circle().fill(isReady ? AnyShapeStyle(Color.green.gradient) : AnyShapeStyle(Color.primary.opacity(0.07)))
+                }
+                .shadow(color: .green.opacity(isReady ? (isHovering ? 0.45 : 0.25) : 0), radius: isHovering ? 14 : 9, y: 4)
+                .contentShape(Circle())
+        }
+        .buttonStyle(MacPressedScaleStyle())
+        .disabled(isReady == false)
+        .onHover { isHovering = $0 }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: isReady)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: isHovering)
+        .accessibilityLabel(Text("Unlock Database"))
+        .accessibilityIdentifier("unlock.button")
+        .macHelp(String(localized: "Unlock Database"))
+    }
+}
+
+private struct MacPressedScaleStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.scaleEffect(configuration.isPressed ? 0.94 : 1)
     }
 }
 #endif

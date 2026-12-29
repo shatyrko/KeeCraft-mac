@@ -76,9 +76,68 @@ final class MacStatusLineView: NSStackView {
     }
 }
 
-/// The database's name with a chevron, which opens the menu of databases.
+/// The database's initial on a colour of its own, which stays the same from one time to the next.
+final class MacDatabaseTileView: NSView {
+    static let side: CGFloat = 30
+    private static let colours: [NSColor] = [.systemBlue, .systemIndigo, .systemPurple, .systemPink, .systemOrange, .systemTeal, .systemGreen]
+    private let gradient = CAGradientLayer()
+    private let letter = NSTextField(labelWithString: "")
+    private var colour = NSColor.systemBlue
+
+    init() {
+        super.init(frame: .zero)
+        wantsLayer = true
+        gradient.cornerRadius = 8
+        gradient.cornerCurve = .continuous
+        layer?.addSublayer(gradient)
+        letter.font = NSFont.systemFont(ofSize: 15, weight: .bold).rounded
+        letter.textColor = .white
+        letter.setAccessibilityElement(false)
+        letter.translatesAutoresizingMaskIntoConstraints = false
+        translatesAutoresizingMaskIntoConstraints = false
+        addSubview(letter)
+        NSLayoutConstraint.activate([
+            widthAnchor.constraint(equalToConstant: Self.side),
+            heightAnchor.constraint(equalToConstant: Self.side),
+            letter.centerXAnchor.constraint(equalTo: centerXAnchor),
+            letter.centerYAnchor.constraint(equalTo: centerYAnchor),
+        ])
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    override var wantsUpdateLayer: Bool { true }
+
+    func update(name: String) {
+        letter.stringValue = String(name.prefix(1)).localizedUppercase
+        // Not `hashValue`, which is another one after every launch.
+        colour = Self.colours[name.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) % 9973 } % Self.colours.count]
+        needsDisplay = true
+    }
+
+    override func updateLayer() {
+        let top = colour.blended(withFraction: 0.25, of: .white) ?? colour
+        let bottom = colour.blended(withFraction: 0.15, of: .black) ?? colour
+        // The layer's origin is at the bottom.
+        gradient.colors = [bottom.cgColor, top.cgColor]
+    }
+
+    override func layout() {
+        super.layout()
+        gradient.frame = bounds
+    }
+}
+
+private extension NSFont {
+    var rounded: NSFont { fontDescriptor.withDesign(.rounded).flatMap { NSFont(descriptor: $0, size: pointSize) } ?? self }
+}
+
+/// The database's tile and name with a chevron, which opens the menu of databases.
 final class MacDatabaseNameButton: NSView {
-    static let chevronRoom: CGFloat = 16
+    /// What it needs beside the name.
+    static let otherRoom: CGFloat = 16 + MacDatabaseTileView.side + 9
+    let tile = MacDatabaseTileView()
     let nameField = NSTextField(labelWithString: "")
     var onPress: (() -> Void)?
     private let chevron = NSImageView()
@@ -88,7 +147,7 @@ final class MacDatabaseNameButton: NSView {
         super.init(frame: .zero)
         wantsLayer = true
         layer?.cornerRadius = 6
-        nameField.font = .systemFont(ofSize: 13, weight: .semibold)
+        nameField.font = .systemFont(ofSize: 15, weight: .semibold)
         nameField.lineBreakMode = .byTruncatingTail
         nameField.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         nameField.setAccessibilityIdentifier("sidebar.status-card.name")
@@ -97,14 +156,16 @@ final class MacDatabaseNameButton: NSView {
         chevron.contentTintColor = .secondaryLabelColor
         chevron.setContentHuggingPriority(.required, for: .horizontal)
         chevron.setContentCompressionResistancePriority(.required, for: .horizontal)
-        for view in [nameField, chevron] {
+        for view in [tile, nameField, chevron] {
             view.translatesAutoresizingMaskIntoConstraints = false
             addSubview(view)
         }
         translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            heightAnchor.constraint(equalToConstant: 24),
-            nameField.leadingAnchor.constraint(equalTo: leadingAnchor),
+            heightAnchor.constraint(equalToConstant: 34),
+            tile.leadingAnchor.constraint(equalTo: leadingAnchor),
+            tile.centerYAnchor.constraint(equalTo: centerYAnchor),
+            nameField.leadingAnchor.constraint(equalTo: tile.trailingAnchor, constant: 9),
             nameField.centerYAnchor.constraint(equalTo: centerYAnchor),
             chevron.leadingAnchor.constraint(equalTo: nameField.trailingAnchor, constant: 4),
             chevron.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -2),
@@ -157,7 +218,7 @@ final class MacSidebarStatusCardView: NSView {
     /// the light sidebar, a faint white over the dark one.
     static let fillColor = NSColor(name: nil) { appearance in
         appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-            ? NSColor.white.withAlphaComponent(0.08) : NSColor.white.withAlphaComponent(0.7)
+            ? NSColor.white.withAlphaComponent(0.08) : NSColor.white.withAlphaComponent(0.85)
     }
     static let borderColor = NSColor(name: nil) { appearance in
         appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
@@ -173,8 +234,7 @@ final class MacSidebarStatusCardView: NSView {
         symbol: "gearshape", label: String(localized: "Database Settings"), identifier: "database-details.button")
     let syncButton = MacSidebarStatusCardView.iconButton(
         symbol: "arrow.triangle.2.circlepath", label: String(localized: "Sync Now"), identifier: "database.cloud-sync-now")
-    let lockButton = MacSidebarStatusCardView.iconButton(
-        symbol: "lock", label: String(localized: "Lock Database"), identifier: "lock.button")
+    let lockButton = MacLockButton()
     let lineView = MacStatusLineView()
     let actionButton = NSButton(title: "", target: nil, action: nil)
     let box = NSBox()
@@ -203,7 +263,7 @@ final class MacSidebarStatusCardView: NSView {
         box.boxType = .custom
         box.borderWidth = 0.5
         box.borderColor = Self.borderColor
-        box.cornerRadius = 14
+        box.cornerRadius = 16
         box.fillColor = Self.fillColor
         box.contentViewMargins = .zero
         box.translatesAutoresizingMaskIntoConstraints = false
@@ -244,6 +304,8 @@ final class MacSidebarStatusCardView: NSView {
         header.alignment = .centerY
         header.spacing = 2
         header.setCustomSpacing(4, after: nameButton)
+        header.setCustomSpacing(6, after: settingsButton)
+        header.setCustomSpacing(6, after: syncButton)
         header.detachesHiddenViews = true
 
         stack.orientation = .vertical
@@ -251,10 +313,10 @@ final class MacSidebarStatusCardView: NSView {
         stack.spacing = 3
         stack.setCustomSpacing(8, after: lineView)
         stack.detachesHiddenViews = true
-        stack.edgeInsets = NSEdgeInsets(top: 5, left: 12, bottom: 9, right: 6)
+        stack.edgeInsets = NSEdgeInsets(top: 7, left: 8, bottom: 7, right: 8)
         stack.translatesAutoresizingMaskIntoConstraints = false
         header.translatesAutoresizingMaskIntoConstraints = false
-        header.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -18).isActive = true
+        header.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -16).isActive = true
         lineView.widthAnchor.constraint(lessThanOrEqualTo: stack.widthAnchor, constant: -20).isActive = true
 
         let content = NSView()
@@ -282,6 +344,7 @@ final class MacSidebarStatusCardView: NSView {
         guard status != self.status else { return }
         self.status = status
         nameField.stringValue = status.name
+        nameButton.tile.update(name: status.name)
         nameButton.toolTip = String(localized: "Switch Database")
         nameButton.setAccessibilityLabel(status.name)
         nameMinimumWidth.constant = min(nameField.intrinsicContentSize.width, Self.minimumNameWidth).rounded(.up)
@@ -290,7 +353,8 @@ final class MacSidebarStatusCardView: NSView {
         syncButton.isHidden = status.offersSyncNow == false
         syncButton.isEnabled = status.canSyncNow
         lockButton.isEnabled = status.canLock
-        lineView.update(status.line, short: isCompact)
+        lineView.isHidden = status.showsLine == false
+        lineView.update(status.line, short: isCompact || status.offersSyncNow == false)
         actionButton.isHidden = status.action == nil
         actionButton.title = status.action?.title ?? ""
         actionButton.isEnabled = status.isActionEnabled
@@ -304,15 +368,15 @@ final class MacSidebarStatusCardView: NSView {
         let compact = bounds.width < Self.compactWidth
         guard compact != isCompact else { return }
         isCompact = compact
-        if let status { lineView.update(status.line, short: compact) }
+        if let status { lineView.update(status.line, short: compact || status.offersSyncNow == false) }
     }
 
     /// Measured against the header's width: the name keeps `minimumNameWidth` (or its whole width if shorter).
     private func placeReadOnlyBadge() {
         guard header.frame.width > 0 else { return }
         let buttons = [settingsButton, syncButton, lockButton].filter { $0.isHidden == false }
-        let trailing = buttons.reduce(header.spacing) { $0 + header.spacing + $1.fittingSize.width }
-        let needed = nameMinimumWidth.constant + MacDatabaseNameButton.chevronRoom + header.customSpacing(after: nameButton)
+        let trailing = buttons.reduce(header.spacing) { $0 + 6 + $1.fittingSize.width }
+        let needed = nameMinimumWidth.constant + MacDatabaseNameButton.otherRoom + header.customSpacing(after: nameButton)
             + readOnlyBadge.intrinsicContentSize.width + trailing
         let ownLine = readOnlyBadge.isHidden == false && header.frame.width < needed
         guard ownLine != readOnlyBadgeHasOwnLine else { return }
@@ -338,7 +402,7 @@ final class MacSidebarStatusCardView: NSView {
         button.bezelStyle = .accessoryBarAction
         button.showsBorderOnlyWhileMouseInside = true
         button.contentTintColor = .secondaryLabelColor
-        button.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 13, weight: .regular)
+        button.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 15, weight: .regular)
         button.toolTip = label
         button.setAccessibilityLabel(label)
         button.setAccessibilityIdentifier(identifier)
@@ -349,6 +413,47 @@ final class MacSidebarStatusCardView: NSView {
         ])
         return button
     }
+}
+
+/// The lock at the end of the bar: a red padlock on a pale red circle, as the padlock on the doors.
+final class MacLockButton: NSButton {
+    private static let side: CGFloat = 32
+    private var isHovering = false { didSet { needsDisplay = true } }
+
+    init() {
+        super.init(frame: .zero)
+        let label = String(localized: "Lock Database")
+        image = NSImage(systemSymbolName: "lock.fill", accessibilityDescription: label)
+        symbolConfiguration = .init(pointSize: 16, weight: .semibold)
+        contentTintColor = .systemRed
+        isBordered = false
+        imagePosition = .imageOnly
+        wantsLayer = true
+        layer?.cornerRadius = Self.side / 2
+        toolTip = label
+        setAccessibilityLabel(label)
+        setAccessibilityIdentifier("lock.button")
+        translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            widthAnchor.constraint(equalToConstant: Self.side),
+            heightAnchor.constraint(equalToConstant: Self.side),
+        ])
+        addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeInActiveApp, .inVisibleRect], owner: self))
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    override func updateLayer() {
+        super.updateLayer()
+        layer?.backgroundColor = NSColor.systemRed.withAlphaComponent(isHovering && isEnabled ? 0.26 : 0.14).cgColor
+    }
+
+    /// The circle is the whole button.
+    override var alignmentRectInsets: NSEdgeInsets { NSEdgeInsetsZero }
+    override var wantsUpdateLayer: Bool { true }
+    override func mouseEntered(with event: NSEvent) { isHovering = true }
+    override func mouseExited(with event: NSEvent) { isHovering = false }
 }
 
 private extension MacSidebarStatusCardView.Control {
