@@ -130,6 +130,8 @@ struct DeviceSyncFailure: LocalizedError, Equatable {
         case "busy": String(localized: "The database has unsaved changes on the other device. Save them there first.")
         case "syncing": String(localized: "The other device is syncing this database right now.")
         case "different-key": Self.differentKey.text
+        case "outdated": String(localized: "The other device had this version before.")
+        case "invalid": String(localized: "The other device refused the file: it may be damaged, belong to another database or be too costly to open.")
         default: String(localized: "The other device could not finish this.")
         }
     }
@@ -141,6 +143,7 @@ struct DeviceSyncFailure: LocalizedError, Equatable {
     static let notShared = Self(String(localized: "Sync is not turned on for this database on both devices."))
     static let differentKey = Self(String(localized: "The master password is not the same on both devices."))
     static let keepsChanging = Self(String(localized: "The database keeps changing on the other device. Try again later."))
+    static let notAcceptable = Self(String(localized: "The other device sent a file that is damaged, belongs to another database or is too costly to open. Nothing was changed."))
     static let busyHere = Self(String(localized: "Save or cancel what you are editing first."))
 }
 #endif

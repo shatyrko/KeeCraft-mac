@@ -64,6 +64,8 @@ final class DeviceSyncService {
     @ObservationIgnored private var listener: NWListener?
     @ObservationIgnored private var browser: NWBrowser?
     @ObservationIgnored private var guests: [ObjectIdentifier: DeviceSyncChannel] = [:]
+    /// Those that are not known as paired, or not yet; the oldest first.
+    @ObservationIgnored private var strangers: [DeviceSyncChannel] = []
     @ObservationIgnored private var isPageOpen = false
     @ObservationIgnored private var pairingChannel: DeviceSyncChannel?
     @ObservationIgnored private var personsAnswer: AsyncStream<Bool>.Continuation?
@@ -74,6 +76,10 @@ final class DeviceSyncService {
     @ObservationIgnored var turnTime: Duration = .seconds(1)
 
     static let maximumGuests = 8
+    static let maximumStrangers = 4
+    static let strangersTime: Duration = .seconds(15)
+    static let revealTime: Duration = .seconds(10)
+    static let confirmTime: Duration = .seconds(150)
     static let maximumAttempts = 3
     static let maximumTurns = 5
     static let pairingPause: TimeInterval = 60
@@ -180,7 +186,7 @@ final class DeviceSyncService {
         listener.service = announcement
         listener.newConnectionHandler = { [weak self] connection in
             MainActor.assumeIsolated {
-                guard let self, self.guests.count < Self.maximumGuests else { return connection.cancel() }
+                guard let self else { return connection.cancel() }
                 self.welcome(DeviceSyncChannel(connection))
             }
         }
@@ -267,18 +273,29 @@ final class DeviceSyncService {
     // MARK: The side that answers
 
     private func welcome(_ channel: DeviceSyncChannel) {
+        // A new one takes the place of the oldest, so none of them keeps the others out.
+        let idle = strangers.filter { $0 !== pairingChannel }
+        if idle.count >= Self.maximumStrangers { idle[0].cancel() }
+        strangers.append(channel)
+        channel.setDeadline(Self.strangersTime)
         guests[ObjectIdentifier(channel)] = channel
         Task {
             // Whatever a guest does wrong ends its connection and nothing else.
             try? await serve(channel)
             channel.close()
             guests[ObjectIdentifier(channel)] = nil
+            strangers.removeAll { $0 === channel }
         }
     }
 
     private func serve(_ channel: DeviceSyncChannel) async throws {
         try await channel.open()
         channel.isTrusted = store.peer(channel.fingerprint) != nil
+        if channel.isTrusted {
+            strangers.removeAll { $0 === channel }
+            guard guests.count - strangers.count <= Self.maximumGuests else { return }
+            channel.setDeadline(nil)
+        }
         let greeting = try await channel.receive().message
         guard Self.speaksOurVersion(greeting) else { return try await channel.send(.error("version")) }
         try await channel.send(hello())
@@ -293,7 +310,7 @@ final class DeviceSyncService {
                 switch message.type {
                 case "list": try await channel.send(list())
                 case "get": try await serveGet(message, on: channel)
-                case "put": try await channel.send(servePut(message, file: file ?? Data(), from: channel.fingerprint))
+                case "put": try await channel.send(servePut(message, file: file ?? Data(), from: channel))
                 case "synced": try await channel.send(serveSynced(message, from: channel.fingerprint))
                 case "error": break
                 default: try await channel.send(.error("unsupported"))
@@ -321,7 +338,9 @@ final class DeviceSyncService {
         for vault in store.vaults where vault.mode == .internal {
             guard let id = vault.vaultID, let name = databases.name(of: vault.databaseID),
                   let file = try? await databases.read(vault.databaseID) else { continue }
-            offers.append(.init(id: id, name: name, sha256: await Self.sha256(file.data), size: file.data.count,
+            let sha256 = await Self.sha256(file.data)
+            noteOwn(id, sha256)
+            offers.append(.init(id: id, name: name, sha256: sha256, size: file.data.count,
                                 modified: file.modified?.ISO8601Format(), busy: databases.isBusy(vault.databaseID)))
         }
         answer.vaults = offers
@@ -346,24 +365,41 @@ final class DeviceSyncService {
         try await channel.send(answer, file: file)
     }
 
-    private func servePut(_ message: DeviceSyncMessage, file: Data, from peerID: String) async throws -> DeviceSyncMessage {
+    private func servePut(_ message: DeviceSyncMessage, file: Data, from channel: DeviceSyncChannel) async throws -> DeviceSyncMessage {
         let vault = try offered(message.id)
+        let peerID = channel.fingerprint, vaultID = message.id ?? ""
         let sha256 = await Self.sha256(file)
         guard sha256 == message.sha256, file.starts(with: DeviceSyncProtocol.databaseSignature), let expected = message.expected else {
             throw DeviceSyncFailure(remote: "invalid")
         }
         try refuseWhileSyncing(message.id)
         if databases.isBusy(vault.databaseID) { throw DeviceSyncFailure(remote: "busy") }
-        guard await Self.sha256(try databases.read(vault.databaseID).data) == expected else { throw DeviceSyncFailure(remote: "changed") }
-        guard await databases.canOpen(vault.databaseID, file) else { throw DeviceSyncFailure(remote: "different-key") }
-        // Checking the key takes a while; someone may have begun to type, or unpaired the device.
+        let current = try await databases.read(vault.databaseID).data
+        let own = await Self.sha256(current)
+        noteOwn(vaultID, own)
+        if own == sha256 {
+            store.setBase(peer: peerID, vault: vaultID, to: sha256)
+            return done(message.id, sha256)
+        }
+        guard own == expected else { throw DeviceSyncFailure(remote: "changed") }
+        if store.wasHere(vault: vaultID, sha256) { throw DeviceSyncFailure(remote: "outdated") }
+        guard store.belongsToOther(than: vaultID, sha256) == false, DeviceSyncFileCost.isAcceptable(file, current: current) else {
+            throw DeviceSyncFailure(remote: "invalid")
+        }
+        switch await databases.judge(vault.databaseID, file) {
+        case .fits: break
+        case .otherKey: throw DeviceSyncFailure(remote: "different-key")
+        case .otherDatabase: throw DeviceSyncFailure(remote: "invalid")
+        }
+        // Opening it takes a while: the device may be gone or unpaired, and someone may have begun to type.
+        guard channel.isOpen else { throw DeviceSyncFailure.closed }
         try refuseWhileSyncing(message.id)
         if databases.isBusy(vault.databaseID) { throw DeviceSyncFailure(remote: "busy") }
         guard store.peer(peerID) != nil else { throw DeviceSyncFailure(remote: "not-paired") }
         _ = try offered(message.id)
         try await databases.replace(vault.databaseID, with: file, expected: expected)
-        store.setBase(peer: peerID, vault: message.id ?? "", to: sha256)
-        noteOwn(message.id ?? "", sha256)
+        store.setBase(peer: peerID, vault: vaultID, to: sha256)
+        noteOwn(vaultID, sha256)
         Task { await databases.reload(vault.databaseID) }
         return done(message.id, sha256)
     }
@@ -371,6 +407,7 @@ final class DeviceSyncService {
     private func serveSynced(_ message: DeviceSyncMessage, from peerID: String) async throws -> DeviceSyncMessage {
         let vault = try offered(message.id)
         let sha256 = await Self.sha256(try databases.read(vault.databaseID).data)
+        noteOwn(message.id ?? "", sha256)
         guard sha256 == message.sha256 else { throw DeviceSyncFailure(remote: "changed") }
         store.setBase(peer: peerID, vault: message.id ?? "", to: sha256)
         return done(message.id, sha256)
@@ -459,7 +496,10 @@ final class DeviceSyncService {
         pairing = .connecting(name: DeviceSyncProtocol.shownName(greeting.name))
         pairingChannel = channel
         notice = nil
+        // Only an attempt that showed a code was a chance to guess it; others must not block anyone.
+        var hasShownCode = false
         do {
+            channel.setDeadline(Self.revealTime)
             let nonce = try Self.randomNonce()
             var answer = DeviceSyncMessage("pair-nonce")
             answer.nonce = DeviceSyncProtocol.hex(nonce)
@@ -471,10 +511,12 @@ final class DeviceSyncService {
             }
             let code = DeviceSyncProtocol.code(initiator: Self.raw(channel.fingerprint), responder: Self.raw(identity.fingerprint),
                                                initiatorNonce: other, responderNonce: nonce)
+            hasShownCode = true
+            channel.setDeadline(Self.confirmTime)
             try await comparePeople(code, greeting: greeting, reachedPort: 0, on: channel)
             failedPairings = 0
         } catch {
-            failedPairings += 1
+            if hasShownCode { failedPairings += 1 }
             if failedPairings >= Self.maximumAttempts {
                 failedPairings = 0
                 pairingBlockedUntil = .now.addingTimeInterval(Self.pairingPause)
@@ -595,12 +637,14 @@ final class DeviceSyncService {
 
     private func connect(to peer: Peer) async throws -> DeviceSyncChannel {
         let parameters = try DeviceSyncChannel.parameters(ownIdentity())
+        // Anyone in the network can announce anything, so that is tried first and never kept.
         var endpoints = nearby.filter { peer.id.hasPrefix($0.idStart) }.map(\.endpoint)
+        let announced = endpoints.count
         if peer.address.isEmpty == false, let port = NWEndpoint.Port(rawValue: peer.port == 0 ? DeviceSyncProtocol.port : peer.port) {
             endpoints.append(.hostPort(host: NWEndpoint.Host(peer.address), port: port))
         }
         var failure: Error = DeviceSyncFailure.silent
-        for endpoint in endpoints {
+        for (index, endpoint) in endpoints.enumerated() {
             let channel = DeviceSyncChannel(NWConnection(to: endpoint, using: parameters))
             do {
                 try await channel.open()
@@ -612,7 +656,7 @@ final class DeviceSyncService {
                 try await channel.send(hello())
                 let greeting = try await expect(channel.receive().message)
                 guard Self.speaksOurVersion(greeting) else { throw DeviceSyncFailure.version }
-                remember(peer, at: channel.address, port: greeting.port)
+                if index >= announced { remember(peer, port: greeting.port) }
                 return channel
             } catch {
                 channel.close()
@@ -622,10 +666,9 @@ final class DeviceSyncService {
         throw failure
     }
 
-    /// Where to look next time, should it not be announced.
-    private func remember(_ peer: Peer, at address: String, port: Int?) {
+    /// The port it listens on now, for the address that is known.
+    private func remember(_ peer: Peer, port: Int?) {
         guard var known = store.peer(peer.id) else { return }
-        if address.isEmpty == false { known.address = address }
         if let port = port.flatMap(UInt16.init(exactly:)), port != 0 { known.port = port }
         guard known != store.peer(peer.id) else { return }
         store.savePeer(known)
@@ -658,7 +701,11 @@ final class DeviceSyncService {
     }
 
     private func askForList(_ channel: DeviceSyncChannel, peerID: String) async throws -> [DeviceSyncMessage.Vault] {
-        let found = try await ask(channel, .init("list")).message.vaults ?? []
+        // Only what both have, and each once, however long the list is.
+        var ids = Set<String>()
+        let found = (try await ask(channel, .init("list")).message.vaults ?? []).filter {
+            store.internalVault($0.id) != nil && ids.insert($0.id).inserted
+        }
         // Equal now, so whichever changes next is the newer one.
         for remote in found {
             guard let vault = store.internalVault(remote.id), let file = try? await databases.read(vault.databaseID) else { continue }
@@ -670,11 +717,20 @@ final class DeviceSyncService {
         return found
     }
 
-    private func noteOwn(_ vaultID: String, _ sha256: String) { hashes[vaultID] = sha256 }
+    private func noteOwn(_ vaultID: String, _ sha256: String) {
+        if hashes[vaultID] != sha256 { hashes[vaultID] = sha256 }
+        store.remember(vault: vaultID, sha256)
+    }
+
+    /// A file that was here before is not newer. Merging shows what it would change, and loses nothing.
+    private func compare(_ vaultID: String, here: String, there: String, peerID: String) -> DeviceSyncProtocol.State {
+        let state = DeviceSyncProtocol.compare(here: here, there: there, base: store.base(peer: peerID, vault: vaultID))
+        return state == .newerThere && store.wasHere(vault: vaultID, there) ? .changedOnBoth : state
+    }
 
     /// How a database here and on that device relate, as far as it is known.
     func state(of vault: DeviceSyncMessage.Vault, on peerID: String) -> DeviceSyncProtocol.State? {
-        hashes[vault.id].map { DeviceSyncProtocol.compare(here: $0, there: vault.sha256, base: store.base(peer: peerID, vault: vault.id)) }
+        hashes[vault.id].map { compare(vault.id, here: $0, there: vault.sha256, peerID: peerID) }
     }
 
     func sync(_ vaultID: String, with peerID: String) {
@@ -696,6 +752,8 @@ final class DeviceSyncService {
     private func run(_ vaultID: String, with peer: Peer) async throws -> Outcome {
         var outcome = Outcome.alreadyEqual
         var attempts = 0, merges = 0, turns = 0
+        /// The other device had this file before, for example when it came from a backup.
+        var isOutdated = false
         while true {
             let channel = try await connect(to: peer)
             defer { channel.close() }
@@ -710,14 +768,18 @@ final class DeviceSyncService {
                     let own = try await databases.read(vault.databaseID).data
                     let here = await Self.sha256(own)
                     noteOwn(vaultID, here)
-                    switch DeviceSyncProtocol.compare(here: here, there: remote.sha256, base: store.base(peer: peer.id, vault: vaultID)) {
+                    var state = compare(vaultID, here: here, there: remote.sha256, peerID: peer.id)
+                    if isOutdated, state == .newerHere { state = .changedOnBoth }
+                    switch state {
                     case .upToDate:
                         store.setBase(peer: peer.id, vault: vaultID, to: here)
                         try await tellSynced(vaultID, here, on: channel)
                         return outcome
                     case .newerThere:
-                        let (file, there) = try await get(vaultID, on: channel)
-                        guard await databases.canOpen(vault.databaseID, file) else { throw DeviceSyncFailure.differentKey }
+                        let (file, there) = try await get(vaultID, of: vault.databaseID, current: own, on: channel)
+                        // Opening it takes a while: the device may be gone or unpaired, and someone may have begun to type.
+                        guard channel.isOpen, store.peer(peer.id) != nil, store.internalVault(vaultID) == vault else { throw DeviceSyncFailure.closed }
+                        if store.wasHere(vault: vaultID, there) { continue }
                         if databases.isBusy(vault.databaseID) { throw DeviceSyncFailure.busyHere }
                         try await databases.replace(vault.databaseID, with: file, expected: here)
                         store.setBase(peer: peer.id, vault: vaultID, to: there)
@@ -738,18 +800,23 @@ final class DeviceSyncService {
                     case .changedOnBoth:
                         merges += 1
                         guard merges <= Self.maximumAttempts else { throw DeviceSyncFailure.keepsChanging }
-                        let (file, there) = try await get(vaultID, on: channel)
+                        let (file, there) = try await get(vaultID, of: vault.databaseID, current: own, on: channel)
                         // A person may look at the changes for as long as they like: the devices connect again after that.
                         channel.close()
                         guard try await databases.merge(vault.databaseID, file) else { return .canceled }
                         // The own file holds everything of theirs now, so theirs is the older one from here on.
                         store.setBase(peer: peer.id, vault: vaultID, to: there)
                         outcome = .merged
+                        isOutdated = false
                         isMerged = true
                     }
                 } catch let failure as DeviceSyncFailure where failure.code == "changed" {
                     attempts += 1
                     guard attempts < Self.maximumAttempts else { throw DeviceSyncFailure.keepsChanging }
+                } catch let failure as DeviceSyncFailure where failure.code == "outdated" {
+                    attempts += 1
+                    guard attempts < Self.maximumAttempts else { throw failure }
+                    isOutdated = true
                 } catch let failure as DeviceSyncFailure where failure.code == "syncing" {
                     // Both started at once. The one with the lower fingerprint waits for its turn, the other one gives up.
                     turns += 1
@@ -760,13 +827,20 @@ final class DeviceSyncService {
         }
     }
 
-    private func get(_ vaultID: String, on channel: DeviceSyncChannel) async throws -> (Data, String) {
+    private func get(_ vaultID: String, of databaseID: UUID, current: Data, on channel: DeviceSyncChannel) async throws -> (Data, String) {
         var get = DeviceSyncMessage("get")
         get.id = vaultID
         let (message, file) = try await ask(channel, get)
         guard message.type == "file", let file, let sha256 = message.sha256, await Self.sha256(file) == sha256,
               file.starts(with: DeviceSyncProtocol.databaseSignature) else { throw DeviceSyncFailure.unexpected }
-        return (file, sha256)
+        guard store.belongsToOther(than: vaultID, sha256) == false, DeviceSyncFileCost.isAcceptable(file, current: current) else {
+            throw DeviceSyncFailure.notAcceptable
+        }
+        switch await databases.judge(databaseID, file) {
+        case .fits: return (file, sha256)
+        case .otherKey: throw DeviceSyncFailure.differentKey
+        case .otherDatabase: throw DeviceSyncFailure.notAcceptable
+        }
     }
 
     private func tellSynced(_ vaultID: String, _ sha256: String, on channel: DeviceSyncChannel) async throws {

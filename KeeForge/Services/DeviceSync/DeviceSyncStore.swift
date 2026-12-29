@@ -33,9 +33,13 @@ final class DeviceSyncStore {
         var peers: [Peer] = []
         var vaults: [Vault] = []
         var bases: [String: String] = [:]
+        /// SHA-256 of the files each database had here, oldest first.
+        var history: [String: [String]]?
     }
 
     nonisolated static let keptBackups = 10
+    nonisolated static let keptDays = 30
+    static let keptHistory = 300
     let directory: URL
     private var contents = Contents()
     /// The file was there but could not be read, so it is not written over.
@@ -145,6 +149,24 @@ final class DeviceSyncStore {
         save()
     }
 
+    // MARK: Earlier versions
+
+    /// If one of these comes back it is old, whatever the other device says.
+    func remember(vault: String, _ sha256: String) {
+        var known = contents.history?[vault] ?? []
+        guard known.last != sha256 else { return }
+        known.removeAll { $0 == sha256 }
+        known.append(sha256)
+        contents.history = (contents.history ?? [:]).merging([vault: known.suffix(Self.keptHistory)]) { $1 }
+        save()
+    }
+
+    func wasHere(vault: String, _ sha256: String) -> Bool { contents.history?[vault]?.contains(sha256) ?? false }
+
+    func belongsToOther(than vault: String, _ sha256: String) -> Bool {
+        contents.history?.contains { $0.key != vault && $0.value.contains(sha256) } ?? false
+    }
+
     // MARK: Backups
 
     nonisolated static func backUp(_ data: Data, of databaseID: UUID, in directory: URL) throws {
@@ -156,9 +178,25 @@ final class DeviceSyncStore {
         let prefix = "\(databaseID.uuidString)-"
         try writePrivately(data, to: folder.appendingPathComponent("\(prefix)\(formatter.string(from: .now)).kdbx"))
         let names = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasPrefix(prefix) }.sorted(by: >)
-        for name in names.dropFirst(keptBackups) {
+        for name in names where keptNames(names, prefix: prefix, now: .now).contains(name) == false {
             try? FileManager.default.removeItem(at: folder.appendingPathComponent(name))
         }
+    }
+
+    /// The last ones, and the first one of each day: many in a row cannot push out the last good one.
+    nonisolated static func keptNames(_ names: [String], prefix: String, now: Date) -> Set<String> {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "UTC")
+        formatter.dateFormat = "yyyyMMdd"
+        let oldest = formatter.string(from: now.addingTimeInterval(-Double(keptDays) * 24 * 3600))
+        let sorted = names.sorted()
+        var kept = Set(sorted.suffix(keptBackups)), days = Set<String>()
+        for name in sorted {
+            let day = String(name.dropFirst(prefix.count).prefix(8))
+            if day >= oldest, days.insert(day).inserted { kept.insert(name) }
+        }
+        return kept
     }
 }
 #endif

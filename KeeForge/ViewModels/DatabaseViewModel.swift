@@ -2351,15 +2351,22 @@ final class DatabaseViewModel {
         }
     }
 
-    /// Whether `data` opens with this session's own key. A version with a new YubiKey challenge
-    /// cannot be told without touching the key; a locked database cannot tell at all. Both say yes.
-    func opensWithOwnKey(_ data: Data) async -> Bool {
-        guard state == .unlocked, let compositeKey, let sessionKey else { return true }
-        if sessionUsesHardwareKey, Self.answersPinnedChallenge(data, compositeKey) == false { return true }
+    #if os(macOS)
+    /// Whether `data` is this database under this session's own key. A version with a new YubiKey
+    /// challenge cannot be told without touching the key; a locked database cannot tell at all. Both pass.
+    func judgeDeviceFile(_ data: Data) async -> DeviceSyncVerdict {
+        guard state == .unlocked, let compositeKey, let sessionKey else { return .fits }
+        if sessionUsesHardwareKey, Self.answersPinnedChallenge(data, compositeKey) == false { return .fits }
+        let own = sharedRootID
         return await Task.detached(priority: .userInitiated) {
-            (try? KDBXParser.parse(data: data, compositeKey: compositeKey, sessionKey: sessionKey, kdfPolicy: .mainApp)) != nil
+            guard let opened = try? KDBXParser.parse(
+                data: data, compositeKey: compositeKey, sessionKey: sessionKey, kdfPolicy: .mainApp
+            ) else { return .otherKey }
+            let groups = opened.rootGroup.groups
+            return groups.count == 1 && groups[0].id == own ? .fits : .otherDatabase
         }.value
     }
+    #endif
 
     /// Where a database in a local file is, for a file panel to start from.
     var localFileURL: URL? {

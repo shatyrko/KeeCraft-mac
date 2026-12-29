@@ -18,6 +18,14 @@ final class DeviceSyncChannel {
     private var isClosed = false
     private var lastProblem: NWError?
     private var opening: CheckedContinuation<Void, Error>?
+    /// Read ahead, up to a limit, so the end of the connection is noticed while a request is worked on.
+    private var arrived = Data()
+    private var isReading = false
+    private var hasEnded = false
+    private var waiting: CheckedContinuation<Void, Never>?
+    private var deadline: Task<Void, Never>?
+    static let readAhead = 1024 * 1024
+    private static let piece = 256 * 1024
 
     init(_ connection: NWConnection) { self.connection = connection }
 
@@ -109,6 +117,20 @@ final class DeviceSyncChannel {
         return leaf.map(DeviceSyncProtocol.sha256) ?? ""
     }
 
+    /// The other side is still there.
+    var isOpen: Bool { isClosed == false && hasEnded == false }
+
+    /// However much it says, the connection ends then. Nil takes the limit back.
+    func setDeadline(_ time: Duration?) {
+        deadline?.cancel()
+        deadline = time.map { time in
+            Task { [weak self] in
+                try? await Task.sleep(for: time)
+                if Task.isCancelled == false { self?.cancel() }
+            }
+        }
+    }
+
     /// Where the other side was reached.
     var address: String {
         guard case .hostPort(let host, _)? = connection.currentPath?.remoteEndpoint else { return "" }
@@ -142,7 +164,7 @@ final class DeviceSyncChannel {
     private func send(_ data: Data) async throws {
         try await limited(to: Self.silence) { done in
             self.connection.send(content: data, completion: .contentProcessed { error in
-                done(error == nil ? .success(Data()) : .failure(DeviceSyncFailure.closed))
+                done(error == nil ? .success(()) : .failure(DeviceSyncFailure.closed))
             })
         }
     }
@@ -156,7 +178,10 @@ final class DeviceSyncChannel {
         guard let message = try? JSONDecoder().decode(DeviceSyncMessage.self, from: try await read(length)) else { throw broken() }
         guard message.carriesFile else { return (message, nil) }
         guard isTrusted, let size = message.size, size > 0, size <= DeviceSyncProtocol.maximumFile else { throw broken() }
-        return (message, try await read(size))
+        // Each piece has the time of a message, however long the whole takes.
+        var file = Data()
+        while file.count < size { file += try await read(min(size - file.count, Self.piece)) }
+        return (message, file)
     }
 
     private func broken() -> DeviceSyncFailure {
@@ -164,22 +189,51 @@ final class DeviceSyncChannel {
         return .unexpected
     }
 
+    /// The time is for all of it: single bytes are no sign of life.
     private func read(_ count: Int, within limit: Duration = silence) async throws -> Data {
-        var data = Data()
-        while data.count < count {
-            let wanted = min(count - data.count, 1024 * 1024)
-            data += try await limited(to: limit) { done in
-                self.connection.receive(minimumIncompleteLength: 1, maximumLength: wanted) { content, _, _, error in
-                    if let content, content.isEmpty == false { done(.success(content)) } else { _ = error; done(.failure(DeviceSyncFailure.closed)) }
-                }
-            }
+        var isSilent = false
+        let timer = Task { [weak self] in
+            try await Task.sleep(for: limit)
+            isSilent = true
+            self?.cancel()
         }
+        defer { timer.cancel() }
+        while arrived.count < count {
+            guard isOpen else {
+                cancel()
+                throw isSilent ? DeviceSyncFailure.silent : .closed
+            }
+            readMore()
+            await withCheckedContinuation { waiting = $0 }
+        }
+        let data = Data(arrived.prefix(count))
+        arrived = Data(arrived.dropFirst(count))
+        readMore()
         return data
     }
 
+    private func readMore() {
+        guard isReading == false, isOpen, arrived.count < Self.readAhead else { return }
+        isReading = true
+        connection.receive(minimumIncompleteLength: 1, maximumLength: Self.piece) { [weak self] content, _, isComplete, error in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.isReading = false
+                if let content { self.arrived += content }
+                if isComplete || error != nil || content == nil { self.hasEnded = true }
+                self.wake()
+                self.readMore()
+            }
+        }
+    }
+
+    private func wake() {
+        waiting?.resume()
+        waiting = nil
+    }
+
     /// Closes the connection when nothing happens for too long, which also ends the wait.
-    @discardableResult
-    private func limited(to limit: Duration, _ start: (@escaping @Sendable (Result<Data, Error>) -> Void) -> Void) async throws -> Data {
+    private func limited(to limit: Duration, _ start: (@escaping @Sendable (Result<Void, Error>) -> Void) -> Void) async throws {
         guard isClosed == false else { throw DeviceSyncFailure.closed }
         var isSilent = false
         let timer = Task { [weak self] in
@@ -189,7 +243,7 @@ final class DeviceSyncChannel {
         }
         defer { timer.cancel() }
         do {
-            return try await withCheckedThrowingContinuation { continuation in start { continuation.resume(with: $0) } }
+            try await withCheckedThrowingContinuation { continuation in start { continuation.resume(with: $0) } }
         } catch {
             cancel()
             throw isSilent ? DeviceSyncFailure.silent : error
@@ -202,6 +256,8 @@ final class DeviceSyncChannel {
     func close() {
         guard isClosed == false else { return }
         isClosed = true
+        deadline?.cancel()
+        wake()
         let connection = connection
         connection.send(content: nil, contentContext: .finalMessage, isComplete: true, completion: .contentProcessed { _ in
             // The other side reads the last message before the connection goes.
@@ -212,7 +268,9 @@ final class DeviceSyncChannel {
 
     func cancel() {
         isClosed = true
+        deadline?.cancel()
         connection.cancel()
+        wake()
     }
 }
 #endif

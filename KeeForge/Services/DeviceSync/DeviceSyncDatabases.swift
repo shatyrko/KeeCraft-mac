@@ -1,6 +1,11 @@
 #if os(macOS)
 import Foundation
 
+/// Whether a received file can take the place of a database's own.
+enum DeviceSyncVerdict: Sendable {
+    case fits, otherKey, otherDatabase
+}
+
 /// What syncing needs from the databases.
 @MainActor
 protocol DeviceSyncDatabases: AnyObject {
@@ -11,8 +16,9 @@ protocol DeviceSyncDatabases: AnyObject {
     func read(_ databaseID: UUID) async throws -> (data: Data, modified: Date?)
     /// Keeps a copy of the file, then replaces it in one step, unless it is no longer the expected one.
     func replace(_ databaseID: UUID, with data: Data, expected sha256: String) async throws
-    /// Whether the database would still open if this were its file. A locked one cannot know and says yes.
-    func canOpen(_ databaseID: UUID, _ data: Data) async -> Bool
+    /// Whether the open database's key opens the file, and the same database is in it. A locked one
+    /// cannot know and says yes.
+    func judge(_ databaseID: UUID, _ data: Data) async -> DeviceSyncVerdict
     /// Merges the other copy into the open database and saves it. False: the person said no.
     func merge(_ databaseID: UUID, _ data: Data) async throws -> Bool
     /// Shows the replaced file, if the database is open.
@@ -84,12 +90,27 @@ final class DeviceSyncOpenDatabases: DeviceSyncDatabases {
         }.value
     }
 
-    func canOpen(_ databaseID: UUID, _ data: Data) async -> Bool {
-        await sessionStore.session(for: databaseID)?.opensWithOwnKey(data) ?? true
+    func judge(_ databaseID: UUID, _ data: Data) async -> DeviceSyncVerdict {
+        await sessionStore.session(for: databaseID)?.judgeDeviceFile(data) ?? .fits
     }
 
     func reload(_ databaseID: UUID) async {
         await sessionStore.session(for: databaseID)?.adoptChangedLocalFileIfPossible()
+    }
+
+    /// Starts from the file on disk, which is what the other side was compared with. When the session
+    /// is just reading a new version of it, the merge waits for that.
+    private func prepareMerge(of data: Data, into session: DatabaseViewModel) async throws -> DatabaseViewModel.PreparedFileMerge {
+        var attempts = 0
+        while true {
+            await session.adoptChangedLocalFileIfPossible()
+            do {
+                return try await session.prepareFileMerge(encryptedData: data)
+            } catch DatabaseViewModel.FileMergeFailure.databaseChanged where attempts < 3 {
+                attempts += 1
+                try await Task.sleep(for: .milliseconds(300))
+            }
+        }
     }
 
     func merge(_ databaseID: UUID, _ data: Data) async throws -> Bool {
@@ -97,14 +118,13 @@ final class DeviceSyncOpenDatabases: DeviceSyncDatabases {
         guard let session = sessionStore.session(for: databaseID), session.state == .unlocked else {
             throw DeviceSyncFailure(String(localized: "Both copies changed. Unlock “\(reference.titleName)” on this Mac to merge them."))
         }
-        // The file on disk first, so the merge starts from what the other side was compared with.
-        await session.adoptChangedLocalFileIfPossible()
         do {
-            let prepared = try await session.prepareFileMerge(encryptedData: data)
+            let prepared = try await prepareMerge(of: data, into: session)
             guard prepared.isUnrelated == false else { throw DeviceSyncFailure.unexpected }
-            // The other copy may be older in everything it changed: then this one already is the result.
-            guard prepared.summary.hasChanges else { return true }
-            guard await confirmMerge(reference.titleName, prepared.summary) else { return false }
+            // Saved even without a change: the other device refuses a file that it had before.
+            if prepared.summary.hasChanges {
+                guard await confirmMerge(reference.titleName, prepared.summary) else { return false }
+            }
             try DeviceSyncStore.backUp(await read(databaseID).data, of: databaseID, in: backups)
             switch try await session.commitFileMerge(prepared) {
             case .saved: return true
