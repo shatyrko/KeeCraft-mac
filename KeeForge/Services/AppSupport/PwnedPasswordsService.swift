@@ -44,7 +44,7 @@ struct PwnedPasswordsService: Sendable {
         configuration.httpCookieStorage = nil
         configuration.httpShouldSetCookies = false
         configuration.httpAdditionalHeaders = [
-            "User-Agent": "KeeCraft",
+            "User-Agent": "KeeWarden",
             "Accept-Language": "en",
             // The answer's size would otherwise hint at the prefix to someone watching the network.
             "Add-Padding": "true",

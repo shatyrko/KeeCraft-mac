@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Entry point for coding agents working on KeeCraft for Mac, a modified version of KeeForge. People see the name KeeCraft; targets, folders, text keys and stored names stay KeeForge (rules in `FORK.md`). This file holds the repo-wide rules. Each folder's `AGENTS.md` holds that folder's invariants, ownership boundaries, and test mapping.
+Entry point for coding agents working on KeeWarden for Mac, a modified version of KeeForge. People see the name KeeWarden; targets, folders, text keys and stored names stay KeeForge (rules in `FORK.md`). This file holds the repo-wide rules. Each folder's `AGENTS.md` holds that folder's invariants, ownership boundaries, and test mapping.
 
 ## High level guidance
 

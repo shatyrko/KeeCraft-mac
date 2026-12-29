@@ -39,17 +39,17 @@ jobs:
             -destination 'generic/platform=macOS' -derivedDataPath build/dd \
             -skipPackagePluginValidation ARCHS=arm64 DEVELOPMENT_TEAM= \
             > build/app.log 2>&1 || { grep -E 'error:|FAILED' build/app.log | sort -u | head -50; tail -30 build/app.log; exit 1; }
-          app=build/dd/Build/Products/Release/KeeCraft.app
+          app=build/dd/Build/Products/Release/KeeWarden.app
           codesign --verify --deep --strict --verbose=2 "$app"
           codesign -d --entitlements - --xml "$app" | plutil -p - | tee build/entitlements.txt
           ! grep -q get-task-allow build/entitlements.txt
-          ditto -c -k --keepParent "$app" build/KeeCraft-mac.zip
-          shasum -a 256 build/KeeCraft-mac.zip | tee -a "$GITHUB_STEP_SUMMARY"
+          ditto -c -k --keepParent "$app" build/KeeWarden-mac.zip
+          shasum -a 256 build/KeeWarden-mac.zip | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v7
         with:
-          name: KeeCraft-mac
-          path: build/KeeCraft-mac.zip
+          name: KeeWarden-mac
+          path: build/KeeWarden-mac.zip
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v7
@@ -131,14 +131,14 @@ jobs:
       - name: Publish the release
         run: |
           set -euo pipefail
-          gh run download "$GITHUB_RUN_ID" -n KeeCraft-mac -D app
+          gh run download "$GITHUB_RUN_ID" -n KeeWarden-mac -D app
           cd app
-          shasum -a 256 KeeCraft-mac.zip | tee KeeCraft-mac.zip.sha256
-          version=$(unzip -p KeeCraft-mac.zip KeeCraft.app/Contents/Info.plist \
+          shasum -a 256 KeeWarden-mac.zip | tee KeeWarden-mac.zip.sha256
+          version=$(unzip -p KeeWarden-mac.zip KeeWarden.app/Contents/Info.plist \
             | python3 -c 'import plistlib, sys; print(plistlib.loads(sys.stdin.buffer.read())["CFBundleShortVersionString"])')
           tag="v$version-fork.$GITHUB_RUN_NUMBER"
           cat > ../notes.md <<NOTES
-          KeeCraft for Macs with Apple silicon, a modified version of KeeForge $version.
+          KeeWarden for Macs with Apple silicon, a modified version of KeeForge $version.
           [FORK.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/FORK.md) lists the changes.
 
           The app is not signed by a registered Apple developer, so macOS blocks a
@@ -149,5 +149,5 @@ jobs:
 
           All unit tests passed on macOS 26.
           NOTES
-          gh release create "$tag" KeeCraft-mac.zip KeeCraft-mac.zip.sha256 \
-            --target "$GITHUB_SHA" --title "KeeCraft for Mac, build $GITHUB_RUN_NUMBER" --notes-file ../notes.md
+          gh release create "$tag" KeeWarden-mac.zip KeeWarden-mac.zip.sha256 \
+            --target "$GITHUB_SHA" --title "KeeWarden for Mac, build $GITHUB_RUN_NUMBER" --notes-file ../notes.md

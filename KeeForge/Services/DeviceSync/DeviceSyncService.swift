@@ -260,7 +260,7 @@ final class DeviceSyncService {
     private func hello() -> DeviceSyncMessage {
         var message = DeviceSyncMessage("hello")
         message.versions = [DeviceSyncProtocol.version]
-        message.app = "KeeCraft"
+        message.app = "KeeWarden"
         message.name = store.deviceName
         message.port = Int(port)
         return message

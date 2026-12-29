@@ -33,7 +33,7 @@ struct VerificationCodeQRModel {
         let accountName = String((stored?.accountName ?? username).prefix(64))
         return OTPAuthURI.string(
             secret: Base32.encode(parameters.secret),
-            issuer: issuer.isEmpty && accountName.isEmpty ? "KeeCraft" : issuer,
+            issuer: issuer.isEmpty && accountName.isEmpty ? "KeeWarden" : issuer,
             accountName: accountName,
             period: parameters.period,
             digits: parameters.digits,

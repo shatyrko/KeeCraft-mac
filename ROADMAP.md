@@ -1,6 +1,6 @@
 # KeeForge Roadmap
 
-> This is the plan of the original KeeForge project, kept for comparison. It is not the plan of KeeCraft.
+> This is the plan of the original KeeForge project, kept for comparison. It is not the plan of KeeWarden.
 
 KeeForge aims to be the native, open-source KeePass app for Apple platforms: fast AutoFill, dependable editing, and safe synchronization with KeePassXC—without accounts, telemetry, subscriptions, or a hosted vault.
 

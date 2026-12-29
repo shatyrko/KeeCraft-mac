@@ -113,55 +113,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„%@“ wird bereits von einer Datenbank verwendet, die nur in KeeCraft verfügbar ist."
+            "value" : "„%@“ wird bereits von einer Datenbank verwendet, die nur in KeeWarden verfügbar ist."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@” is already used by a KeeCraft-only database."
+            "value" : "“%@” is already used by a KeeWarden-only database."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«%@» ya lo utiliza una base de datos exclusiva de KeeCraft."
+            "value" : "«%@» ya lo utiliza una base de datos exclusiva de KeeWarden."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "« %@ » est déjà utilisé par une base de données disponible uniquement dans KeeCraft."
+            "value" : "« %@ » est déjà utilisé par une base de données disponible uniquement dans KeeWarden."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@” è già usato da un database presente solo in KeeCraft."
+            "value" : "“%@” è già usato da un database presente solo in KeeWarden."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」は KeeCraft 専用のデータベースですでに使用されています。"
+            "value" : "「%@」は KeeWarden 専用のデータベースですでに使用されています。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«%@» уже используется базой данных, доступной только в KeeCraft."
+            "value" : "«%@» уже используется базой данных, доступной только в KeeWarden."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@”已被一个仅限 KeeCraft 的数据库使用。"
+            "value" : "“%@”已被一个仅限 KeeWarden 的数据库使用。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」已被僅限 KeeCraft 的資料庫使用。"
+            "value" : "「%@」已被僅限 KeeWarden 的資料庫使用。"
           }
         }
       }
@@ -1299,55 +1299,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AutoFill konnte die für diese Datenbank gespeicherte Schlüsseldatei nicht lesen. Öffne die Datenbank in der KeeCraft-App und prüfe, ob ihre Schlüsseldatei noch verfügbar ist."
+            "value" : "AutoFill konnte die für diese Datenbank gespeicherte Schlüsseldatei nicht lesen. Öffne die Datenbank in der KeeWarden-App und prüfe, ob ihre Schlüsseldatei noch verfügbar ist."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AutoFill couldn't read the key file saved for this database. Open the database in the KeeCraft app and check that its key file is still available."
+            "value" : "AutoFill couldn't read the key file saved for this database. Open the database in the KeeWarden app and check that its key file is still available."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Autorrelleno no ha podido leer el archivo de clave guardado para esta base de datos. Abre la base de datos en la app KeeCraft y comprueba que su archivo de clave sigue disponible."
+            "value" : "Autorrelleno no ha podido leer el archivo de clave guardado para esta base de datos. Abre la base de datos en la app KeeWarden y comprueba que su archivo de clave sigue disponible."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le remplissage automatique n'a pas pu lire le fichier de clé enregistré pour cette base de données. Ouvrez la base de données dans l'app KeeCraft et vérifiez que son fichier de clé est toujours disponible."
+            "value" : "Le remplissage automatique n'a pas pu lire le fichier de clé enregistré pour cette base de données. Ouvrez la base de données dans l'app KeeWarden et vérifiez que son fichier de clé est toujours disponible."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'inserimento automatico non è riuscito a leggere il file chiave salvato per questo database. Apri il database nell'app KeeCraft e verifica che il suo file chiave sia ancora disponibile."
+            "value" : "L'inserimento automatico non è riuscito a leggere il file chiave salvato per questo database. Apri il database nell'app KeeWarden e verifica che il suo file chiave sia ancora disponibile."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自動入力で、このデータベース用に保存されたキーファイルを読み取れませんでした。KeeCraft App でデータベースを開き、キーファイルが引き続き利用可能か確認してください。"
+            "value" : "自動入力で、このデータベース用に保存されたキーファイルを読み取れませんでした。KeeWarden App でデータベースを開き、キーファイルが引き続き利用可能か確認してください。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Автозаполнению не удалось прочитать файл ключа, сохранённый для этой базы данных. Откройте базу данных в приложении KeeCraft и проверьте, что её файл ключа по-прежнему доступен."
+            "value" : "Автозаполнению не удалось прочитать файл ключа, сохранённый для этой базы данных. Откройте базу данных в приложении KeeWarden и проверьте, что её файл ключа по-прежнему доступен."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自动填充无法读取为此数据库保存的密钥文件。请在 KeeCraft App 中打开数据库，并检查其密钥文件是否仍然可用。"
+            "value" : "自动填充无法读取为此数据库保存的密钥文件。请在 KeeWarden App 中打开数据库，并检查其密钥文件是否仍然可用。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自動填寫無法讀取為此資料庫儲存的金鑰檔案。請在 KeeCraft App 中開啟資料庫，並檢查其金鑰檔案是否仍可使用。"
+            "value" : "自動填寫無法讀取為此資料庫儲存的金鑰檔案。請在 KeeWarden App 中開啟資料庫，並檢查其金鑰檔案是否仍可使用。"
           }
         }
       }
@@ -1415,55 +1415,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AutoFill mit KeeCraft"
+            "value" : "AutoFill mit KeeWarden"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AutoFill with KeeCraft"
+            "value" : "AutoFill with KeeWarden"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Autorrelleno con KeeCraft"
+            "value" : "Autorrelleno con KeeWarden"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remplissage automatique avec KeeCraft"
+            "value" : "Remplissage automatique avec KeeWarden"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inserimento automatico con KeeCraft"
+            "value" : "Inserimento automatico con KeeWarden"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft で自動入力"
+            "value" : "KeeWarden で自動入力"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Автозаполнение с KeeCraft"
+            "value" : "Автозаполнение с KeeWarden"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用 KeeCraft 自动填充"
+            "value" : "使用 KeeWarden 自动填充"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用 KeeCraft 自動填寫"
+            "value" : "使用 KeeWarden 自動填寫"
           }
         }
       }
@@ -2711,55 +2711,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Datenbank geändert — zum Sichern KeeCraft öffnen"
+            "value" : "Datenbank geändert — zum Sichern KeeWarden öffnen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Database changed — open KeeCraft to save"
+            "value" : "Database changed — open KeeWarden to save"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Base de datos modificada — abre KeeCraft para guardar"
+            "value" : "Base de datos modificada — abre KeeWarden para guardar"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Base de données modifiée — ouvrez KeeCraft pour enregistrer"
+            "value" : "Base de données modifiée — ouvrez KeeWarden pour enregistrer"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Database modificato: apri KeeCraft per salvare"
+            "value" : "Database modificato: apri KeeWarden per salvare"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "データベースが変更されました。保存するには KeeCraft を開いてください"
+            "value" : "データベースが変更されました。保存するには KeeWarden を開いてください"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "База данных изменена — откройте KeeCraft, чтобы сохранить"
+            "value" : "База данных изменена — откройте KeeWarden, чтобы сохранить"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "数据库已更改，请打开 KeeCraft 保存"
+            "value" : "数据库已更改，请打开 KeeWarden 保存"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "資料庫已變更，請開啟 KeeCraft 儲存"
+            "value" : "資料庫已變更，請開啟 KeeWarden 儲存"
           }
         }
       }
@@ -5181,55 +5181,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft fügt diesen Passkey der Datenbankdatei hinzu, sobald du die Datenbank das nächste Mal in der App entsperrst."
+            "value" : "KeeWarden fügt diesen Passkey der Datenbankdatei hinzu, sobald du die Datenbank das nächste Mal in der App entsperrst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft adds this passkey to the database file the next time you unlock the database in the app."
+            "value" : "KeeWarden adds this passkey to the database file the next time you unlock the database in the app."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft añadirá esta llave de acceso al archivo de la base de datos la próxima vez que desbloquees la base de datos en la app."
+            "value" : "KeeWarden añadirá esta llave de acceso al archivo de la base de datos la próxima vez que desbloquees la base de datos en la app."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft ajoutera cette clé d'accès au fichier de la base de données la prochaine fois que vous déverrouillerez la base de données dans l’app."
+            "value" : "KeeWarden ajoutera cette clé d'accès au fichier de la base de données la prochaine fois que vous déverrouillerez la base de données dans l’app."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft aggiunge questa passkey al file del database la prossima volta che sblocchi il database nell'app."
+            "value" : "KeeWarden aggiunge questa passkey al file del database la prossima volta che sblocchi il database nell'app."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "次回 App でこのデータベースのロックを解除すると、KeeCraft がこのパスキーをデータベースファイルに追加します。"
+            "value" : "次回 App でこのデータベースのロックを解除すると、KeeWarden がこのパスキーをデータベースファイルに追加します。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft добавит этот ключ доступа в файл базы данных при следующей разблокировке базы данных в приложении."
+            "value" : "KeeWarden добавит этот ключ доступа в файл базы данных при следующей разблокировке базы данных в приложении."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下次在 App 中解锁此数据库时，KeeCraft 会将此通行密钥添加到数据库文件中。"
+            "value" : "下次在 App 中解锁此数据库时，KeeWarden 会将此通行密钥添加到数据库文件中。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下次在 App 中解鎖此資料庫時，KeeCraft 會將此通行金鑰加入資料庫檔案。"
+            "value" : "下次在 App 中解鎖此資料庫時，KeeWarden 會將此通行金鑰加入資料庫檔案。"
           }
         }
       }
@@ -5239,55 +5239,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft kann diese Anmeldedaten nicht speichern, weil sie einen Platzhalter wie {REF:…} enthalten."
+            "value" : "KeeWarden kann diese Anmeldedaten nicht speichern, weil sie einen Platzhalter wie {REF:…} enthalten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft can't save this login because it contains a placeholder such as {REF:…}."
+            "value" : "KeeWarden can't save this login because it contains a placeholder such as {REF:…}."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft no puede guardar este inicio de sesión porque contiene un marcador de posición como {REF:…}."
+            "value" : "KeeWarden no puede guardar este inicio de sesión porque contiene un marcador de posición como {REF:…}."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft ne peut pas enregistrer cet identifiant car il contient un espace réservé tel que {REF:…}."
+            "value" : "KeeWarden ne peut pas enregistrer cet identifiant car il contient un espace réservé tel que {REF:…}."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft non può salvare questo accesso perché contiene un segnaposto come {REF:…}."
+            "value" : "KeeWarden non può salvare questo accesso perché contiene un segnaposto come {REF:…}."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "{REF:…} などのプレースホルダーが含まれているため、KeeCraft はこのログイン情報を保存できません。"
+            "value" : "{REF:…} などのプレースホルダーが含まれているため、KeeWarden はこのログイン情報を保存できません。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft не может сохранить эти данные для входа, так как они содержат подстановку, например {REF:…}."
+            "value" : "KeeWarden не может сохранить эти данные для входа, так как они содержат подстановку, например {REF:…}."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft 无法保存此登录信息，因为其中包含 {REF:…} 之类的占位符。"
+            "value" : "KeeWarden 无法保存此登录信息，因为其中包含 {REF:…} 之类的占位符。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft 無法儲存此登入資訊，因為其中包含 {REF:…} 之類的預留位置。"
+            "value" : "KeeWarden 無法儲存此登入資訊，因為其中包含 {REF:…} 之類的預留位置。"
           }
         }
       }
@@ -5297,55 +5297,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft konnte die verschlüsselte Momentaufnahme von AutoFill nicht bestätigen. Diese Sicherung hat weder die gemeinsame Kopie noch die ursprüngliche Datenbank geändert. Öffne die Datenbankdetails in KeeCraft, um die ausstehende Momentaufnahme wiederherzustellen oder zu verwerfen."
+            "value" : "KeeWarden konnte die verschlüsselte Momentaufnahme von AutoFill nicht bestätigen. Diese Sicherung hat weder die gemeinsame Kopie noch die ursprüngliche Datenbank geändert. Öffne die Datenbankdetails in KeeWarden, um die ausstehende Momentaufnahme wiederherzustellen oder zu verwerfen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft could not confirm the encrypted AutoFill snapshot. This save did not change the shared copy or original database. Open Database Details in KeeCraft to recover or discard the pending snapshot."
+            "value" : "KeeWarden could not confirm the encrypted AutoFill snapshot. This save did not change the shared copy or original database. Open Database Details in KeeWarden to recover or discard the pending snapshot."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft no pudo confirmar la instantánea cifrada de Autorrelleno. Este guardado no cambió la copia compartida ni la base de datos original. Abre Detalles de la base de datos en KeeCraft para recuperar o descartar la instantánea pendiente."
+            "value" : "KeeWarden no pudo confirmar la instantánea cifrada de Autorrelleno. Este guardado no cambió la copia compartida ni la base de datos original. Abre Detalles de la base de datos en KeeWarden para recuperar o descartar la instantánea pendiente."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft n'a pas pu confirmer l'instantané chiffré du remplissage automatique. Cet enregistrement n'a modifié ni la copie partagée ni la base d'origine. Ouvrez les détails de la base dans KeeCraft pour récupérer ou supprimer l'instantané en attente."
+            "value" : "KeeWarden n'a pas pu confirmer l'instantané chiffré du remplissage automatique. Cet enregistrement n'a modifié ni la copie partagée ni la base d'origine. Ouvrez les détails de la base dans KeeWarden pour récupérer ou supprimer l'instantané en attente."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft non ha potuto confermare l'istantanea cifrata di Riempimento automatico. Questo salvataggio non ha modificato la copia condivisa né il database originale. Apri Dettagli database in KeeCraft per recuperare o eliminare l'istantanea in sospeso."
+            "value" : "KeeWarden non ha potuto confermare l'istantanea cifrata di Riempimento automatico. Questo salvataggio non ha modificato la copia condivisa né il database originale. Apri Dettagli database in KeeWarden per recuperare o eliminare l'istantanea in sospeso."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraftは自動入力の暗号化スナップショットを確認できませんでした。今回の保存では共有コピーも元のデータベースも変更されていません。KeeCraftのデータベース詳細を開き、保留中のスナップショットを復旧または破棄してください。"
+            "value" : "KeeWardenは自動入力の暗号化スナップショットを確認できませんでした。今回の保存では共有コピーも元のデータベースも変更されていません。KeeWardenのデータベース詳細を開き、保留中のスナップショットを復旧または破棄してください。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft не удалось подтвердить зашифрованный снимок автозаполнения. Это сохранение не изменило общую копию или исходную базу данных. Откройте сведения о базе в KeeCraft для восстановления или удаления ожидающего снимка."
+            "value" : "KeeWarden не удалось подтвердить зашифрованный снимок автозаполнения. Это сохранение не изменило общую копию или исходную базу данных. Откройте сведения о базе в KeeWarden для восстановления или удаления ожидающего снимка."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft 无法确认自动填充的加密快照。此次存储未更改共享副本或原始数据库。请在 KeeCraft 中打开数据库详情，以恢复或丢弃待处理快照。"
+            "value" : "KeeWarden 无法确认自动填充的加密快照。此次存储未更改共享副本或原始数据库。请在 KeeWarden 中打开数据库详情，以恢复或丢弃待处理快照。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft 無法確認自動填寫的加密快照。此次儲存未變更共享副本或原始資料庫。請在 KeeCraft 中開啟資料庫詳細資訊，以復原或捨棄待處理快照。"
+            "value" : "KeeWarden 無法確認自動填寫的加密快照。此次儲存未變更共享副本或原始資料庫。請在 KeeWarden 中開啟資料庫詳細資訊，以復原或捨棄待處理快照。"
           }
         }
       }
@@ -5355,55 +5355,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft konnte nicht feststellen, ob die Datenbankdatei ersetzt wurde. Wiederhole diesen Vorgang nicht. Bewahre bei einem Schlüsselwechsel den ursprünglichen und den neuen Hauptschlüssel auf und stelle die lokale Sicherung über die Datenbankdetails wieder her."
+            "value" : "KeeWarden konnte nicht feststellen, ob die Datenbankdatei ersetzt wurde. Wiederhole diesen Vorgang nicht. Bewahre bei einem Schlüsselwechsel den ursprünglichen und den neuen Hauptschlüssel auf und stelle die lokale Sicherung über die Datenbankdetails wieder her."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft could not determine whether the database file was replaced. Do not repeat this operation. Keep the original and new master keys if you changed them, and use Database Details to recover the local save."
+            "value" : "KeeWarden could not determine whether the database file was replaced. Do not repeat this operation. Keep the original and new master keys if you changed them, and use Database Details to recover the local save."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft no pudo determinar si se reemplazó el archivo de la base de datos. No repitas esta operación. Si cambiaste la clave maestra, conserva la original y la nueva, y usa Detalles de la base de datos para recuperar el guardado local."
+            "value" : "KeeWarden no pudo determinar si se reemplazó el archivo de la base de datos. No repitas esta operación. Si cambiaste la clave maestra, conserva la original y la nueva, y usa Detalles de la base de datos para recuperar el guardado local."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft n'a pas pu déterminer si le fichier de la base a été remplacé. Ne répétez pas cette opération. Si vous avez changé la clé principale, conservez l'ancienne et la nouvelle, puis utilisez les détails de la base pour récupérer l'enregistrement local."
+            "value" : "KeeWarden n'a pas pu déterminer si le fichier de la base a été remplacé. Ne répétez pas cette opération. Si vous avez changé la clé principale, conservez l'ancienne et la nouvelle, puis utilisez les détails de la base pour récupérer l'enregistrement local."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft non ha potuto determinare se il file del database è stato sostituito. Non ripetere l'operazione. Se hai cambiato la chiave principale, conserva quella originale e quella nuova e usa Dettagli database per recuperare il salvataggio locale."
+            "value" : "KeeWarden non ha potuto determinare se il file del database è stato sostituito. Non ripetere l'operazione. Se hai cambiato la chiave principale, conserva quella originale e quella nuova e usa Dettagli database per recuperare il salvataggio locale."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraftはデータベースファイルが置き換えられたか判断できませんでした。この操作を繰り返さないでください。マスターキーを変更した場合は元のキーと新しいキーを両方保管し、データベース詳細からローカル保存を復旧してください。"
+            "value" : "KeeWardenはデータベースファイルが置き換えられたか判断できませんでした。この操作を繰り返さないでください。マスターキーを変更した場合は元のキーと新しいキーを両方保管し、データベース詳細からローカル保存を復旧してください。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft не удалось определить, был ли заменён файл базы данных. Не повторяйте операцию. Если мастер-ключ менялся, сохраните старый и новый ключи и используйте сведения о базе для восстановления локального сохранения."
+            "value" : "KeeWarden не удалось определить, был ли заменён файл базы данных. Не повторяйте операцию. Если мастер-ключ менялся, сохраните старый и новый ключи и используйте сведения о базе для восстановления локального сохранения."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft 无法确定数据库文件是否已被替换。请勿重复此操作。如果更改了主密钥，请保留原始和新主密钥，并使用数据库详情恢复本地存储。"
+            "value" : "KeeWarden 无法确定数据库文件是否已被替换。请勿重复此操作。如果更改了主密钥，请保留原始和新主密钥，并使用数据库详情恢复本地存储。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft 無法確定資料庫檔案是否已被取代。請勿重複此操作。如果變更了主密鑰，請保留原始和新主密鑰，並使用資料庫詳細資訊復原本機儲存。"
+            "value" : "KeeWarden 無法確定資料庫檔案是否已被取代。請勿重複此操作。如果變更了主密鑰，請保留原始和新主密鑰，並使用資料庫詳細資訊復原本機儲存。"
           }
         }
       }
@@ -5413,55 +5413,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft konnte nicht feststellen, ob die gemeinsame Kopie ersetzt wurde. Die ursprüngliche Datenbank wurde durch diese Sicherung nicht aktualisiert. Wiederhole den Vorgang nicht. Öffne die Datenbankdetails in KeeCraft, um die verschlüsselte Momentaufnahme wiederherzustellen."
+            "value" : "KeeWarden konnte nicht feststellen, ob die gemeinsame Kopie ersetzt wurde. Die ursprüngliche Datenbank wurde durch diese Sicherung nicht aktualisiert. Wiederhole den Vorgang nicht. Öffne die Datenbankdetails in KeeWarden, um die verschlüsselte Momentaufnahme wiederherzustellen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft could not determine whether the shared copy was replaced. The original database was not updated by this save. Do not repeat this operation; open Database Details in KeeCraft to recover its encrypted snapshot."
+            "value" : "KeeWarden could not determine whether the shared copy was replaced. The original database was not updated by this save. Do not repeat this operation; open Database Details in KeeWarden to recover its encrypted snapshot."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft no pudo determinar si se reemplazó la copia compartida. Este guardado no actualizó la base de datos original. No repitas esta operación; abre Detalles de la base de datos en KeeCraft para recuperar su instantánea cifrada."
+            "value" : "KeeWarden no pudo determinar si se reemplazó la copia compartida. Este guardado no actualizó la base de datos original. No repitas esta operación; abre Detalles de la base de datos en KeeWarden para recuperar su instantánea cifrada."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft n'a pas pu déterminer si la copie partagée a été remplacée. Cet enregistrement n'a pas mis à jour la base d'origine. Ne répétez pas l'opération ; ouvrez les détails de la base dans KeeCraft pour récupérer son instantané chiffré."
+            "value" : "KeeWarden n'a pas pu déterminer si la copie partagée a été remplacée. Cet enregistrement n'a pas mis à jour la base d'origine. Ne répétez pas l'opération ; ouvrez les détails de la base dans KeeWarden pour récupérer son instantané chiffré."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft non ha potuto determinare se la copia condivisa è stata sostituita. Questo salvataggio non ha aggiornato il database originale. Non ripetere l'operazione; apri Dettagli database in KeeCraft per recuperare l'istantanea cifrata."
+            "value" : "KeeWarden non ha potuto determinare se la copia condivisa è stata sostituita. Questo salvataggio non ha aggiornato il database originale. Non ripetere l'operazione; apri Dettagli database in KeeWarden per recuperare l'istantanea cifrata."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraftは共有コピーが置き換えられたか判断できませんでした。今回の保存では元のデータベースは更新されていません。操作を繰り返さず、KeeCraftのデータベース詳細を開いて暗号化スナップショットを復旧してください。"
+            "value" : "KeeWardenは共有コピーが置き換えられたか判断できませんでした。今回の保存では元のデータベースは更新されていません。操作を繰り返さず、KeeWardenのデータベース詳細を開いて暗号化スナップショットを復旧してください。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft не удалось определить, была ли заменена общая копия. Это сохранение не обновило исходную базу данных. Не повторяйте операцию; откройте сведения о базе в KeeCraft для восстановления зашифрованного снимка."
+            "value" : "KeeWarden не удалось определить, была ли заменена общая копия. Это сохранение не обновило исходную базу данных. Не повторяйте операцию; откройте сведения о базе в KeeWarden для восстановления зашифрованного снимка."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft 无法确定共享副本是否已被替换。此次存储未更新原始数据库。请勿重复此操作；请在 KeeCraft 中打开数据库详情，以恢复其加密快照。"
+            "value" : "KeeWarden 无法确定共享副本是否已被替换。此次存储未更新原始数据库。请勿重复此操作；请在 KeeWarden 中打开数据库详情，以恢复其加密快照。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft 無法確定共享副本是否已被取代。此次儲存未更新原始資料庫。請勿重複此操作；請在 KeeCraft 中開啟資料庫詳細資訊，以復原其加密快照。"
+            "value" : "KeeWarden 無法確定共享副本是否已被取代。此次儲存未更新原始資料庫。請勿重複此操作；請在 KeeWarden 中開啟資料庫詳細資訊，以復原其加密快照。"
           }
         }
       }
@@ -5471,55 +5471,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft konnte den Schlüsseldatensatz für diesen Abschluss nicht überprüfen. Öffne die Datenbank vor einem weiteren Vorgang erneut und prüfe die Datenbankdetails, falls weiterhin eine Wiederherstellung erforderlich ist."
+            "value" : "KeeWarden konnte den Schlüsseldatensatz für diesen Abschluss nicht überprüfen. Öffne die Datenbank vor einem weiteren Vorgang erneut und prüfe die Datenbankdetails, falls weiterhin eine Wiederherstellung erforderlich ist."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft could not verify the key record for this completion. Reopen the database before another operation, and review Database Details if recovery is still required."
+            "value" : "KeeWarden could not verify the key record for this completion. Reopen the database before another operation, and review Database Details if recovery is still required."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft no pudo verificar el registro de claves de esta operación finalizada. Vuelve a abrir la base de datos antes de realizar otra operación y revisa Detalles de la base de datos si aún se requiere recuperación."
+            "value" : "KeeWarden no pudo verificar el registro de claves de esta operación finalizada. Vuelve a abrir la base de datos antes de realizar otra operación y revisa Detalles de la base de datos si aún se requiere recuperación."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft n’a pas pu vérifier le registre de clé pour cette opération terminée. Rouvrez la base de données avant toute autre opération et consultez les détails de la base de données si une récupération reste nécessaire."
+            "value" : "KeeWarden n’a pas pu vérifier le registre de clé pour cette opération terminée. Rouvrez la base de données avant toute autre opération et consultez les détails de la base de données si une récupération reste nécessaire."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft non ha potuto verificare la registrazione della chiave al completamento di questa operazione. Riapri il database prima di un’altra operazione e controlla i dettagli del database se è ancora necessario il recupero."
+            "value" : "KeeWarden non ha potuto verificare la registrazione della chiave al completamento di questa operazione. Riapri il database prima di un’altra operazione e controlla i dettagli del database se è ancora necessario il recupero."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraftはこの処理の完了に対応するキーの記録を確認できませんでした。別の操作を行う前にデータベースを開き直し、復旧が引き続き必要な場合はデータベースの詳細を確認してください。"
+            "value" : "KeeWardenはこの処理の完了に対応するキーの記録を確認できませんでした。別の操作を行う前にデータベースを開き直し、復旧が引き続き必要な場合はデータベースの詳細を確認してください。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft не удалось проверить запись ключа при завершении этой операции. Перед следующей операцией откройте базу данных заново. Если восстановление всё ещё требуется, проверьте сведения о базе данных."
+            "value" : "KeeWarden не удалось проверить запись ключа при завершении этой операции. Перед следующей операцией откройте базу данных заново. Если восстановление всё ещё требуется, проверьте сведения о базе данных."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft 无法验证此次操作完成时的密钥记录。请在进行其他操作前重新打开数据库；如果仍需恢复，请查看数据库详情。"
+            "value" : "KeeWarden 无法验证此次操作完成时的密钥记录。请在进行其他操作前重新打开数据库；如果仍需恢复，请查看数据库详情。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft 無法驗證此次操作完成時的金鑰記錄。請在進行其他操作前重新開啟資料庫；如果仍需復原，請查看資料庫詳細資訊。"
+            "value" : "KeeWarden 無法驗證此次操作完成時的金鑰記錄。請在進行其他操作前重新開啟資料庫；如果仍需復原，請查看資料庫詳細資訊。"
           }
         }
       }
@@ -5529,55 +5529,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft konnte nicht bestätigen, dass eine frühere Änderung an dieser Datenbank hochgeladen wurde. Öffne KeeCraft, um sie zusammenzuführen oder zu verwerfen, und versuche es dann erneut."
+            "value" : "KeeWarden konnte nicht bestätigen, dass eine frühere Änderung an dieser Datenbank hochgeladen wurde. Öffne KeeWarden, um sie zusammenzuführen oder zu verwerfen, und versuche es dann erneut."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft couldn’t confirm that an earlier change to this database was uploaded. Open KeeCraft to merge or discard it, then try again."
+            "value" : "KeeWarden couldn’t confirm that an earlier change to this database was uploaded. Open KeeWarden to merge or discard it, then try again."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft no pudo confirmar que se cargara un cambio anterior en esta base de datos. Abre KeeCraft para combinarlo o descartarlo y vuelve a intentarlo."
+            "value" : "KeeWarden no pudo confirmar que se cargara un cambio anterior en esta base de datos. Abre KeeWarden para combinarlo o descartarlo y vuelve a intentarlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft n'a pas pu confirmer l'envoi d'une modification antérieure de cette base de données. Ouvrez KeeCraft pour la fusionner ou l'ignorer, puis réessayez."
+            "value" : "KeeWarden n'a pas pu confirmer l'envoi d'une modification antérieure de cette base de données. Ouvrez KeeWarden pour la fusionner ou l'ignorer, puis réessayez."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft non ha potuto confermare il caricamento di una modifica precedente a questo database. Apri KeeCraft per unirla o scartarla, quindi riprova."
+            "value" : "KeeWarden non ha potuto confermare il caricamento di una modifica precedente a questo database. Apri KeeWarden per unirla o scartarla, quindi riprova."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このデータベースへの以前の変更がアップロードされたことを KeeCraft が確認できませんでした。KeeCraft を開いてマージまたは破棄してから、もう一度お試しください。"
+            "value" : "このデータベースへの以前の変更がアップロードされたことを KeeWarden が確認できませんでした。KeeWarden を開いてマージまたは破棄してから、もう一度お試しください。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft не смог подтвердить, что предыдущее изменение этой базы данных было отправлено. Откройте KeeCraft, чтобы объединить или отменить его, затем повторите попытку."
+            "value" : "KeeWarden не смог подтвердить, что предыдущее изменение этой базы данных было отправлено. Откройте KeeWarden, чтобы объединить или отменить его, затем повторите попытку."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft 无法确认此数据库之前的更改已上传。请打开 KeeCraft 合并或放弃该更改，然后重试。"
+            "value" : "KeeWarden 无法确认此数据库之前的更改已上传。请打开 KeeWarden 合并或放弃该更改，然后重试。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft 無法確認此資料庫先前的變更已上傳。請開啟 KeeCraft 合併或捨棄該變更，然後再試一次。"
+            "value" : "KeeWarden 無法確認此資料庫先前的變更已上傳。請開啟 KeeWarden 合併或捨棄該變更，然後再試一次。"
           }
         }
       }
@@ -5587,55 +5587,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft lädt noch eine frühere Änderung dieser Datenbank hoch. Versuche es gleich noch einmal. Erscheint diese Meldung weiterhin, öffne KeeCraft."
+            "value" : "KeeWarden lädt noch eine frühere Änderung dieser Datenbank hoch. Versuche es gleich noch einmal. Erscheint diese Meldung weiterhin, öffne KeeWarden."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft is still uploading an earlier change to this database. Try again in a moment. If this message keeps appearing, open KeeCraft."
+            "value" : "KeeWarden is still uploading an earlier change to this database. Try again in a moment. If this message keeps appearing, open KeeWarden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft todavía está cargando un cambio anterior de esta base de datos. Inténtalo de nuevo en un momento. Si este mensaje sigue apareciendo, abre KeeCraft."
+            "value" : "KeeWarden todavía está cargando un cambio anterior de esta base de datos. Inténtalo de nuevo en un momento. Si este mensaje sigue apareciendo, abre KeeWarden."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft est encore en train d'envoyer une modification précédente de cette base de données. Réessayez dans un instant. Si ce message continue de s'afficher, ouvrez KeeCraft."
+            "value" : "KeeWarden est encore en train d'envoyer une modification précédente de cette base de données. Réessayez dans un instant. Si ce message continue de s'afficher, ouvrez KeeWarden."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft sta ancora caricando una modifica precedente di questo database. Riprova tra un momento. Se questo messaggio continua ad apparire, apri KeeCraft."
+            "value" : "KeeWarden sta ancora caricando una modifica precedente di questo database. Riprova tra un momento. Se questo messaggio continua ad apparire, apri KeeWarden."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft はまだこのデータベースの以前の変更をアップロードしています。しばらくしてからもう一度お試しください。このメッセージが繰り返し表示される場合は、KeeCraft を開いてください。"
+            "value" : "KeeWarden はまだこのデータベースの以前の変更をアップロードしています。しばらくしてからもう一度お試しください。このメッセージが繰り返し表示される場合は、KeeWarden を開いてください。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft всё ещё отправляет предыдущее изменение этой базы данных. Повторите попытку через мгновение. Если это сообщение продолжает появляться, откройте KeeCraft."
+            "value" : "KeeWarden всё ещё отправляет предыдущее изменение этой базы данных. Повторите попытку через мгновение. Если это сообщение продолжает появляться, откройте KeeWarden."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft 仍在上传此数据库之前的一项更改。请稍后再试。如果此消息持续出现，请打开 KeeCraft。"
+            "value" : "KeeWarden 仍在上传此数据库之前的一项更改。请稍后再试。如果此消息持续出现，请打开 KeeWarden。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft 仍在上傳此資料庫先前的一項變更。請稍後再試。如果此訊息持續出現，請開啟 KeeCraft。"
+            "value" : "KeeWarden 仍在上傳此資料庫先前的一項變更。請稍後再試。如果此訊息持續出現，請開啟 KeeWarden。"
           }
         }
       }
@@ -5963,55 +5963,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ältere KDBX-3.1-Datenbanken können geöffnet werden, KeeCraft lässt sie jedoch nur im schreibgeschützten Modus zu."
+            "value" : "Ältere KDBX-3.1-Datenbanken können geöffnet werden, KeeWarden lässt sie jedoch nur im schreibgeschützten Modus zu."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Legacy KDBX 3.1 databases can be opened, but KeeCraft only allows them in read-only mode."
+            "value" : "Legacy KDBX 3.1 databases can be opened, but KeeWarden only allows them in read-only mode."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las bases de datos KDBX 3.1 antiguas se pueden abrir, pero KeeCraft solo las permite en modo de solo lectura."
+            "value" : "Las bases de datos KDBX 3.1 antiguas se pueden abrir, pero KeeWarden solo las permite en modo de solo lectura."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les anciennes bases de données KDBX 3.1 peuvent être ouvertes, mais KeeCraft ne les autorise qu'en mode lecture seule."
+            "value" : "Les anciennes bases de données KDBX 3.1 peuvent être ouvertes, mais KeeWarden ne les autorise qu'en mode lecture seule."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I vecchi database KDBX 3.1 possono essere aperti, ma KeeCraft li consente solo in modalità di sola lettura."
+            "value" : "I vecchi database KDBX 3.1 possono essere aperti, ma KeeWarden li consente solo in modalità di sola lettura."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "従来の KDBX 3.1 データベースも開けますが、KeeCraft では読み取り専用でのみ利用できます。"
+            "value" : "従来の KDBX 3.1 データベースも開けますが、KeeWarden では読み取り専用でのみ利用できます。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Устаревшие базы данных KDBX 3.1 можно открыть, но KeeCraft разрешает работать с ними только в режиме чтения."
+            "value" : "Устаревшие базы данных KDBX 3.1 можно открыть, но KeeWarden разрешает работать с ними только в режиме чтения."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "可以打开旧版 KDBX 3.1 数据库，但 KeeCraft 仅允许以只读模式使用。"
+            "value" : "可以打开旧版 KDBX 3.1 数据库，但 KeeWarden 仅允许以只读模式使用。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "可以開啟舊版 KDBX 3.1 資料庫，但 KeeCraft 僅允許以唯讀模式使用。"
+            "value" : "可以開啟舊版 KDBX 3.1 資料庫，但 KeeWarden 僅允許以唯讀模式使用。"
           }
         }
       }
@@ -7403,55 +7403,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Passkey-Anmeldung mit KeeCraft"
+            "value" : "Passkey-Anmeldung mit KeeWarden"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Passkey sign-in with KeeCraft"
+            "value" : "Passkey sign-in with KeeWarden"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inicio de sesión con llave de acceso mediante KeeCraft"
+            "value" : "Inicio de sesión con llave de acceso mediante KeeWarden"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connexion par clé d'accès avec KeeCraft"
+            "value" : "Connexion par clé d'accès avec KeeWarden"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Accesso con passkey tramite KeeCraft"
+            "value" : "Accesso con passkey tramite KeeWarden"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft でパスキーサインイン"
+            "value" : "KeeWarden でパスキーサインイン"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вход с ключом входа через KeeCraft"
+            "value" : "Вход с ключом входа через KeeWarden"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用 KeeCraft 通行密钥登录"
+            "value" : "使用 KeeWarden 通行密钥登录"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用 KeeCraft 通行金鑰登入"
+            "value" : "使用 KeeWarden 通行金鑰登入"
           }
         }
       }
@@ -8189,55 +8189,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Durchsucht wurde die Kopie vom %@. Entsperre diese Datenbank in KeeCraft, um sie zu aktualisieren."
+            "value" : "Durchsucht wurde die Kopie vom %@. Entsperre diese Datenbank in KeeWarden, um sie zu aktualisieren."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Searched the copy from %@. Unlock this database in KeeCraft to refresh it."
+            "value" : "Searched the copy from %@. Unlock this database in KeeWarden to refresh it."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se buscó en la copia del %@. Desbloquea esta base de datos en KeeCraft para actualizarla."
+            "value" : "Se buscó en la copia del %@. Desbloquea esta base de datos en KeeWarden para actualizarla."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recherche effectuée dans la copie du %@. Déverrouillez cette base de données dans KeeCraft pour l’actualiser."
+            "value" : "Recherche effectuée dans la copie du %@. Déverrouillez cette base de données dans KeeWarden pour l’actualiser."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ricerca eseguita nella copia del %@. Sblocca questo database in KeeCraft per aggiornarla."
+            "value" : "Ricerca eseguita nella copia del %@. Sblocca questo database in KeeWarden per aggiornarla."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 時点のコピーを検索しました。更新するには、KeeCraft でこのデータベースのロックを解除してください。"
+            "value" : "%@ 時点のコピーを検索しました。更新するには、KeeWarden でこのデータベースのロックを解除してください。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Поиск выполнен в копии от %@. Чтобы обновить её, разблокируйте эту базу данных в KeeCraft."
+            "value" : "Поиск выполнен в копии от %@. Чтобы обновить её, разблокируйте эту базу данных в KeeWarden."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已搜索 %@ 的副本。要刷新，请在 KeeCraft 中解锁此数据库。"
+            "value" : "已搜索 %@ 的副本。要刷新，请在 KeeWarden 中解锁此数据库。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已搜尋 %@ 的副本。若要重新整理，請在 KeeCraft 中解鎖此資料庫。"
+            "value" : "已搜尋 %@ 的副本。若要重新整理，請在 KeeWarden 中解鎖此資料庫。"
           }
         }
       }
@@ -9155,55 +9155,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Datenbank verwendet bereits den neuen Hauptschlüssel, aber KeeCraft konnte die Schlüsseldatei-Zuordnung oder den lokalen Schlüsseldatensatz nicht bestätigen. Behalte das neue Passwort und die Schlüsseldatei und öffne zur Wiederherstellung die Datenbankdetails."
+            "value" : "Die Datenbank verwendet bereits den neuen Hauptschlüssel, aber KeeWarden konnte die Schlüsseldatei-Zuordnung oder den lokalen Schlüsseldatensatz nicht bestätigen. Behalte das neue Passwort und die Schlüsseldatei und öffne zur Wiederherstellung die Datenbankdetails."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The database already uses the new master key, but KeeCraft could not confirm its key-file association or local key record. Keep the new password and key file and open Database Details to recover."
+            "value" : "The database already uses the new master key, but KeeWarden could not confirm its key-file association or local key record. Keep the new password and key file and open Database Details to recover."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La base de datos ya usa la nueva clave maestra, pero KeeCraft no pudo confirmar su asociación de archivo de clave o registro local de claves. Conserva la nueva contraseña y el archivo de clave y abre los detalles de la base de datos para recuperarlos."
+            "value" : "La base de datos ya usa la nueva clave maestra, pero KeeWarden no pudo confirmar su asociación de archivo de clave o registro local de claves. Conserva la nueva contraseña y el archivo de clave y abre los detalles de la base de datos para recuperarlos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La base de données utilise déjà la nouvelle clé principale, mais KeeCraft n'a pas pu confirmer son association de fichier clé ou son registre local de clé. Conservez le nouveau mot de passe et le fichier clé, puis ouvrez les détails de la base de données pour la récupération."
+            "value" : "La base de données utilise déjà la nouvelle clé principale, mais KeeWarden n'a pas pu confirmer son association de fichier clé ou son registre local de clé. Conservez le nouveau mot de passe et le fichier clé, puis ouvrez les détails de la base de données pour la récupération."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il database usa già la nuova chiave principale, ma KeeCraft non ha potuto confermare il file chiave associato o la registrazione locale della chiave. Conserva la nuova password e il file chiave e apri i dettagli del database per il recupero."
+            "value" : "Il database usa già la nuova chiave principale, ma KeeWarden non ha potuto confermare il file chiave associato o la registrazione locale della chiave. Conserva la nuova password e il file chiave e apri i dettagli del database per il recupero."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "データベースはすでに新しいマスターキーを使用していますが、KeeCraft はキーファイルの関連付けまたはローカルのキー記録を確認できませんでした。新しいパスワードとキーファイルを保持し、データベースの詳細を開いて復旧してください。"
+            "value" : "データベースはすでに新しいマスターキーを使用していますが、KeeWarden はキーファイルの関連付けまたはローカルのキー記録を確認できませんでした。新しいパスワードとキーファイルを保持し、データベースの詳細を開いて復旧してください。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "База данных уже использует новый мастер-ключ, но KeeCraft не удалось подтвердить связь с файлом ключа или локальную запись ключа. Сохраните новый пароль и файл ключа и откройте сведения о базе данных для восстановления."
+            "value" : "База данных уже использует новый мастер-ключ, но KeeWarden не удалось подтвердить связь с файлом ключа или локальную запись ключа. Сохраните новый пароль и файл ключа и откройте сведения о базе данных для восстановления."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "数据库已使用新的主密钥，但 KeeCraft 无法确认其密钥文件关联或本地密钥记录。请保留新密码和密钥文件，并打开数据库详情进行恢复。"
+            "value" : "数据库已使用新的主密钥，但 KeeWarden 无法确认其密钥文件关联或本地密钥记录。请保留新密码和密钥文件，并打开数据库详情进行恢复。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "資料庫已使用新的主金鑰，但 KeeCraft 無法確認其金鑰檔案關聯或本機金鑰記錄。請保留新密碼和金鑰檔案，並打開資料庫詳細資訊進行復原。"
+            "value" : "資料庫已使用新的主金鑰，但 KeeWarden 無法確認其金鑰檔案關聯或本機金鑰記錄。請保留新密碼和金鑰檔案，並打開資料庫詳細資訊進行復原。"
           }
         }
       }
@@ -9265,55 +9265,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Datenbankänderung ist gespeichert, aber KeeCraft konnte den Abschluss des lokalen Wiederherstellungseintrags nicht bestätigen. Wiederhole die Sicherung nicht. Prüfe verbleibende Wiederherstellungseinträge oder Momentaufnahmen in den Datenbankdetails."
+            "value" : "Die Datenbankänderung ist gespeichert, aber KeeWarden konnte den Abschluss des lokalen Wiederherstellungseintrags nicht bestätigen. Wiederhole die Sicherung nicht. Prüfe verbleibende Wiederherstellungseinträge oder Momentaufnahmen in den Datenbankdetails."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The database change is saved, but KeeCraft could not confirm completion of its local recovery record. Do not repeat the save. Open Database Details to review any remaining recovery records or snapshots."
+            "value" : "The database change is saved, but KeeWarden could not confirm completion of its local recovery record. Do not repeat the save. Open Database Details to review any remaining recovery records or snapshots."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El cambio en la base de datos está guardado, pero KeeCraft no pudo confirmar la finalización de su registro de recuperación local. No repitas el guardado. Abre Detalles de la base de datos para revisar los registros de recuperación o las instantáneas restantes."
+            "value" : "El cambio en la base de datos está guardado, pero KeeWarden no pudo confirmar la finalización de su registro de recuperación local. No repitas el guardado. Abre Detalles de la base de datos para revisar los registros de recuperación o las instantáneas restantes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La modification de la base est enregistrée, mais KeeCraft n'a pas pu confirmer la clôture de son enregistrement de récupération local. Ne répétez pas l'enregistrement. Ouvrez les détails de la base pour examiner les enregistrements de récupération ou instantanés restants."
+            "value" : "La modification de la base est enregistrée, mais KeeWarden n'a pas pu confirmer la clôture de son enregistrement de récupération local. Ne répétez pas l'enregistrement. Ouvrez les détails de la base pour examiner les enregistrements de récupération ou instantanés restants."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La modifica al database è salvata, ma KeeCraft non ha potuto confermare la conclusione del relativo record di recupero locale. Non ripetere il salvataggio. Apri Dettagli database per controllare i record di recupero o le istantanee rimasti."
+            "value" : "La modifica al database è salvata, ma KeeWarden non ha potuto confermare la conclusione del relativo record di recupero locale. Non ripetere il salvataggio. Apri Dettagli database per controllare i record di recupero o le istantanee rimasti."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "データベースの変更は保存済みですが、KeeCraftはローカル復旧記録の完了を確認できませんでした。保存を繰り返さないでください。データベース詳細で残っている復旧記録やスナップショットを確認してください。"
+            "value" : "データベースの変更は保存済みですが、KeeWardenはローカル復旧記録の完了を確認できませんでした。保存を繰り返さないでください。データベース詳細で残っている復旧記録やスナップショットを確認してください。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Изменение базы данных сохранено, но KeeCraft не удалось подтвердить завершение локальной записи восстановления. Не повторяйте сохранение. Откройте сведения о базе и проверьте оставшиеся записи восстановления или снимки."
+            "value" : "Изменение базы данных сохранено, но KeeWarden не удалось подтвердить завершение локальной записи восстановления. Не повторяйте сохранение. Откройте сведения о базе и проверьте оставшиеся записи восстановления или снимки."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "数据库更改已存储，但 KeeCraft 无法确认其本地恢复记录是否已完成。请勿重复存储。请打开数据库详情，查看剩余的恢复记录或快照。"
+            "value" : "数据库更改已存储，但 KeeWarden 无法确认其本地恢复记录是否已完成。请勿重复存储。请打开数据库详情，查看剩余的恢复记录或快照。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "資料庫變更已儲存，但 KeeCraft 無法確認其本機復原記錄是否已完成。請勿重複儲存。請開啟資料庫詳細資訊，查看剩餘的復原記錄或快照。"
+            "value" : "資料庫變更已儲存，但 KeeWarden 無法確認其本機復原記錄是否已完成。請勿重複儲存。請開啟資料庫詳細資訊，查看剩餘的復原記錄或快照。"
           }
         }
       }
@@ -9647,55 +9647,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Datenbankdatei befindet sich in „Zuletzt gelöscht“ in der Dateien-App. Stelle sie in der Dateien-App wieder her, oder wähle in KeeCraft mit „Datenbankdatei suchen“ die aktuelle Datei aus."
+            "value" : "Die Datenbankdatei befindet sich in „Zuletzt gelöscht“ in der Dateien-App. Stelle sie in der Dateien-App wieder her, oder wähle in KeeWarden mit „Datenbankdatei suchen“ die aktuelle Datei aus."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The database file is in Recently Deleted in the Files app. Restore it in Files, or choose the current file with Locate Database File in KeeCraft."
+            "value" : "The database file is in Recently Deleted in the Files app. Restore it in Files, or choose the current file with Locate Database File in KeeWarden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El archivo de la base de datos está en «Eliminados recientemente» en la app Archivos. Restáuralo en Archivos o elige el archivo actual con «Localizar archivo de base de datos» en KeeCraft."
+            "value" : "El archivo de la base de datos está en «Eliminados recientemente» en la app Archivos. Restáuralo en Archivos o elige el archivo actual con «Localizar archivo de base de datos» en KeeWarden."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le fichier de base de données se trouve dans « Supprimés récemment » dans l'app Fichiers. Restaurez-le dans Fichiers, ou choisissez le fichier actuel avec « Localiser le fichier de base de données » dans KeeCraft."
+            "value" : "Le fichier de base de données se trouve dans « Supprimés récemment » dans l'app Fichiers. Restaurez-le dans Fichiers, ou choisissez le fichier actuel avec « Localiser le fichier de base de données » dans KeeWarden."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il file del database è in Eliminati di recente nell'app File. Ripristinalo in File oppure scegli il file attuale con Individua file del database in KeeCraft."
+            "value" : "Il file del database è in Eliminati di recente nell'app File. Ripristinalo in File oppure scegli il file attuale con Individua file del database in KeeWarden."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "データベースファイルは「ファイル」App の「最近削除した項目」にあります。「ファイル」で復元するか、KeeCraft の「データベースファイルを探す」で現在のファイルを選択してください。"
+            "value" : "データベースファイルは「ファイル」App の「最近削除した項目」にあります。「ファイル」で復元するか、KeeWarden の「データベースファイルを探す」で現在のファイルを選択してください。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Файл базы данных находится в «Недавно удалённых» в приложении «Файлы». Восстановите его в «Файлах» или выберите актуальный файл с помощью «Найти файл базы данных» в KeeCraft."
+            "value" : "Файл базы данных находится в «Недавно удалённых» в приложении «Файлы». Восстановите его в «Файлах» или выберите актуальный файл с помощью «Найти файл базы данных» в KeeWarden."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "数据库文件位于“文件”App 的“最近删除”中。请在“文件”中恢复它，或在 KeeCraft 中使用“查找数据库文件”选择当前文件。"
+            "value" : "数据库文件位于“文件”App 的“最近删除”中。请在“文件”中恢复它，或在 KeeWarden 中使用“查找数据库文件”选择当前文件。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "資料庫檔案位於「檔案」App 的「最近刪除」中。請在「檔案」中回復它，或在 KeeCraft 中使用「尋找資料庫檔案」選擇目前的檔案。"
+            "value" : "資料庫檔案位於「檔案」App 的「最近刪除」中。請在「檔案」中回復它，或在 KeeWarden 中使用「尋找資料庫檔案」選擇目前的檔案。"
           }
         }
       }
@@ -9705,55 +9705,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Datenbankdatei befindet sich im Papierkorb. Stelle sie im Finder aus dem Papierkorb wieder her, oder wähle in KeeCraft mit „Datenbankdatei suchen“ die aktuelle Datei aus."
+            "value" : "Die Datenbankdatei befindet sich im Papierkorb. Stelle sie im Finder aus dem Papierkorb wieder her, oder wähle in KeeWarden mit „Datenbankdatei suchen“ die aktuelle Datei aus."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The database file is in the Trash. Restore it from the Trash in Finder, or choose the current file with Locate Database File in KeeCraft."
+            "value" : "The database file is in the Trash. Restore it from the Trash in Finder, or choose the current file with Locate Database File in KeeWarden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El archivo de la base de datos está en la Papelera. Restáuralo desde la Papelera en el Finder o elige el archivo actual con «Localizar archivo de base de datos» en KeeCraft."
+            "value" : "El archivo de la base de datos está en la Papelera. Restáuralo desde la Papelera en el Finder o elige el archivo actual con «Localizar archivo de base de datos» en KeeWarden."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le fichier de base de données se trouve dans la Corbeille. Restaurez-le depuis la Corbeille dans le Finder, ou choisissez le fichier actuel avec « Localiser le fichier de base de données » dans KeeCraft."
+            "value" : "Le fichier de base de données se trouve dans la Corbeille. Restaurez-le depuis la Corbeille dans le Finder, ou choisissez le fichier actuel avec « Localiser le fichier de base de données » dans KeeWarden."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il file del database è nel Cestino. Ripristinalo dal Cestino nel Finder oppure scegli il file attuale con Individua file del database in KeeCraft."
+            "value" : "Il file del database è nel Cestino. Ripristinalo dal Cestino nel Finder oppure scegli il file attuale con Individua file del database in KeeWarden."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "データベースファイルはゴミ箱にあります。Finder のゴミ箱から復元するか、KeeCraft の「データベースファイルを探す」で現在のファイルを選択してください。"
+            "value" : "データベースファイルはゴミ箱にあります。Finder のゴミ箱から復元するか、KeeWarden の「データベースファイルを探す」で現在のファイルを選択してください。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Файл базы данных находится в Корзине. Восстановите его из Корзины в Finder или выберите актуальный файл с помощью «Найти файл базы данных» в KeeCraft."
+            "value" : "Файл базы данных находится в Корзине. Восстановите его из Корзины в Finder или выберите актуальный файл с помощью «Найти файл базы данных» в KeeWarden."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "数据库文件位于废纸篓中。请在 Finder 中从废纸篓恢复它，或在 KeeCraft 中使用“查找数据库文件”选择当前文件。"
+            "value" : "数据库文件位于废纸篓中。请在 Finder 中从废纸篓恢复它，或在 KeeWarden 中使用“查找数据库文件”选择当前文件。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "資料庫檔案位於垃圾桶中。請在 Finder 中從垃圾桶回復它，或在 KeeCraft 中使用「尋找資料庫檔案」選擇目前的檔案。"
+            "value" : "資料庫檔案位於垃圾桶中。請在 Finder 中從垃圾桶回復它，或在 KeeWarden 中使用「尋找資料庫檔案」選擇目前的檔案。"
           }
         }
       }
@@ -9763,55 +9763,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Datenbankdatei wurde ersetzt, aber KeeCraft konnte nicht bestätigen, dass die Änderung einen Systemausfall übersteht. Die Datei enthält diese Änderung bereits. Wenn du den Hauptschlüssel geändert hast, verwende den neuen Schlüssel. Bewahre eine Sicherungskopie auf, bevor du die Datenbank schließt."
+            "value" : "Die Datenbankdatei wurde ersetzt, aber KeeWarden konnte nicht bestätigen, dass die Änderung einen Systemausfall übersteht. Die Datei enthält diese Änderung bereits. Wenn du den Hauptschlüssel geändert hast, verwende den neuen Schlüssel. Bewahre eine Sicherungskopie auf, bevor du die Datenbank schließt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The database file was replaced, but KeeCraft could not confirm that the change will survive a system failure. The file already contains this change. If you changed the master key, use the new key. Keep a backup before closing the database."
+            "value" : "The database file was replaced, but KeeWarden could not confirm that the change will survive a system failure. The file already contains this change. If you changed the master key, use the new key. Keep a backup before closing the database."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El archivo de la base de datos se reemplazó, pero KeeCraft no pudo confirmar que el cambio se conservará si falla el sistema. El archivo ya contiene este cambio. Si cambiaste la clave maestra, usa la nueva clave. Conserva una copia de seguridad antes de cerrar la base de datos."
+            "value" : "El archivo de la base de datos se reemplazó, pero KeeWarden no pudo confirmar que el cambio se conservará si falla el sistema. El archivo ya contiene este cambio. Si cambiaste la clave maestra, usa la nueva clave. Conserva una copia de seguridad antes de cerrar la base de datos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le fichier de la base de données a été remplacé, mais KeeCraft n’a pas pu confirmer que la modification sera conservée en cas de défaillance du système. Le fichier contient déjà cette modification. Si vous avez changé la clé principale, utilisez la nouvelle clé. Conservez une sauvegarde avant de fermer la base de données."
+            "value" : "Le fichier de la base de données a été remplacé, mais KeeWarden n’a pas pu confirmer que la modification sera conservée en cas de défaillance du système. Le fichier contient déjà cette modification. Si vous avez changé la clé principale, utilisez la nouvelle clé. Conservez une sauvegarde avant de fermer la base de données."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il file del database è stato sostituito, ma KeeCraft non ha potuto confermare che la modifica verrà conservata in caso di errore del sistema. Il file contiene già questa modifica. Se hai cambiato la chiave principale, usa la nuova chiave. Conserva una copia di backup prima di chiudere il database."
+            "value" : "Il file del database è stato sostituito, ma KeeWarden non ha potuto confermare che la modifica verrà conservata in caso di errore del sistema. Il file contiene già questa modifica. Se hai cambiato la chiave principale, usa la nuova chiave. Conserva una copia di backup prima di chiudere il database."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "データベースファイルは置き換えられましたが、システム障害が発生した場合に変更が保持されることをKeeCraftは確認できませんでした。ファイルにはすでにこの変更が含まれています。マスターキーを変更した場合は、新しいキーを使用してください。データベースを閉じる前にバックアップを確保してください。"
+            "value" : "データベースファイルは置き換えられましたが、システム障害が発生した場合に変更が保持されることをKeeWardenは確認できませんでした。ファイルにはすでにこの変更が含まれています。マスターキーを変更した場合は、新しいキーを使用してください。データベースを閉じる前にバックアップを確保してください。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Файл базы данных заменён, но KeeCraft не удалось подтвердить, что изменение сохранится при сбое системы. Файл уже содержит это изменение. Если вы изменили мастер-ключ, используйте новый ключ. Сохраните резервную копию перед закрытием базы данных."
+            "value" : "Файл базы данных заменён, но KeeWarden не удалось подтвердить, что изменение сохранится при сбое системы. Файл уже содержит это изменение. Если вы изменили мастер-ключ, используйте новый ключ. Сохраните резервную копию перед закрытием базы данных."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "数据库文件已替换，但 KeeCraft 无法确认此更改在系统故障后仍会保留。文件已包含此更改。如果你更改了主密钥，请使用新密钥。关闭数据库前请保留备份。"
+            "value" : "数据库文件已替换，但 KeeWarden 无法确认此更改在系统故障后仍会保留。文件已包含此更改。如果你更改了主密钥，请使用新密钥。关闭数据库前请保留备份。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "資料庫檔案已替換，但 KeeCraft 無法確認此變更在系統故障後仍會保留。檔案已包含此變更。如果你變更了主金鑰，請使用新金鑰。關閉資料庫前請保留備份。"
+            "value" : "資料庫檔案已替換，但 KeeWarden 無法確認此變更在系統故障後仍會保留。檔案已包含此變更。如果你變更了主金鑰，請使用新金鑰。關閉資料庫前請保留備份。"
           }
         }
       }
@@ -10133,55 +10133,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Datenbank wäre so groß geworden, dass KeeCraft sie nicht mehr öffnen könnte. Sie wurde deshalb nicht gesichert."
+            "value" : "Die Datenbank wäre so groß geworden, dass KeeWarden sie nicht mehr öffnen könnte. Sie wurde deshalb nicht gesichert."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The database would be too large for KeeCraft to open again, so it was not saved."
+            "value" : "The database would be too large for KeeWarden to open again, so it was not saved."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La base de datos sería demasiado grande para que KeeCraft pudiera volver a abrirla, así que no se ha guardado."
+            "value" : "La base de datos sería demasiado grande para que KeeWarden pudiera volver a abrirla, así que no se ha guardado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La base de données deviendrait trop volumineuse pour que KeeCraft puisse la rouvrir ; elle n'a donc pas été enregistrée."
+            "value" : "La base de données deviendrait trop volumineuse pour que KeeWarden puisse la rouvrir ; elle n'a donc pas été enregistrée."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il database diventerebbe troppo grande perché KeeCraft possa riaprirlo, quindi non è stato salvato."
+            "value" : "Il database diventerebbe troppo grande perché KeeWarden possa riaprirlo, quindi non è stato salvato."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "データベースが大きくなりすぎて KeeCraft で開けなくなるため、保存されませんでした。"
+            "value" : "データベースが大きくなりすぎて KeeWarden で開けなくなるため、保存されませんでした。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "База данных стала бы слишком большой, чтобы KeeCraft смог открыть её снова, поэтому она не сохранена."
+            "value" : "База данных стала бы слишком большой, чтобы KeeWarden смог открыть её снова, поэтому она не сохранена."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "数据库会过大，KeeCraft 将无法再次打开，因此未保存。"
+            "value" : "数据库会过大，KeeWarden 将无法再次打开，因此未保存。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "資料庫會過大，KeeCraft 將無法再次開啟，因此未儲存。"
+            "value" : "資料庫會過大，KeeWarden 將無法再次開啟，因此未儲存。"
           }
         }
       }
@@ -10737,55 +10737,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Wiederherstellungsvorgang wurde wirksam, aber KeeCraft konnte die dauerhafte Speicherung des abschließenden Eintrags nicht bestätigen. Prüfe die Datenbankdetails erneut. Wiederhole die Sicherung nicht."
+            "value" : "Der Wiederherstellungsvorgang wurde wirksam, aber KeeWarden konnte die dauerhafte Speicherung des abschließenden Eintrags nicht bestätigen. Prüfe die Datenbankdetails erneut. Wiederhole die Sicherung nicht."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The recovery operation took effect, but KeeCraft could not confirm the durability of its final record. Review Database Details again; do not repeat the save."
+            "value" : "The recovery operation took effect, but KeeWarden could not confirm the durability of its final record. Review Database Details again; do not repeat the save."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La operación de recuperación surtió efecto, pero KeeCraft no pudo confirmar la durabilidad de su registro final. Revisa de nuevo Detalles de la base de datos; no repitas el guardado."
+            "value" : "La operación de recuperación surtió efecto, pero KeeWarden no pudo confirmar la durabilidad de su registro final. Revisa de nuevo Detalles de la base de datos; no repitas el guardado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'opération de récupération a pris effet, mais KeeCraft n'a pas pu confirmer la persistance de son enregistrement final. Consultez à nouveau les détails de la base ; ne répétez pas l'enregistrement."
+            "value" : "L'opération de récupération a pris effet, mais KeeWarden n'a pas pu confirmer la persistance de son enregistrement final. Consultez à nouveau les détails de la base ; ne répétez pas l'enregistrement."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'operazione di recupero ha avuto effetto, ma KeeCraft non ha potuto confermare la persistenza del record finale. Controlla di nuovo Dettagli database; non ripetere il salvataggio."
+            "value" : "L'operazione di recupero ha avuto effetto, ma KeeWarden non ha potuto confermare la persistenza del record finale. Controlla di nuovo Dettagli database; non ripetere il salvataggio."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "復旧操作は反映されましたが、KeeCraftは最終記録の永続性を確認できませんでした。データベース詳細を再確認し、保存を繰り返さないでください。"
+            "value" : "復旧操作は反映されましたが、KeeWardenは最終記録の永続性を確認できませんでした。データベース詳細を再確認し、保存を繰り返さないでください。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Операция восстановления вступила в силу, но KeeCraft не удалось подтвердить устойчивость её итоговой записи. Снова проверьте сведения о базе; не повторяйте сохранение."
+            "value" : "Операция восстановления вступила в силу, но KeeWarden не удалось подтвердить устойчивость её итоговой записи. Снова проверьте сведения о базе; не повторяйте сохранение."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "恢复操作已生效，但 KeeCraft 无法确认最终记录的持久性。请再次查看数据库详情；请勿重复存储。"
+            "value" : "恢复操作已生效，但 KeeWarden 无法确认最终记录的持久性。请再次查看数据库详情；请勿重复存储。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "復原操作已生效，但 KeeCraft 無法確認最終記錄的持久性。請再次查看資料庫詳細資訊；請勿重複儲存。"
+            "value" : "復原操作已生效，但 KeeWarden 無法確認最終記錄的持久性。請再次查看資料庫詳細資訊；請勿重複儲存。"
           }
         }
       }
@@ -10899,55 +10899,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die gemeinsame Kopie enthält diese Änderung, aber KeeCraft konnte ihre dauerhafte Speicherung oder automatische Rückübertragung nicht bestätigen. Die ursprüngliche Datenbank wurde durch diese Sicherung nicht aktualisiert. Öffne KeeCraft, um ausstehende Änderungen zu prüfen und ihre verschlüsselten Momentaufnahmen aufzubewahren."
+            "value" : "Die gemeinsame Kopie enthält diese Änderung, aber KeeWarden konnte ihre dauerhafte Speicherung oder automatische Rückübertragung nicht bestätigen. Die ursprüngliche Datenbank wurde durch diese Sicherung nicht aktualisiert. Öffne KeeWarden, um ausstehende Änderungen zu prüfen und ihre verschlüsselten Momentaufnahmen aufzubewahren."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The shared copy contains this change, but KeeCraft could not confirm its durability or automatic write-back. The original database has not been updated by this save. Open KeeCraft to review pending changes and keep their encrypted snapshots."
+            "value" : "The shared copy contains this change, but KeeWarden could not confirm its durability or automatic write-back. The original database has not been updated by this save. Open KeeWarden to review pending changes and keep their encrypted snapshots."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La copia compartida contiene este cambio, pero KeeCraft no pudo confirmar su durabilidad ni su escritura automática en el archivo original. Este guardado no actualizó la base de datos original. Abre KeeCraft para revisar los cambios pendientes y conservar sus instantáneas cifradas."
+            "value" : "La copia compartida contiene este cambio, pero KeeWarden no pudo confirmar su durabilidad ni su escritura automática en el archivo original. Este guardado no actualizó la base de datos original. Abre KeeWarden para revisar los cambios pendientes y conservar sus instantáneas cifradas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La copie partagée contient cette modification, mais KeeCraft n'a pas pu confirmer sa persistance ou son report automatique. Cet enregistrement n'a pas mis à jour la base d'origine. Ouvrez KeeCraft pour examiner les modifications en attente et conserver leurs instantanés chiffrés."
+            "value" : "La copie partagée contient cette modification, mais KeeWarden n'a pas pu confirmer sa persistance ou son report automatique. Cet enregistrement n'a pas mis à jour la base d'origine. Ouvrez KeeWarden pour examiner les modifications en attente et conserver leurs instantanés chiffrés."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La copia condivisa contiene la modifica, ma KeeCraft non ha potuto confermarne la persistenza o la riscrittura automatica. Questo salvataggio non ha aggiornato il database originale. Apri KeeCraft per controllare le modifiche in sospeso e conservare le istantanee cifrate."
+            "value" : "La copia condivisa contiene la modifica, ma KeeWarden non ha potuto confermarne la persistenza o la riscrittura automatica. Questo salvataggio non ha aggiornato il database originale. Apri KeeWarden per controllare le modifiche in sospeso e conservare le istantanee cifrate."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "共有コピーにはこの変更が含まれていますが、KeeCraftは永続性や自動書き戻しを確認できませんでした。今回の保存では元のデータベースは更新されていません。KeeCraftを開き、保留中の変更を確認して暗号化スナップショットを保管してください。"
+            "value" : "共有コピーにはこの変更が含まれていますが、KeeWardenは永続性や自動書き戻しを確認できませんでした。今回の保存では元のデータベースは更新されていません。KeeWardenを開き、保留中の変更を確認して暗号化スナップショットを保管してください。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Общая копия содержит это изменение, но KeeCraft не удалось подтвердить его устойчивость или автоматическую запись в исходный файл. Это сохранение не обновило исходную базу данных. Откройте KeeCraft, проверьте ожидающие изменения и сохраните их зашифрованные снимки."
+            "value" : "Общая копия содержит это изменение, но KeeWarden не удалось подтвердить его устойчивость или автоматическую запись в исходный файл. Это сохранение не обновило исходную базу данных. Откройте KeeWarden, проверьте ожидающие изменения и сохраните их зашифрованные снимки."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "共享副本包含此更改，但 KeeCraft 无法确认其持久性或自动写回。此次存储未更新原始数据库。请打开 KeeCraft，查看待处理更改并保留其加密快照。"
+            "value" : "共享副本包含此更改，但 KeeWarden 无法确认其持久性或自动写回。此次存储未更新原始数据库。请打开 KeeWarden，查看待处理更改并保留其加密快照。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "共享副本包含此變更，但 KeeCraft 無法確認其持久性或自動寫回。此次儲存未更新原始資料庫。請開啟 KeeCraft，查看待處理變更並保留其加密快照。"
+            "value" : "共享副本包含此變更，但 KeeWarden 無法確認其持久性或自動寫回。此次儲存未更新原始資料庫。請開啟 KeeWarden，查看待處理變更並保留其加密快照。"
           }
         }
       }
@@ -11281,55 +11281,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Datenbank ist schreibgeschützt. Öffne KeeCraft, um die Bearbeitung zu aktivieren."
+            "value" : "Diese Datenbank ist schreibgeschützt. Öffne KeeWarden, um die Bearbeitung zu aktivieren."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This database is read-only. Open KeeCraft to enable editing."
+            "value" : "This database is read-only. Open KeeWarden to enable editing."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta base de datos es de solo lectura. Abre KeeCraft para activar la edición."
+            "value" : "Esta base de datos es de solo lectura. Abre KeeWarden para activar la edición."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette base de données est en lecture seule. Ouvrez KeeCraft pour activer la modification."
+            "value" : "Cette base de données est en lecture seule. Ouvrez KeeWarden pour activer la modification."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo database è in sola lettura. Apri KeeCraft per abilitare la modifica."
+            "value" : "Questo database è in sola lettura. Apri KeeWarden per abilitare la modifica."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このデータベースは読み取り専用です。編集するには KeeCraft を開いてください。"
+            "value" : "このデータベースは読み取り専用です。編集するには KeeWarden を開いてください。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Эта база данных доступна только для чтения. Откройте KeeCraft, чтобы включить редактирование."
+            "value" : "Эта база данных доступна только для чтения. Откройте KeeWarden, чтобы включить редактирование."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此数据库为只读。请打开 KeeCraft 以启用编辑。"
+            "value" : "此数据库为只读。请打开 KeeWarden 以启用编辑。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此資料庫為唯讀。請開啟 KeeCraft 以啟用編輯。"
+            "value" : "此資料庫為唯讀。請開啟 KeeWarden 以啟用編輯。"
           }
         }
       }
@@ -11339,55 +11339,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Datenbank ist zu groß, als dass KeeCraft sie öffnen könnte."
+            "value" : "Diese Datenbank ist zu groß, als dass KeeWarden sie öffnen könnte."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This database is too large for KeeCraft to open."
+            "value" : "This database is too large for KeeWarden to open."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta base de datos es demasiado grande para que KeeCraft la abra."
+            "value" : "Esta base de datos es demasiado grande para que KeeWarden la abra."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette base de données est trop volumineuse pour que KeeCraft puisse l'ouvrir."
+            "value" : "Cette base de données est trop volumineuse pour que KeeWarden puisse l'ouvrir."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo database è troppo grande perché KeeCraft possa aprirlo."
+            "value" : "Questo database è troppo grande perché KeeWarden possa aprirlo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このデータベースは大きすぎるため、KeeCraft で開けません。"
+            "value" : "このデータベースは大きすぎるため、KeeWarden で開けません。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Эта база данных слишком большая, чтобы KeeCraft смог её открыть."
+            "value" : "Эта база данных слишком большая, чтобы KeeWarden смог её открыть."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此数据库过大，KeeCraft 无法打开。"
+            "value" : "此数据库过大，KeeWarden 无法打开。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此資料庫過大，KeeCraft 無法開啟。"
+            "value" : "此資料庫過大，KeeWarden 無法開啟。"
           }
         }
       }
@@ -11397,55 +11397,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Datenbank benötigt einen YubiKey, den das automatische Ausfüllen noch nicht verwenden kann. Öffne sie stattdessen in der KeeCraft-App."
+            "value" : "Diese Datenbank benötigt einen YubiKey, den das automatische Ausfüllen noch nicht verwenden kann. Öffne sie stattdessen in der KeeWarden-App."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This database needs a YubiKey, which AutoFill can't use yet. Open it in the KeeCraft app instead."
+            "value" : "This database needs a YubiKey, which AutoFill can't use yet. Open it in the KeeWarden app instead."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta base de datos necesita una YubiKey, que Autorrelleno aún no puede usar. Ábrela en la app KeeCraft."
+            "value" : "Esta base de datos necesita una YubiKey, que Autorrelleno aún no puede usar. Ábrela en la app KeeWarden."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette base de données nécessite une YubiKey, que le remplissage automatique ne peut pas encore utiliser. Ouvrez-la plutôt dans l’app KeeCraft."
+            "value" : "Cette base de données nécessite une YubiKey, que le remplissage automatique ne peut pas encore utiliser. Ouvrez-la plutôt dans l’app KeeWarden."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo database richiede una YubiKey, che l'inserimento automatico non può ancora usare. Aprilo invece nell'app KeeCraft."
+            "value" : "Questo database richiede una YubiKey, che l'inserimento automatico non può ancora usare. Aprilo invece nell'app KeeWarden."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このデータベースには YubiKey が必要ですが、自動入力ではまだ使用できません。代わりに KeeCraft App で開いてください。"
+            "value" : "このデータベースには YubiKey が必要ですが、自動入力ではまだ使用できません。代わりに KeeWarden App で開いてください。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Этой базе данных нужен YubiKey, который автозаполнение пока не может использовать. Откройте её в приложении KeeCraft."
+            "value" : "Этой базе данных нужен YubiKey, который автозаполнение пока не может использовать. Откройте её в приложении KeeWarden."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此数据库需要 YubiKey，而自动填充暂不支持。请改为在 KeeCraft App 中打开。"
+            "value" : "此数据库需要 YubiKey，而自动填充暂不支持。请改为在 KeeWarden App 中打开。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此資料庫需要 YubiKey，而自動填寫暫不支援。請改在 KeeCraft App 中開啟。"
+            "value" : "此資料庫需要 YubiKey，而自動填寫暫不支援。請改在 KeeWarden App 中開啟。"
           }
         }
       }
@@ -11455,55 +11455,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Datenbank benötigt zum Entsperren etwa %1$@ Arbeitsspeicher — mehr als die %2$@, die AutoFill verwenden darf. Öffne den Eintrag in der KeeCraft-App oder verringere die Argon2-Speichereinstellung der Datenbank in einer KeePass-App für den Computer."
+            "value" : "Diese Datenbank benötigt zum Entsperren etwa %1$@ Arbeitsspeicher — mehr als die %2$@, die AutoFill verwenden darf. Öffne den Eintrag in der KeeWarden-App oder verringere die Argon2-Speichereinstellung der Datenbank in einer KeePass-App für den Computer."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "This database needs about %1$@ of memory to unlock, more than the %2$@ AutoFill is allowed to use. Open the entry in the KeeCraft app, or lower the database's Argon2 memory setting in a desktop KeePass app."
+            "value" : "This database needs about %1$@ of memory to unlock, more than the %2$@ AutoFill is allowed to use. Open the entry in the KeeWarden app, or lower the database's Argon2 memory setting in a desktop KeePass app."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta base de datos necesita unos %1$@ de memoria para desbloquearse, más de los %2$@ que el autorrelleno puede usar. Abre la entrada en la app KeeCraft, o reduce el ajuste de memoria Argon2 de la base de datos en una app KeePass de escritorio."
+            "value" : "Esta base de datos necesita unos %1$@ de memoria para desbloquearse, más de los %2$@ que el autorrelleno puede usar. Abre la entrada en la app KeeWarden, o reduce el ajuste de memoria Argon2 de la base de datos en una app KeePass de escritorio."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette base de données a besoin d’environ %1$@ de mémoire pour être déverrouillée, soit plus que les %2$@ autorisés pour AutoFill. Ouvrez l’entrée dans l’app KeeCraft, ou réduisez le réglage de mémoire Argon2 de la base de données dans une app KeePass pour ordinateur."
+            "value" : "Cette base de données a besoin d’environ %1$@ de mémoire pour être déverrouillée, soit plus que les %2$@ autorisés pour AutoFill. Ouvrez l’entrée dans l’app KeeWarden, ou réduisez le réglage de mémoire Argon2 de la base de données dans une app KeePass pour ordinateur."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per sbloccare questo database servono circa %1$@ di memoria, più dei %2$@ che l'inserimento automatico può usare. Apri la voce nell'app KeeCraft oppure riduci l'impostazione della memoria Argon2 del database in un'app KeePass per computer."
+            "value" : "Per sbloccare questo database servono circa %1$@ di memoria, più dei %2$@ che l'inserimento automatico può usare. Apri la voce nell'app KeeWarden oppure riduci l'impostazione della memoria Argon2 del database in un'app KeePass per computer."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このデータベースのロック解除には約 %1$@ のメモリが必要で、自動入力に許可された %2$@ を超えています。KeeCraft App でエントリを開くか、デスクトップ版の KeePass App でデータベースの Argon2 のメモリ設定を下げてください。"
+            "value" : "このデータベースのロック解除には約 %1$@ のメモリが必要で、自動入力に許可された %2$@ を超えています。KeeWarden App でエントリを開くか、デスクトップ版の KeePass App でデータベースの Argon2 のメモリ設定を下げてください。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для разблокировки этой базе данных нужно около %1$@ памяти — больше, чем %2$@, доступные автозаполнению. Откройте запись в приложении KeeCraft или уменьшите параметр памяти Argon2 базы данных в настольном приложении KeePass."
+            "value" : "Для разблокировки этой базе данных нужно около %1$@ памяти — больше, чем %2$@, доступные автозаполнению. Откройте запись в приложении KeeWarden или уменьшите параметр памяти Argon2 базы данных в настольном приложении KeePass."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "解锁此数据库大约需要 %1$@ 内存，超出了自动填充可使用的 %2$@ 上限。请在 KeeCraft App 中打开该条目，或在桌面版 KeePass 应用中调低数据库的 Argon2 内存设置。"
+            "value" : "解锁此数据库大约需要 %1$@ 内存，超出了自动填充可使用的 %2$@ 上限。请在 KeeWarden App 中打开该条目，或在桌面版 KeePass 应用中调低数据库的 Argon2 内存设置。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "解鎖此資料庫大約需要 %1$@ 記憶體，超出了自動填寫可使用的 %2$@ 上限。請在 KeeCraft App 中開啟該項目，或在桌面版 KeePass App 中調低資料庫的 Argon2 記憶體設定。"
+            "value" : "解鎖此資料庫大約需要 %1$@ 記憶體，超出了自動填寫可使用的 %2$@ 上限。請在 KeeWarden App 中開啟該項目，或在桌面版 KeePass App 中調低資料庫的 Argon2 記憶體設定。"
           }
         }
       }
@@ -11513,55 +11513,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Datenbank verwendet ein älteres KeePass-Format, das KeeCraft noch nicht unterstützt."
+            "value" : "Diese Datenbank verwendet ein älteres KeePass-Format, das KeeWarden noch nicht unterstützt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This database uses an older KeePass format that KeeCraft does not support yet."
+            "value" : "This database uses an older KeePass format that KeeWarden does not support yet."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta base de datos utiliza un formato de KeePass más antiguo que KeeCraft aún no admite."
+            "value" : "Esta base de datos utiliza un formato de KeePass más antiguo que KeeWarden aún no admite."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette base de données utilise un ancien format KeePass que KeeCraft ne prend pas encore en charge."
+            "value" : "Cette base de données utilise un ancien format KeePass que KeeWarden ne prend pas encore en charge."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo database usa un formato KeePass meno recente che KeeCraft non supporta ancora."
+            "value" : "Questo database usa un formato KeePass meno recente che KeeWarden non supporta ancora."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このデータベースは、KeeCraft がまだ対応していない古い KeePass 形式を使用しています。"
+            "value" : "このデータベースは、KeeWarden がまだ対応していない古い KeePass 形式を使用しています。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Эта база данных использует более старый формат KeePass, который KeeCraft пока не поддерживает."
+            "value" : "Эта база данных использует более старый формат KeePass, который KeeWarden пока не поддерживает."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此数据库使用 KeeCraft 尚不支持的较旧 KeePass 格式。"
+            "value" : "此数据库使用 KeeWarden 尚不支持的较旧 KeePass 格式。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此資料庫使用 KeeCraft 尚不支援的較舊 KeePass 格式。"
+            "value" : "此資料庫使用 KeeWarden 尚不支援的較舊 KeePass 格式。"
           }
         }
       }
@@ -11623,31 +11623,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Symbole dieser Datenbank liegen in einer Form vor, zu der KeeCraft nichts hinzufügen kann, ohne die bereits vorhandenen zu gefährden."
+            "value" : "Die Symbole dieser Datenbank liegen in einer Form vor, zu der KeeWarden nichts hinzufügen kann, ohne die bereits vorhandenen zu gefährden."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This database's icons are stored in a form KeeCraft cannot add to without risking the ones already there."
+            "value" : "This database's icons are stored in a form KeeWarden cannot add to without risking the ones already there."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los iconos de esta base de datos están guardados en un formato al que KeeCraft no puede añadir nada sin poner en riesgo los que ya contiene."
+            "value" : "Los iconos de esta base de datos están guardados en un formato al que KeeWarden no puede añadir nada sin poner en riesgo los que ya contiene."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les icônes de cette base de données sont enregistrées sous une forme à laquelle KeeCraft ne peut rien ajouter sans risquer celles qui s’y trouvent déjà."
+            "value" : "Les icônes de cette base de données sont enregistrées sous une forme à laquelle KeeWarden ne peut rien ajouter sans risquer celles qui s’y trouvent déjà."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le icone di questo database sono archiviate in una forma a cui KeeCraft non può aggiungerne altre senza mettere a rischio quelle già presenti."
+            "value" : "Le icone di questo database sono archiviate in una forma a cui KeeWarden non può aggiungerne altre senza mettere a rischio quelle già presenti."
           }
         },
         "ja" : {
@@ -11659,19 +11659,19 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Значки этой базы данных хранятся в таком виде, что KeeCraft не может добавить к ним новые, не рискуя уже существующими."
+            "value" : "Значки этой базы данных хранятся в таком виде, что KeeWarden не может добавить к ним новые, не рискуя уже существующими."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此数据库的图标存储形式特殊，KeeCraft 无法在不危及现有图标的情况下添加新图标。"
+            "value" : "此数据库的图标存储形式特殊，KeeWarden 无法在不危及现有图标的情况下添加新图标。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此資料庫的圖示儲存形式特殊，KeeCraft 無法在不危及現有圖示的情況下新增圖示。"
+            "value" : "此資料庫的圖示儲存形式特殊，KeeWarden 無法在不危及現有圖示的情況下新增圖示。"
           }
         }
       }
@@ -11953,55 +11953,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Datei ist keine Textdatei, die KeeCraft lesen kann."
+            "value" : "Diese Datei ist keine Textdatei, die KeeWarden lesen kann."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This file is not a text file KeeCraft can read."
+            "value" : "This file is not a text file KeeWarden can read."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este archivo no es un archivo de texto que KeeCraft pueda leer."
+            "value" : "Este archivo no es un archivo de texto que KeeWarden pueda leer."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce fichier n’est pas un fichier texte lisible par KeeCraft."
+            "value" : "Ce fichier n’est pas un fichier texte lisible par KeeWarden."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo file non è un file di testo che KeeCraft può leggere."
+            "value" : "Questo file non è un file di testo che KeeWarden può leggere."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このファイルはKeeCraftが読み取れるテキストファイルではありません。"
+            "value" : "このファイルはKeeWardenが読み取れるテキストファイルではありません。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Этот файл не является текстовым файлом, который KeeCraft может прочитать."
+            "value" : "Этот файл не является текстовым файлом, который KeeWarden может прочитать."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此文件不是 KeeCraft 可读取的文本文件。"
+            "value" : "此文件不是 KeeWarden 可读取的文本文件。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此檔案不是 KeeCraft 可讀取的文字檔案。"
+            "value" : "此檔案不是 KeeWarden 可讀取的文字檔案。"
           }
         }
       }
@@ -12011,55 +12011,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Datei ist kein Export aus Apple Passwörter. KeeCraft kann derzeit nur die CSV-Datei importieren, die die App „Passwörter“ exportiert."
+            "value" : "Diese Datei ist kein Export aus Apple Passwörter. KeeWarden kann derzeit nur die CSV-Datei importieren, die die App „Passwörter“ exportiert."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This file is not an Apple Passwords export. KeeCraft can currently import only the CSV file that the Passwords app exports."
+            "value" : "This file is not an Apple Passwords export. KeeWarden can currently import only the CSV file that the Passwords app exports."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este archivo no es una exportación de Contraseñas de Apple. Por ahora, KeeCraft solo puede importar el archivo CSV que exporta la app Contraseñas."
+            "value" : "Este archivo no es una exportación de Contraseñas de Apple. Por ahora, KeeWarden solo puede importar el archivo CSV que exporta la app Contraseñas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce fichier n’est pas une exportation d’Apple Mots de passe. KeeCraft ne peut actuellement importer que le fichier CSV exporté par l’app Mots de passe."
+            "value" : "Ce fichier n’est pas une exportation d’Apple Mots de passe. KeeWarden ne peut actuellement importer que le fichier CSV exporté par l’app Mots de passe."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo file non è un'esportazione di Password di Apple. Al momento KeeCraft può importare solo il file CSV esportato dall'app Password."
+            "value" : "Questo file non è un'esportazione di Password di Apple. Al momento KeeWarden può importare solo il file CSV esportato dall'app Password."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このファイルはAppleの「パスワード」の書き出しファイルではありません。KeeCraftが現在読み込めるのは、「パスワード」App が書き出すCSVファイルだけです。"
+            "value" : "このファイルはAppleの「パスワード」の書き出しファイルではありません。KeeWardenが現在読み込めるのは、「パスワード」App が書き出すCSVファイルだけです。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Этот файл не является экспортом «Паролей» Apple. Сейчас KeeCraft может импортировать только CSV-файл, экспортированный приложением «Пароли»."
+            "value" : "Этот файл не является экспортом «Паролей» Apple. Сейчас KeeWarden может импортировать только CSV-файл, экспортированный приложением «Пароли»."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此文件不是 Apple“密码”的导出文件。KeeCraft 目前只能导入“密码” App 导出的 CSV 文件。"
+            "value" : "此文件不是 Apple“密码”的导出文件。KeeWarden 目前只能导入“密码” App 导出的 CSV 文件。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此檔案不是 Apple「密碼」的匯出檔案。KeeCraft 目前只能匯入「密碼」App 匯出的 CSV 檔案。"
+            "value" : "此檔案不是 Apple「密碼」的匯出檔案。KeeWarden 目前只能匯入「密碼」App 匯出的 CSV 檔案。"
           }
         }
       }
@@ -12121,55 +12121,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mit dieser Datei würden die Anhänge so groß, dass KeeCraft die Datenbank nicht mehr öffnen könnte."
+            "value" : "Mit dieser Datei würden die Anhänge so groß, dass KeeWarden die Datenbank nicht mehr öffnen könnte."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This file would make the attachments too large for KeeCraft to open the database again."
+            "value" : "This file would make the attachments too large for KeeWarden to open the database again."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con este archivo, los archivos adjuntos serían demasiado grandes para que KeeCraft pudiera volver a abrir la base de datos."
+            "value" : "Con este archivo, los archivos adjuntos serían demasiado grandes para que KeeWarden pudiera volver a abrir la base de datos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avec ce fichier, les pièces jointes deviendraient trop volumineuses pour que KeeCraft puisse rouvrir la base de données."
+            "value" : "Avec ce fichier, les pièces jointes deviendraient trop volumineuses pour que KeeWarden puisse rouvrir la base de données."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con questo file gli allegati diventerebbero troppo grandi perché KeeCraft possa riaprire il database."
+            "value" : "Con questo file gli allegati diventerebbero troppo grandi perché KeeWarden possa riaprire il database."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このファイルを追加すると添付ファイルが大きくなりすぎ、KeeCraft でデータベースを開けなくなります。"
+            "value" : "このファイルを追加すると添付ファイルが大きくなりすぎ、KeeWarden でデータベースを開けなくなります。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "С этим файлом вложения станут слишком большими, и KeeCraft не сможет снова открыть базу данных."
+            "value" : "С этим файлом вложения станут слишком большими, и KeeWarden не сможет снова открыть базу данных."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "添加此文件后，附件会过大，KeeCraft 将无法再次打开此数据库。"
+            "value" : "添加此文件后，附件会过大，KeeWarden 将无法再次打开此数据库。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新增此檔案後，附件會過大，KeeCraft 將無法再次開啟此資料庫。"
+            "value" : "新增此檔案後，附件會過大，KeeWarden 將無法再次開啟此資料庫。"
           }
         }
       }
@@ -12399,55 +12399,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Schlüsseldatei hat eine Version, die KeeCraft nicht unterstützt."
+            "value" : "Diese Schlüsseldatei hat eine Version, die KeeWarden nicht unterstützt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This key file uses a version KeeCraft does not support."
+            "value" : "This key file uses a version KeeWarden does not support."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este archivo de clave usa una versión que KeeCraft no admite."
+            "value" : "Este archivo de clave usa una versión que KeeWarden no admite."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce fichier de clé utilise une version que KeeCraft ne prend pas en charge."
+            "value" : "Ce fichier de clé utilise une version que KeeWarden ne prend pas en charge."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo file chiave usa una versione che KeeCraft non supporta."
+            "value" : "Questo file chiave usa una versione che KeeWarden non supporta."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このキーファイルは KeeCraft が対応していないバージョンです。"
+            "value" : "このキーファイルは KeeWarden が対応していないバージョンです。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Этот файл ключа использует версию, которую KeeCraft не поддерживает."
+            "value" : "Этот файл ключа использует версию, которую KeeWarden не поддерживает."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此密钥文件使用的版本 KeeCraft 不支持。"
+            "value" : "此密钥文件使用的版本 KeeWarden 不支持。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此金鑰檔案使用的版本 KeeCraft 不支援。"
+            "value" : "此金鑰檔案使用的版本 KeeWarden 不支援。"
           }
         }
       }
@@ -12729,55 +12729,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Sicherung hat die Datenbankdatei nicht ersetzt, aber KeeCraft konnte das Löschen ihres Wiederherstellungseintrags nicht bestätigen. Öffne die Datenbankdetails, bevor du einen neuen Vorgang startest."
+            "value" : "Diese Sicherung hat die Datenbankdatei nicht ersetzt, aber KeeWarden konnte das Löschen ihres Wiederherstellungseintrags nicht bestätigen. Öffne die Datenbankdetails, bevor du einen neuen Vorgang startest."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This save did not replace the database file, but KeeCraft could not confirm that its recovery record was cleared. Open Database Details before trying a new operation."
+            "value" : "This save did not replace the database file, but KeeWarden could not confirm that its recovery record was cleared. Open Database Details before trying a new operation."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este guardado no reemplazó el archivo de la base de datos, pero KeeCraft no pudo confirmar que se borrara su registro de recuperación. Abre Detalles de la base de datos antes de intentar una nueva operación."
+            "value" : "Este guardado no reemplazó el archivo de la base de datos, pero KeeWarden no pudo confirmar que se borrara su registro de recuperación. Abre Detalles de la base de datos antes de intentar una nueva operación."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cet enregistrement n'a pas remplacé le fichier de la base, mais KeeCraft n'a pas pu confirmer l'effacement de son enregistrement de récupération. Ouvrez les détails de la base avant de lancer une nouvelle opération."
+            "value" : "Cet enregistrement n'a pas remplacé le fichier de la base, mais KeeWarden n'a pas pu confirmer l'effacement de son enregistrement de récupération. Ouvrez les détails de la base avant de lancer une nouvelle opération."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo salvataggio non ha sostituito il file del database, ma KeeCraft non ha potuto confermare la cancellazione del record di recupero. Apri Dettagli database prima di tentare una nuova operazione."
+            "value" : "Questo salvataggio non ha sostituito il file del database, ma KeeWarden non ha potuto confermare la cancellazione del record di recupero. Apri Dettagli database prima di tentare una nuova operazione."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今回の保存ではデータベースファイルは置き換えられていませんが、KeeCraftは復旧記録の消去を確認できませんでした。新しい操作を試す前にデータベース詳細を開いてください。"
+            "value" : "今回の保存ではデータベースファイルは置き換えられていませんが、KeeWardenは復旧記録の消去を確認できませんでした。新しい操作を試す前にデータベース詳細を開いてください。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Это сохранение не заменило файл базы данных, но KeeCraft не удалось подтвердить очистку записи восстановления. Откройте сведения о базе, прежде чем начинать новую операцию."
+            "value" : "Это сохранение не заменило файл базы данных, но KeeWarden не удалось подтвердить очистку записи восстановления. Откройте сведения о базе, прежде чем начинать новую операцию."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此次存储未替换数据库文件，但 KeeCraft 无法确认其恢复记录是否已清除。尝试新操作前，请打开数据库详情。"
+            "value" : "此次存储未替换数据库文件，但 KeeWarden 无法确认其恢复记录是否已清除。尝试新操作前，请打开数据库详情。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此次儲存未取代資料庫檔案，但 KeeCraft 無法確認其復原記錄是否已清除。嘗試新操作前，請開啟資料庫詳細資訊。"
+            "value" : "此次儲存未取代資料庫檔案，但 KeeWarden 無法確認其復原記錄是否已清除。嘗試新操作前，請開啟資料庫詳細資訊。"
           }
         }
       }
@@ -12995,55 +12995,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktiviere AutoFill für eine Datenbank in den KeeCraft-Einstellungen, um sie hier zu verwenden."
+            "value" : "Aktiviere AutoFill für eine Datenbank in den KeeWarden-Einstellungen, um sie hier zu verwenden."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Turn on AutoFill for a database in KeeCraft’s settings to use it here."
+            "value" : "Turn on AutoFill for a database in KeeWarden’s settings to use it here."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activa Autorrelleno para una base de datos en los ajustes de KeeCraft para usarlo aquí."
+            "value" : "Activa Autorrelleno para una base de datos en los ajustes de KeeWarden para usarlo aquí."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activez le remplissage automatique pour une base de données dans les réglages de KeeCraft pour l’utiliser ici."
+            "value" : "Activez le remplissage automatique pour une base de données dans les réglages de KeeWarden pour l’utiliser ici."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Attiva l'inserimento automatico per un database nelle impostazioni di KeeCraft per usarlo qui."
+            "value" : "Attiva l'inserimento automatico per un database nelle impostazioni di KeeWarden per usarlo qui."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft の設定でデータベースの自動入力をオンにすると、ここで使用できます。"
+            "value" : "KeeWarden の設定でデータベースの自動入力をオンにすると、ここで使用できます。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Включите автозаполнение для базы данных в настройках KeeCraft, чтобы использовать её здесь."
+            "value" : "Включите автозаполнение для базы данных в настройках KeeWarden, чтобы использовать её здесь."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 KeeCraft 的设置中为数据库开启自动填充，即可在此处使用。"
+            "value" : "在 KeeWarden 的设置中为数据库开启自动填充，即可在此处使用。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 KeeCraft 的設定中為資料庫開啟自動填寫，即可在此處使用。"
+            "value" : "在 KeeWarden 的設定中為資料庫開啟自動填寫，即可在此處使用。"
           }
         }
       }
@@ -13319,55 +13319,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft entsperren"
+            "value" : "KeeWarden entsperren"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unlock KeeCraft"
+            "value" : "Unlock KeeWarden"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desbloquear KeeCraft"
+            "value" : "Desbloquear KeeWarden"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déverrouiller KeeCraft"
+            "value" : "Déverrouiller KeeWarden"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sblocca KeeCraft"
+            "value" : "Sblocca KeeWarden"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft のロックを解除"
+            "value" : "KeeWarden のロックを解除"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Разблокировать KeeCraft"
+            "value" : "Разблокировать KeeWarden"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "解锁 KeeCraft"
+            "value" : "解锁 KeeWarden"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "解鎖 KeeCraft"
+            "value" : "解鎖 KeeWarden"
           }
         }
       }
@@ -13377,55 +13377,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft für AutoFill entsperren"
+            "value" : "KeeWarden für AutoFill entsperren"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unlock KeeCraft for AutoFill"
+            "value" : "Unlock KeeWarden for AutoFill"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desbloquear KeeCraft para el autorrelleno"
+            "value" : "Desbloquear KeeWarden para el autorrelleno"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déverrouiller KeeCraft pour le remplissage automatique"
+            "value" : "Déverrouiller KeeWarden pour le remplissage automatique"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sblocca KeeCraft per l'inserimento automatico"
+            "value" : "Sblocca KeeWarden per l'inserimento automatico"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自動入力のために KeeCraft のロックを解除"
+            "value" : "自動入力のために KeeWarden のロックを解除"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Разблокировать KeeCraft для автозаполнения"
+            "value" : "Разблокировать KeeWarden для автозаполнения"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "解锁 KeeCraft 以使用自动填充"
+            "value" : "解锁 KeeWarden 以使用自动填充"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "解鎖 KeeCraft 以使用自動填寫"
+            "value" : "解鎖 KeeWarden 以使用自動填寫"
           }
         }
       }
@@ -14221,55 +14221,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn KeeCraft nicht die aktive App ist"
+            "value" : "Wenn KeeWarden nicht die aktive App ist"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When KeeCraft Is Not the Active App"
+            "value" : "When KeeWarden Is Not the Active App"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuando KeeCraft no es la app activa"
+            "value" : "Cuando KeeWarden no es la app activa"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lorsque KeeCraft n'est pas l'app active"
+            "value" : "Lorsque KeeWarden n'est pas l'app active"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando KeeCraft non è l'app attiva"
+            "value" : "Quando KeeWarden non è l'app attiva"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft が使用中でないとき"
+            "value" : "KeeWarden が使用中でないとき"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Когда KeeCraft не является активным приложением"
+            "value" : "Когда KeeWarden не является активным приложением"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "当 KeeCraft 不在前台时"
+            "value" : "当 KeeWarden 不在前台时"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "當 KeeCraft 不在前景時"
+            "value" : "當 KeeWarden 不在前景時"
           }
         }
       }

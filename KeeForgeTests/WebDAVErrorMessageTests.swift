@@ -159,7 +159,7 @@ final class WebDAVErrorMessageTests: XCTestCase {
             ),
             (
                 .clientCertificateRequired(.clientCertificateRequired),
-                "Could not establish a secure connection. The server requires a client certificate, which KeeCraft does not support."
+                "Could not establish a secure connection. The server requires a client certificate, which KeeWarden does not support."
             ),
             (
                 .secureConnectionRequired(.appTransportSecurityRequiresSecureConnection),

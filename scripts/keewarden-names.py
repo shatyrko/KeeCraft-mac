@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Show the name KeeCraft in the string catalogs.
+"""Show the name KeeWarden in the string catalogs.
 
 The code keeps the text keys of KeeForge, so changes from there merge without
 conflicts. Only the values the user sees change. Run it after every merge:
 
-    python3 scripts/keecraft-names.py          write the catalogs
-    python3 scripts/keecraft-names.py --check  only say whether something is missing
+    python3 scripts/keewarden-names.py          write the catalogs
+    python3 scripts/keewarden-names.py --check  only say whether something is missing
 """
 import json
 import pathlib
 import re
 import sys
 
-OLD, NEW = "KeeForge", "KeeCraft"
+OLD, NEW = "KeeForge", "KeeWarden"
 # Files of the original project keep its name.
 KEEP = {"KeeForge KDBX recovery tool", "Original Project: KeeForge"}
 ROOT = pathlib.Path(__file__).resolve().parent.parent

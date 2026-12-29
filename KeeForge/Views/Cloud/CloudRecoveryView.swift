@@ -65,7 +65,7 @@ struct CloudRecoveryView: View {
                     Text("KeeForge can't read this cloud creation record. Export its encrypted copy if you need it, then discard the record.")
                     if record.hasPayload {
                         Button("Export Encrypted Copy") {
-                            perform { (try PendingUploadQueue.readUnreadableCreationPayload(record), "KeeCraft copy \(record.name).kdbx") }
+                            perform { (try PendingUploadQueue.readUnreadableCreationPayload(record), "KeeWarden copy \(record.name).kdbx") }
                         }
                         .macPlainRowButton()
                         .accessibilityIdentifier("cloud.recovery.unreadable.\(record.name).export")
@@ -87,7 +87,7 @@ struct CloudRecoveryView: View {
                         perform {
                             let data = try PendingUploadQueue.readImmutablePayload(stored)
                             let name = reference.map { DatabaseExportService.currentCopyFilename(for: $0, date: .now) }
-                                ?? "KeeCraft copy \(Int(Date().timeIntervalSince1970)).kdbx"
+                                ?? "KeeWarden copy \(Int(Date().timeIntervalSince1970)).kdbx"
                             return (data, name)
                         }
                     }

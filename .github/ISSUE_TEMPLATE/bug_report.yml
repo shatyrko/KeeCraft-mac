@@ -1,5 +1,5 @@
 name: Bug report
-description: Something isn't working correctly in KeeCraft for Mac
+description: Something isn't working correctly in KeeWarden for Mac
 type: Bug
 body:
   - type: markdown
@@ -29,7 +29,7 @@ body:
   - type: input
     id: app-version
     attributes:
-      label: KeeCraft version
+      label: KeeWarden version
       description: Settings → About.
       placeholder: e.g. 1.4.2
     validations:

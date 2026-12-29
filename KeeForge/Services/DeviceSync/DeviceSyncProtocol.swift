@@ -2,7 +2,7 @@
 import CryptoKit
 import Foundation
 
-/// The words of the sync protocol, version 1, which KeeCraft on Linux speaks too. What they mean is
+/// The words of the sync protocol, version 1, which KeeWarden on Linux speaks too. What they mean is
 /// written down in the protocol's description; change that first.
 enum DeviceSyncProtocol {
     static let version = 1

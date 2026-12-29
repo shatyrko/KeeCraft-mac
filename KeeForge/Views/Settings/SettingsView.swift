@@ -634,7 +634,7 @@ private struct AboutSectionContent: View {
 
     private var aboutSection: some View {
         Section("About") {
-            LabeledContent("App", value: "KeeCraft")
+            LabeledContent("App", value: "KeeWarden")
 
             LabeledContent("Version", value: AppVersion.withCommit)
 

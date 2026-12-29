@@ -249,7 +249,7 @@ private final class ScreenProtectionViewController: UIViewController {
         view.addSubview(icon)
 
         let title = UILabel()
-        title.text = "KeeCraft"
+        title.text = "KeeWarden"
         title.font = UIFontMetrics(forTextStyle: .title3).scaledFont(for: .systemFont(ofSize: 19, weight: .semibold))
         title.adjustsFontForContentSizeCategory = true
         title.textColor = .label

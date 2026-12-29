@@ -104,7 +104,7 @@ final class MacDatabasesLauncherViewController: NSViewController, NSTableViewDat
             icon.widthAnchor.constraint(equalToConstant: 84),
             icon.heightAnchor.constraint(equalToConstant: 84),
         ])
-        let name = NSTextField(labelWithString: "KeeCraft")
+        let name = NSTextField(labelWithString: "KeeWarden")
         name.font = .systemFont(ofSize: 26, weight: .bold)
         versionField.stringValue = Self.versionText(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String)
         versionField.font = .systemFont(ofSize: 12)

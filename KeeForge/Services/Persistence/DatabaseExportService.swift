@@ -122,7 +122,7 @@ enum DatabaseExportService {
     // MARK: - Filenames
 
     static func currentCopyFilename(for reference: DatabaseReference, date: Date, timeZone: TimeZone = .current) -> String {
-        "\(baseName(of: reference)) (KeeCraft copy \(suffixTimestamp(for: date, timeZone: timeZone))).kdbx"
+        "\(baseName(of: reference)) (KeeWarden copy \(suffixTimestamp(for: date, timeZone: timeZone))).kdbx"
     }
 
     static func backupFilename(for reference: DatabaseReference, backup: Backup, timeZone: TimeZone = .current) -> String {

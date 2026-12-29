@@ -10,8 +10,8 @@
       "layers" : [
         {
           "glass" : false,
-          "image-name" : "KeeCraft-key.svg",
-          "name" : "KeeCraft-key"
+          "image-name" : "KeeWarden-key.svg",
+          "name" : "KeeWarden-key"
         }
       ],
       "shadow" : {

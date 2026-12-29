@@ -432,7 +432,7 @@ struct MacAboutSettingsTab: View {
                     .accessibilityHidden(true)
                     .gridColumnAlignment(.trailing)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: "KeeCraft").font(.title.bold())
+                    Text(verbatim: "KeeWarden").font(.title.bold())
                     Text("Version \(version)").foregroundStyle(.secondary).textSelection(.enabled)
                 }
             }

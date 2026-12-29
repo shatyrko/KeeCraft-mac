@@ -1,22 +1,22 @@
 # About this fork
 
-KeeCraft for Mac is a modified version of [KeeForge](https://github.com/KeeForge/KeeForge),
+KeeWarden for Mac is a modified version of [KeeForge](https://github.com/KeeForge/KeeForge),
 based on release 1.24.0 and changed by Oleksiy Shatyrko since December 2026. The
 license is unchanged (GPLv3). For the original app, use the App Store or the
 KeeForge releases.
 
 ## The name
 
-People see the name KeeCraft. Inside, the old name stays on purpose:
+People see the name KeeWarden. Inside, the old name stays on purpose:
 
 - Folders, targets, modules and text keys, so that changes from KeeForge merge
-  without conflicts. `python3 scripts/keecraft-names.py` puts the new name into the
+  without conflicts. `python3 scripts/keewarden-names.py` puts the new name into the
   string catalogs. Run it after every merge.
 - The bundle ID, the settings keys and the app's data folder, so that an update
   keeps settings, databases and paired devices.
 - The words that go into the keys of the browser link, so that it stays compatible.
 
-A new text is written with KeeCraft in the code. A link to this project comes from
+A new text is written with KeeWarden in the code. A link to this project comes from
 `ProjectLinks`.
 
 ## Changes
@@ -56,7 +56,7 @@ A new text is written with KeeCraft in the code. A link to this project comes fr
 - A database bar with a menu of the other databases, and doors that close and
   open when locking and unlocking (Mac).
 - Sync of a database directly between paired devices, off until turned on (Mac).
-- Entry types in the sidebar, shared with KeeCraft on Linux, with own types.
+- Entry types in the sidebar, shared with KeeWarden on Linux, with own types.
 - SSH keys with a passphrase, a question before the SSH agent signs, Auto-Type,
   and Large Type that fills the screen, also from the password generator.
 - Search in custom fields, and in one field at a time (`user:`, `url:`, `tag:`).
@@ -74,12 +74,12 @@ on `main`. It builds the app, runs the unit tests and, when both succeed,
 publishes a release with the app. `project-self-built.yml` describes that build: it is
 signed without an Apple team, so Touch ID unlock, system AutoFill, the browser
 extension link and saved WebDAV or FTP passwords do not work in it. A YubiKey
-does, once KeeCraft is allowed under System Settings > Privacy & Security >
+does, once KeeWarden is allowed under System Settings > Privacy & Security >
 Input Monitoring. macOS ties that permission to one exact build, so expect to
-remove KeeCraft from the list and allow it again after an update.
+remove KeeWarden from the list and allow it again after an update.
 
 ## Taking updates from KeeForge
 
 By hand, after reading the changes: `git fetch upstream`, then merge or
-cherry-pick, then `python3 scripts/keecraft-names.py`. `upstream` is never merged
+cherry-pick, then `python3 scripts/keewarden-names.py`. `upstream` is never merged
 automatically.

@@ -114,7 +114,7 @@ enum WhatsNewCatalog {
                     detail: "KeeForge for Mac is rebuilt from the ground up as a native Mac app. Find it on the Mac App Store or download it from GitHub.",
                     systemImage: "macbook",
                     platforms: [.iOS],
-                    links: URL(string: "https://github.com/shatyrko/KeeCraft-mac/releases/latest").map {
+                    links: URL(string: "https://github.com/shatyrko/KeeWarden-mac/releases/latest").map {
                         [WhatsNewFeatureLink(title: "Download the latest release", url: $0)]
                     } ?? []
                 ),

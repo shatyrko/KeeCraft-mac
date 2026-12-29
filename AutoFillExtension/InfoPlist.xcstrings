@@ -7,55 +7,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft AutoFill"
+            "value" : "KeeWarden AutoFill"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft AutoFill"
+            "value" : "KeeWarden AutoFill"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft AutoFill"
+            "value" : "KeeWarden AutoFill"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft AutoFill"
+            "value" : "KeeWarden AutoFill"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft AutoFill"
+            "value" : "KeeWarden AutoFill"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft 自動入力"
+            "value" : "KeeWarden 自動入力"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Автозаполнение KeeCraft"
+            "value" : "Автозаполнение KeeWarden"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft 自动填充"
+            "value" : "KeeWarden 自动填充"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraft 自動填寫"
+            "value" : "KeeWarden 自動填寫"
           }
         }
       }
@@ -67,55 +67,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraftAutoFill"
+            "value" : "KeeWardenAutoFill"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "KeeCraftAutoFill"
+            "value" : "KeeWardenAutoFill"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraftAutoFill"
+            "value" : "KeeWardenAutoFill"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraftAutoFill"
+            "value" : "KeeWardenAutoFill"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraftAutoFill"
+            "value" : "KeeWardenAutoFill"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraftAutoFill"
+            "value" : "KeeWardenAutoFill"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraftAutoFill"
+            "value" : "KeeWardenAutoFill"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraftAutoFill"
+            "value" : "KeeWardenAutoFill"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeCraftAutoFill"
+            "value" : "KeeWardenAutoFill"
           }
         }
       }

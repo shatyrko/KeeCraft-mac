@@ -10,7 +10,7 @@ targets:
       base:
         # The ID keeps its old name: settings, databases and paired devices hang on it.
         PRODUCT_BUNDLE_IDENTIFIER: io.github.shatyrko.keeforge
-        PRODUCT_NAME: KeeCraft
+        PRODUCT_NAME: KeeWarden
         CODE_SIGN_STYLE: Manual
         CODE_SIGN_IDENTITY: "-"
         CODE_SIGN_ENTITLEMENTS: KeeForgeMac/KeeForgeMacSelfBuilt.entitlements
