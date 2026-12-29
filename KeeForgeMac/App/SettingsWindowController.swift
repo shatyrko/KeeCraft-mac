@@ -12,13 +12,15 @@ final class SettingsWindowController: NSWindowController {
         sshAgent: MacSSHAgentController,
         browserBridge: MacBrowserBridgeController,
         browserHosts: any BrowserHostInstalling,
+        deviceSync: DeviceSyncService? = nil,
         prepareWindow: (NSWindow) -> Void = { window in
             window.sharingType = ScreenProtectionService.windowSharingType(blockCapture: SettingsService.blockScreenCapture)
         }
     ) {
         tabs = MacSettingsTabController(listViewModel: listViewModel, sessionStore: sessionStore,
                                        quickAccess: quickAccess, sshAgent: sshAgent,
-                                       browserBridge: MacBrowserBridgeSettingsModel(controller: browserBridge, installer: browserHosts))
+                                       browserBridge: MacBrowserBridgeSettingsModel(controller: browserBridge, installer: browserHosts),
+                                       deviceSync: deviceSync)
         let window = SettingsWindow(contentViewController: tabs)
         window.styleMask = [.titled, .closable]
         window.identifier = NSUserInterfaceItemIdentifier("settings")
@@ -43,7 +45,7 @@ final class SettingsWindowController: NSWindowController {
 }
 
 enum MacSettingsTab: String, CaseIterable {
-    case general, security, autofill, quickSearch = "quick-search", sshAgent = "ssh-agent", browsers, appearance, servers, about
+    case general, security, autofill, quickSearch = "quick-search", sshAgent = "ssh-agent", browsers, appearance, sync, servers, about
 
     var identifier: String { "settings.tab.\(rawValue)" }
     var title: String {
@@ -55,6 +57,7 @@ enum MacSettingsTab: String, CaseIterable {
         case .sshAgent: String(localized: "SSH Agent")
         case .browsers: String(localized: "Browsers")
         case .appearance: String(localized: "Appearance")
+        case .sync: String(localized: "Sync")
         case .servers: String(localized: "Servers")
         case .about: String(localized: "About")
         }
@@ -68,6 +71,7 @@ enum MacSettingsTab: String, CaseIterable {
         case .sshAgent: "terminal"
         case .browsers: "globe"
         case .appearance: "circle.lefthalf.filled"
+        case .sync: "arrow.triangle.2.circlepath"
         case .servers: "server.rack"
         case .about: "info.circle"
         }
@@ -78,6 +82,8 @@ enum MacSettingsTab: String, CaseIterable {
 final class MacSettingsTabController: NSTabViewController {
     let settings: AppSettingsViewModel
     let browserBridge: MacBrowserBridgeSettingsModel?
+    private let deviceSync: DeviceSyncService?
+    private var isShown = false
     private var acknowledgmentsSheet: NSWindow?
     var presentAlert: (NSAlert, NSWindow, @escaping (NSApplication.ModalResponse) -> Void) -> Void = {
         $0.beginSheetModal(for: $1, completionHandler: $2)
@@ -86,9 +92,11 @@ final class MacSettingsTabController: NSTabViewController {
     init(listViewModel: DatabaseListViewModel, sessionStore: DatabaseSessionStore?,
          quickAccess: MacQuickAccessController?, sshAgent: MacSSHAgentController?,
          browserBridge: MacBrowserBridgeSettingsModel?,
+         deviceSync: DeviceSyncService? = nil,
          settings: AppSettingsViewModel = AppSettingsViewModel()) {
         self.settings = settings
         self.browserBridge = browserBridge
+        self.deviceSync = deviceSync
         super.init(nibName: nil, bundle: nil)
         settings.connect(to: sessionStore)
         tabStyle = .toolbar
@@ -113,6 +121,10 @@ final class MacSettingsTabController: NSTabViewController {
                                                          remove: { [weak self] in self?.confirmRemoveBrowser($0) },
                                                          removeAll: { [weak self] in self?.confirmRemoveAllBrowsers() }))
             case .appearance: content = AnyView(MacAppearanceSettingsTab(settings: settings))
+            case .sync:
+                guard let deviceSync else { continue }
+                content = AnyView(MacSyncSettingsTab(sync: deviceSync, listViewModel: listViewModel, sessionStore: sessionStore,
+                                                     remove: { [weak self] in self?.confirmRemoveDevice($0) }))
             case .servers:
                 content = AnyView(MacServersSettingsTab(settings: settings, disconnect: { [weak self] in self?.confirmDisconnect($0) }))
             case .about:
@@ -144,6 +156,24 @@ final class MacSettingsTabController: NSTabViewController {
         settings.reload()
     }
 
+    override func viewDidAppear() {
+        super.viewDidAppear()
+        isShown = true
+        updateSyncPage()
+    }
+
+    override func viewDidDisappear() {
+        super.viewDidDisappear()
+        isShown = false
+        updateSyncPage()
+    }
+
+    /// Other devices may pair only while a person looks at the Sync page.
+    private func updateSyncPage() {
+        let selected = tabViewItems.indices.contains(selectedTabViewItemIndex) ? tabViewItems[selectedTabViewItemIndex] : nil
+        deviceSync?.setPageOpen(isShown && (selected?.identifier as? String) == MacSettingsTab.sync.identifier)
+    }
+
     func select(_ tab: MacSettingsTab) {
         guard let index = tabViewItems.firstIndex(where: { ($0.identifier as? String) == tab.identifier }) else { return }
         selectedTabViewItemIndex = index
@@ -153,6 +183,7 @@ final class MacSettingsTabController: NSTabViewController {
     override func tabView(_ tabView: NSTabView, didSelect tabViewItem: NSTabViewItem?) {
         super.tabView(tabView, didSelect: tabViewItem)
         if let tabViewItem { updateWindow(for: tabViewItem) }
+        updateSyncPage()
     }
 
     /// Each tab is as tall as its content, up to `MacSettingsLayout.maximumHeight`, where it scrolls.
@@ -211,6 +242,14 @@ final class MacSettingsTabController: NSTabViewController {
                 message: String(localized: "This browser must pair again before it can fill from KeeForge."),
                 button: String(localized: "Remove"), identifier: "settings.browsers.remove.confirm") {
             Task { await browserBridge.remove(clientID: clientID) }
+        }
+    }
+
+    func confirmRemoveDevice(_ peer: DeviceSyncStore.Peer) {
+        confirm(title: String(localized: "Remove “\(peer.name)”?"),
+                message: String(localized: "This device can no longer sync with this Mac until you pair them again. The databases on both stay as they are."),
+                button: String(localized: "Remove"), identifier: "settings.sync.remove.confirm") { [weak self] in
+            self?.deviceSync?.removePeer(peer.id)
         }
     }
 

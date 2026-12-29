@@ -2336,6 +2336,31 @@ final class DatabaseViewModel {
         return await stageAndSave(prepared.draft)
     }
 
+    /// The root group's ID, which every copy of this database shares.
+    var sharedRootID: UUID? {
+        guard let groups = currentRootGroup?.groups, groups.count == 1 else { return nil }
+        return groups[0].id
+    }
+
+    /// Whether another device's version has to wait: something here is not in the file yet.
+    var isBusyForDeviceSync: Bool {
+        switch state {
+        case .unlocked: isLockPending || isSaving || isDirty || hasUnsavedEditor || openEditorIDs.isEmpty == false || saveConflict != nil
+        case .unlocking: true
+        default: false
+        }
+    }
+
+    /// Whether `data` opens with this session's own key. A version with a new YubiKey challenge
+    /// cannot be told without touching the key; a locked database cannot tell at all. Both say yes.
+    func opensWithOwnKey(_ data: Data) async -> Bool {
+        guard state == .unlocked, let compositeKey, let sessionKey else { return true }
+        if sessionUsesHardwareKey, Self.answersPinnedChallenge(data, compositeKey) == false { return true }
+        return await Task.detached(priority: .userInitiated) {
+            (try? KDBXParser.parse(data: data, compositeKey: compositeKey, sessionKey: sessionKey, kdfPolicy: .mainApp)) != nil
+        }.value
+    }
+
     /// Where a database in a local file is, for a file panel to start from.
     var localFileURL: URL? {
         guard !databaseReference.isCloudBacked,

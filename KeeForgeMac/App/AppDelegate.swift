@@ -34,6 +34,14 @@ final class AppDelegate: NSResponder, NSApplicationDelegate, NSMenuItemValidatio
             databaseWindowContentSize: options.databaseWindowContentSize)
     }()
     private var settingsWindowController: SettingsWindowController?
+    private(set) lazy var deviceSync: DeviceSyncService = {
+        let store = DeviceSyncStore()
+        let databases = DeviceSyncOpenDatabases(sessionStore: sessionStore, backups: store.directory) { [listViewModel] in listViewModel.databases }
+        databases.confirmMerge = { [weak self] in
+            await MacSyncMergeAlert.ask(name: $0, summary: $1, over: self?.settingsWindowController?.window)
+        }
+        return DeviceSyncService(store: store, databases: databases)
+    }()
     private(set) lazy var passwordGenerator = MacPasswordGeneratorPanelController { [sessionStore] in
         sessionStore.openSessions.contains { $0.state == .unlocked }
     }
@@ -69,8 +77,9 @@ final class AppDelegate: NSResponder, NSApplicationDelegate, NSMenuItemValidatio
             NotificationCenter.default.post(name: MacBiometricAutoUnlockController.lockRequestedNotification, object: nil)
             sessionStore.handleAppDidEnterBackground()
         }
-        macLockMonitor.onDidBecomeActive = {
+        macLockMonitor.onDidBecomeActive = { [deviceSync] in
             sessionStore.handleAppDidBecomeActive()
+            deviceSync.updateNetwork()
             Task { await listViewModel.drainPendingUploadsOnAppActive() }
         }
         macLockMonitor.hasSessionsToLock = { sessionStore.openSessions.contains { $0.state == .unlocked || $0.state == .unlocking } }
@@ -97,6 +106,7 @@ final class AppDelegate: NSResponder, NSApplicationDelegate, NSMenuItemValidatio
         macBrowserBridge.unlock = { [weak browserBridgePrompts] in browserBridgePrompts?.unlock(databaseID: $0) }
         macBrowserBridge.confirmSave = { [weak browserBridgePrompts] in await browserBridgePrompts?.confirmSave($0) ?? .declined }
         macBrowserBridge.start()
+        deviceSync.updateNetwork()
         repairBrowserHostsOnceListening()
         // Database commands resolve through the coordinator while another window has focus.
         nextResponder = NSApp.nextResponder
@@ -166,7 +176,7 @@ final class AppDelegate: NSResponder, NSApplicationDelegate, NSMenuItemValidatio
         if settingsWindowController == nil {
             settingsWindowController = SettingsWindowController(listViewModel: listViewModel, sessionStore: sessionStore,
                 quickAccess: macQuickAccess, sshAgent: macSSHAgent,
-                browserBridge: macBrowserBridge, browserHosts: browserHosts,
+                browserBridge: macBrowserBridge, browserHosts: browserHosts, deviceSync: deviceSync,
                 prepareWindow: { [screenProtectionService] in screenProtectionService.applyCapturePolicy(to: $0) })
         }
         settingsWindowController?.showWindow(sender)
