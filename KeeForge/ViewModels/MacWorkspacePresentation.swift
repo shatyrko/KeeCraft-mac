@@ -88,7 +88,8 @@ final class MacWorkspacePresentation {
         if opened, selectedTypeID != nil, selectedTypeID == type?.id { selectsCreatedEntryInPlace = true }
     }
 
-    func beginEntryEdit(entryID: UUID, in database: DatabaseViewModel) {
+    /// `insertion` is the place in a secure note's text that was double-clicked.
+    func beginEntryEdit(entryID: UUID, in database: DatabaseViewModel, insertingAt insertion: Int? = nil) {
         guard entryEditor == nil, database.state == .unlocked, !database.isReadOnly,
               let entry = database.entry(withID: entryID), let key = database.sessionKey else { return }
         openEntryEditor(EntryEditViewModel(
@@ -97,6 +98,9 @@ final class MacWorkspacePresentation {
             inheritedTags: database.inheritedTags(forEntryID: entryID),
             typeOptions: database.entryTypeOptions(for: entry)
         ), in: database)
+        guard let insertion, let entryEditor else { return }
+        entryEditor.noteInsertion = insertion
+        entryEditor.hasFocusedTitle = true
     }
 
     func beginSelectedEntryEdit(in database: DatabaseViewModel) {

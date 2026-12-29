@@ -40,6 +40,8 @@ struct MacEntryEditorView: View {
     @State private var showCustomFieldOrder = false
     @State private var isTOTPAdvancedExpanded = false
     @State private var attachmentErrorMessage: String?
+    @State private var noteModel = MacNoteEditorModel()
+    @State private var showsNoteSource = false
     /// Committed to the form only when it parses to a positive period; focus loss snaps it back.
     @State private var totpPeriodText: String
     @FocusState private var isTitleFocused: Bool
@@ -102,16 +104,113 @@ struct MacEntryEditorView: View {
         }
     }
 
+    @ViewBuilder
     private var content: some View {
+        if form.entryType?.isSecureNote == true { notePage } else { fieldCards }
+    }
+
+    // MARK: - Secure note
+
+    /// A secure note is written on its page, formatted; its type, tags and the rest follow the text.
+    private var notePage: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                MacNoteFormatBar(model: noteModel, showsSource: $showsNoteSource)
+                    .disabled(session.masks(.notes))
+                Spacer(minLength: 8)
+                cancelButton
+                saveButton
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(session.headerAccessibilityLabel)
+            unavailableLabel
+            TextField("Title", text: $form.title)
+                .textFieldStyle(.plain)
+                .font(Font(MacNoteStyle.font(.heading(1), [])))
+                .focused($isTitleFocused)
+                .onSubmit { noteModel.focus() }
+                .accessibilityIdentifier("entry-edit.title-field")
+                .padding(.top, 8)
+            noteEditor
+            if let type = form.entryType, type.fields.contains(where: { $0.key != "Notes" }) || form.showsVerificationCodeField
+                || ["UserName", "Password", "URL"].contains(where: form.showsLoginField) {
+                typeFieldsCard(type)
+            }
+            MacDetailCard {
+                if form.offersTypes { typeRow }
+                tagsRow
+                groupRow
+                expiryRow
+            }
+            .padding(.top, 12)
+            customFieldsCard
+            attachmentsCard
+            addButtons
+        }
+    }
+
+    @ViewBuilder
+    private var noteEditor: some View {
+        if session.masks(.notes) {
+            HStack(spacing: 8) {
+                Text(verbatim: PasswordVisualStyle.concealedText)
+                    .font(.body.monospaced())
+                    .foregroundStyle(.secondary)
+                    .accessibilityLabel(Text("Notes"))
+                    .accessibilityIdentifier("entry-edit.notes-field")
+                noteRevealButton
+            }
+        } else {
+            if showsNoteSource {
+                TextEditor(text: $form.notes)
+                    .font(.system(size: 12.5, design: .monospaced))
+                    .scrollContentBackground(.hidden)
+                    .scrollDisabled(true)
+                    .frame(minHeight: 280)
+                    .accessibilityLabel(Text("Notes"))
+                    .accessibilityIdentifier("entry-edit.notes-field")
+            } else {
+                MacNoteText(markdown: form.notes, isEditable: true, minimumHeight: 280, initialInsertion: session.noteInsertion,
+                            model: noteModel) { form.notes = $0 }
+                    .accessibilityLabel(Text("Notes"))
+                    .accessibilityIdentifier("entry-edit.notes-field")
+            }
+            noteRevealButton
+        }
+    }
+
+    private var noteRevealButton: some View {
+        standardFieldRevealButton(.notes, title: String(localized: "Notes"), identifier: "entry-edit.notes-visibility-button")
+    }
+
+    // MARK: - Cards
+
+    @ViewBuilder
+    private var unavailableLabel: some View {
+        if let reason = session.cannotSaveReason {
+            Label(reason, systemImage: "exclamationmark.triangle.fill")
+                .font(.callout)
+                .foregroundStyle(Theme.State.danger)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("entry-edit.unavailable")
+        }
+    }
+
+    @ViewBuilder
+    private var attachmentsCard: some View {
+        if form.attachments.isEmpty == false {
+            MacDetailCard {
+                ForEach(Array(form.attachments.enumerated()), id: \.element.id) { index, attachment in
+                    attachmentRow(attachment, index: index)
+                }
+            }
+        }
+    }
+
+    private var fieldCards: some View {
         VStack(alignment: .leading, spacing: metrics.sectionGap) {
             header
-            if let reason = session.cannotSaveReason {
-                Label(reason, systemImage: "exclamationmark.triangle.fill")
-                    .font(.callout)
-                    .foregroundStyle(Theme.State.danger)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("entry-edit.unavailable")
-            }
+            unavailableLabel
             if form.offersTypes || form.showsLoginFields {
                 MacDetailCard {
                     if form.offersTypes {
@@ -135,13 +234,7 @@ struct MacEntryEditorView: View {
                 expiryRow
             }
             customFieldsCard
-            if form.attachments.isEmpty == false {
-                MacDetailCard {
-                    ForEach(Array(form.attachments.enumerated()), id: \.element.id) { index, attachment in
-                        attachmentRow(attachment, index: index)
-                    }
-                }
-            }
+            attachmentsCard
             addButtons
             if form.unknownXMLNodeCount > 0 {
                 Text("Unknown KeePass XML will be preserved when you save this entry.")
@@ -167,37 +260,45 @@ struct MacEntryEditorView: View {
                 .focused($isTitleFocused)
                 .accessibilityIdentifier("entry-edit.title-field")
                 .layoutPriority(1)
-            Button("Cancel", action: cancelTapped)
-                .keyboardShortcut(.cancelAction)
-                .buttonStyle(.bordered)
-                .macNeutralTint()
-                .buttonBorderShape(.capsule)
-                .controlSize(headerLayout.controlSize)
-                .fixedSize()
-                .disabled(coordinator.isSavingInProgress)
-                .accessibilityIdentifier("entry-edit.cancel")
-            // ⌘S comes from File ▸ Save, which saves this editor; Return stays in the fields.
-            Button { session.save() } label: {
-                HStack(spacing: 6) {
-                    Text(session.isEditingExistingEntry ? String(localized: "Save") : String(localized: "Create"))
-                        .fontWeight(.semibold)
-                    if headerLayout.showsShortcutHint {
-                        Text(verbatim: "⌘S")
-                            .font(.caption.weight(.medium))
-                            .opacity(0.72)
-                            .accessibilityHidden(true)
-                    }
-                }
-            }
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.capsule)
-            .controlSize(headerLayout.controlSize)
-            .fixedSize()
-            .disabled(session.canSave == false)
-            .accessibilityIdentifier("entry-edit.save")
+            cancelButton
+            saveButton
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(session.headerAccessibilityLabel)
+    }
+
+    private var cancelButton: some View {
+        Button("Cancel", action: cancelTapped)
+            .keyboardShortcut(.cancelAction)
+            .buttonStyle(.bordered)
+            .macNeutralTint()
+            .buttonBorderShape(.capsule)
+            .controlSize(headerLayout.controlSize)
+            .fixedSize()
+            .disabled(coordinator.isSavingInProgress)
+            .accessibilityIdentifier("entry-edit.cancel")
+    }
+
+    /// ⌘S comes from File ▸ Save, which saves this editor; Return stays in the fields.
+    private var saveButton: some View {
+        Button { session.save() } label: {
+            HStack(spacing: 6) {
+                Text(session.isEditingExistingEntry ? String(localized: "Save") : String(localized: "Create"))
+                    .fontWeight(.semibold)
+                if headerLayout.showsShortcutHint {
+                    Text(verbatim: "⌘S")
+                        .font(.caption.weight(.medium))
+                        .opacity(0.72)
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+        .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.capsule)
+        .controlSize(headerLayout.controlSize)
+        .fixedSize()
+        .disabled(session.canSave == false)
+        .accessibilityIdentifier("entry-edit.save")
     }
 
     @ViewBuilder

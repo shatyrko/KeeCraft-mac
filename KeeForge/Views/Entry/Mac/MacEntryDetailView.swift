@@ -13,6 +13,7 @@ struct MacEntryDetailView: View {
 
     @State private var width: CGFloat = 600
     @State private var hasClosed = false
+    @State private var showsNoteSource = false
 
     private var entryID: UUID { model.source.entryID }
     private var metrics: MacDetailMetrics { .forWidth(width) }
@@ -22,7 +23,9 @@ struct MacEntryDetailView: View {
         Group {
             if let entry = model.entry {
                 ScrollView(.vertical) {
-                    content(entry)
+                    Group {
+                        if viewModel.entryType(of: entry)?.isSecureNote == true { notePage(entry) } else { content(entry) }
+                    }
                         .padding(metrics.contentInsets)
                         .frame(maxWidth: MacDetailMetrics.maximumContentWidth, alignment: .topLeading)
                         .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -113,18 +116,72 @@ struct MacEntryDetailView: View {
                         )
                     }
                     if showsTags {
-                        MacTagsRow(tags: tags, isFirst: notes == nil && attachments.isEmpty) { tag in
-                            // The sidebar has no row for a tag Favorites covers.
-                            if viewModel.favoritesCover(tag: tag) {
-                                viewModel.workspace.selectedCollection = .favorites
-                            } else {
-                                viewModel.workspace.selectedTag = tag
-                            }
-                        }
+                        MacTagsRow(tags: tags, isFirst: notes == nil && attachments.isEmpty, onSelect: showTag)
                     }
                 }
             }
             footer
+        }
+    }
+
+    // MARK: - Secure note
+
+    /// A secure note as a page of its own, like a note in Apple Notes; what else it has follows the text.
+    private func notePage(_ entry: KPEntry) -> some View {
+        let others = model.fields.filter { $0.kind != .notes }
+        let attachments = model.attachments
+        let tags = model.tags
+        let showsTags = tags.own.isEmpty == false || tags.inherited.isEmpty == false
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Text(model.pathComponents.joined(separator: " › "))
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                MacNoteSourceButton(showsSource: $showsNoteSource)
+                favoriteButton(entry)
+                editButton
+            }
+            MacNoteDate(date: model.modified)
+            Text(model.title.isEmpty ? String(localized: "(untitled)") : model.title)
+                .font(Font(MacNoteStyle.font(.heading(1), [])))
+                .textSelection(.enabled)
+                .accessibilityIdentifier("entry-detail.title")
+            if model.isExpired {
+                Label("This entry has expired", systemImage: "exclamationmark.triangle.fill")
+                    .foregroundStyle(Theme.State.danger)
+                    .accessibilityIdentifier("entry-detail.expired-warning")
+            }
+            MacNoteReader(entry: entry, model: model, viewModel: viewModel, presentation: presentation, showsSource: showsNoteSource)
+            if others.isEmpty == false || attachments.isEmpty == false || showsTags {
+                MacDetailCard {
+                    ForEach(Array(others.enumerated()), id: \.element.id) { index, field in
+                        MacEntryFieldRow(field: field, model: model, isFirst: index == 0)
+                    }
+                    ForEach(attachments) { attachment in
+                        MacAttachmentRow(
+                            attachment: attachment, entryID: entryID, label: attachmentLabel(attachment, count: attachments.count),
+                            controller: attachmentPreview, isFirst: others.isEmpty && attachment.index == 0
+                        )
+                    }
+                    if showsTags {
+                        MacTagsRow(tags: tags, isFirst: others.isEmpty && attachments.isEmpty, onSelect: showTag)
+                    }
+                }
+                .padding(.top, 10)
+            }
+            footer.padding(.top, 6)
+        }
+    }
+
+    private func showTag(_ tag: String) {
+        // The sidebar has no row for a tag Favorites covers.
+        if viewModel.favoritesCover(tag: tag) {
+            viewModel.workspace.selectedCollection = .favorites
+        } else {
+            viewModel.workspace.selectedTag = tag
         }
     }
 
@@ -147,20 +204,25 @@ struct MacEntryDetailView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityIdentifier("entry-detail.title")
                     favoriteButton(entry)
-                    if viewModel.isReadOnly == false {
-                        Button("Edit") {
-                            presentation.beginEntryEdit(entryID: entryID, in: viewModel)
-                        }
-                        .buttonStyle(.bordered)
-                        .macNeutralTint()
-                        .buttonBorderShape(.capsule)
-                        .controlSize(.large)
-                        .disabled(DatabaseCommands(session: viewModel).canEditEntry == false)
-                        .accessibilityIdentifier("entry-detail.edit")
-                    }
+                    editButton
                 }
                 MacEntryPathLine(components: model.pathComponents, modified: model.modified)
             }
+        }
+    }
+
+    @ViewBuilder
+    private var editButton: some View {
+        if viewModel.isReadOnly == false {
+            Button("Edit") {
+                presentation.beginEntryEdit(entryID: entryID, in: viewModel)
+            }
+            .buttonStyle(.bordered)
+            .macNeutralTint()
+            .buttonBorderShape(.capsule)
+            .controlSize(.large)
+            .disabled(DatabaseCommands(session: viewModel).canEditEntry == false)
+            .accessibilityIdentifier("entry-detail.edit")
         }
     }
 

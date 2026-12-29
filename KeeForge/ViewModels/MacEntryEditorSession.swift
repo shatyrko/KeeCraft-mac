@@ -15,6 +15,8 @@ final class MacEntryEditorSession {
     let lockCycleID: Int
     /// The title takes focus once, when the editor opens, never on a later redraw.
     var hasFocusedTitle = false
+    /// Where a secure note's text takes the insertion point, and the focus instead of the title.
+    @ObservationIgnored var noteInsertion: Int?
     private(set) var isPasswordVisible: Bool
     private(set) var isTOTPSecretVisible: Bool
     private(set) var revealedCustomFieldIDs: Set<UUID> = []
