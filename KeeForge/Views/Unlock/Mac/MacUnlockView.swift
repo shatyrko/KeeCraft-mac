@@ -14,7 +14,7 @@ struct MacUnlockView: View {
     /// Where the doors have their padlock.
     var onPadlockFrame: (CGRect) -> Void = { _ in }
 
-    @State private var feedbackContext: FeedbackComposerContext?
+    @Environment(\.openURL) private var openURL
     @State private var isFieldFocused = false
     @Environment(\.controlActiveState) private var controlActiveState
 
@@ -49,10 +49,6 @@ struct MacUnlockView: View {
             }
         }
         .task { await form.loadAssociatedKeyFileIfNeeded() }
-        .sheet(item: $feedbackContext) { context in
-            FeedbackComposerView(context: context)
-                .macSheetFrame()
-        }
     }
 
     /// Only the padlock is left while the key is checked, and then the doors open from it.
@@ -221,7 +217,7 @@ struct MacUnlockView: View {
                 card: card,
                 onLocate: card.offersLocate ? { Task { await form.locateDatabaseFile() } } : nil,
                 onCopyDetails: copyErrorDetails,
-                onSendFeedback: sendFeedback
+                onReportBug: reportBug
             )
             .padding(.top, 12)
         }
@@ -232,9 +228,8 @@ struct MacUnlockView: View {
         ClipboardService.copy(failure.copyableDetails)
     }
 
-    private func sendFeedback() {
-        guard let failure = session.openFailure else { return }
-        feedbackContext = .databaseOpenFailure(failure)
+    private func reportBug() {
+        if let url = URL(string: ProjectLinks.issues) { openURL(url) }
     }
 
     private var biometricUnavailableNote: some View {

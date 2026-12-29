@@ -423,8 +423,6 @@ struct MacServersSettingsTab: View {
 
 struct MacAboutSettingsTab: View {
     let acknowledgments: () -> Void
-    @State private var feedbackContext: FeedbackComposerContext?
-    @Environment(\.openURL) private var openURL
 
     var body: some View {
         MacSettingsForm {
@@ -434,7 +432,7 @@ struct MacAboutSettingsTab: View {
                     .accessibilityHidden(true)
                     .gridColumnAlignment(.trailing)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: "KeeForge").font(.title.bold())
+                    Text(verbatim: "KeeCraft").font(.title.bold())
                     Text("Version \(version)").foregroundStyle(.secondary).textSelection(.enabled)
                 }
             }
@@ -443,33 +441,24 @@ struct MacAboutSettingsTab: View {
             MacSoftwareUpdateSettingsGroup()
             MacSettingsSeparator()
             #endif
-            MacSettingsRow("Feedback:") {
-                Button("Send Feedback") { feedbackContext = .general }
-                    .accessibilityIdentifier("settings.send-feedback")
-            }
-            MacSettingsRow("Support KeeForge:") {
-                #if KEEFORGE_DIRECT_DOWNLOAD
-                if let url = URL(string: "https://github.com/sponsors/crazytan") {
-                    Button("Sponsor KeeForge") { openURL(url) }.accessibilityIdentifier("support.sponsors")
-                }
-                settingsCaption("KeeForge is free and open source; sponsorship pays for the Apple Developer Program and the work on it.")
-                #else
-                TipJarView()
-                #endif
+            MacSettingsRow {
+                settingsCaption(verbatim: ProjectLinks.about)
+                settingsCaption(verbatim: ProjectLinks.copyright)
+                settingsCaption(verbatim: ProjectLinks.warranty)
             }
             MacSettingsSeparator()
             MacSettingsRow("Links:") {
                 VStack(alignment: .leading, spacing: 4) {
-                    aboutLink("Contact Support", "mailto:support@keeforge.com")
-                    aboutLink("Report a Bug", "https://github.com/KeeForge/KeeForge/issues")
-                    aboutLink("Source Code", "https://github.com/KeeForge/KeeForge")
+                    aboutLink("Report a Bug", ProjectLinks.issues)
+                    aboutLink("Source Code", ProjectLinks.source)
+                    aboutLink("Original Project: KeeForge", ProjectLinks.original)
+                    aboutLink("License", ProjectLinks.license)
                 }
             }
             MacSettingsRow {
                 Button("Acknowledgments…", action: acknowledgments)
             }
         }
-        .sheet(item: $feedbackContext) { FeedbackComposerView(context: $0) }
     }
 
     private var version: String {

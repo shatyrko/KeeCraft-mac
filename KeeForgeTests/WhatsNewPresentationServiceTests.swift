@@ -128,7 +128,7 @@ final class WhatsNewPresentationServiceTests: XCTestCase {
         XCTAssertEqual(macOSRelease.features.map(\.id), ["mac-native-app", "mac-multiple-databases"])
         XCTAssertEqual(
             iOSRelease.features.first?.links.first?.url.absoluteString,
-            "https://github.com/KeeForge/KeeForge/releases/latest"
+            "https://github.com/shatyrko/KeeCraft-mac/releases/latest"
         )
         XCTAssertTrue(String(localized: try XCTUnwrap(iOSRelease.features.last).detail).contains("Face ID"))
         XCTAssertTrue(String(localized: try XCTUnwrap(touchIDRelease.features.last).detail).contains("Touch ID"))

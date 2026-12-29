@@ -73,7 +73,7 @@ final class DatabaseExportServiceTests: XCTestCase {
         )
 
         XCTAssertEqual(payload.data, cached)
-        XCTAssertEqual(payload.suggestedFilename, "personal (KeeForge copy 2024-08-14 133530).kdbx")
+        XCTAssertEqual(payload.suggestedFilename, "personal (KeeCraft copy 2024-08-14 133530).kdbx")
     }
 
     func testExportCurrentCopyReturnsFileBytesForLocalReference() async throws {
@@ -87,7 +87,7 @@ final class DatabaseExportServiceTests: XCTestCase {
         )
 
         XCTAssertEqual(payload.data, contents)
-        XCTAssertEqual(payload.suggestedFilename, "work (KeeForge copy 2024-08-14 133530).kdbx")
+        XCTAssertEqual(payload.suggestedFilename, "work (KeeCraft copy 2024-08-14 133530).kdbx")
     }
 
     func testExportCurrentCopyReturnsFileBytesForDocumentsResidentReference() async throws {
@@ -104,7 +104,7 @@ final class DatabaseExportServiceTests: XCTestCase {
         let payload = try await DatabaseExportService.exportCurrentCopy(for: reference)
 
         XCTAssertEqual(payload.data, contents)
-        XCTAssertTrue(payload.suggestedFilename.hasPrefix("resident (KeeForge copy "))
+        XCTAssertTrue(payload.suggestedFilename.hasPrefix("resident (KeeCraft copy "))
         XCTAssertTrue(payload.suggestedFilename.hasSuffix(").kdbx"))
     }
 
@@ -153,7 +153,7 @@ final class DatabaseExportServiceTests: XCTestCase {
         let shareDirectory = scratchDirectory.appendingPathComponent("share", isDirectory: true)
         let payload = DatabaseExportService.ExportPayload(
             data: Self.kdbxMagic + Data("share-bytes".utf8),
-            suggestedFilename: "work (KeeForge copy 2024-08-14 133530).kdbx"
+            suggestedFilename: "work (KeeCraft copy 2024-08-14 133530).kdbx"
         )
 
         let url = try DatabaseExportService.stageShareFile(payload, in: shareDirectory)
@@ -283,11 +283,11 @@ final class DatabaseExportServiceTests: XCTestCase {
 
         XCTAssertEqual(
             DatabaseExportService.currentCopyFilename(for: reference, date: Self.fixedDate, timeZone: berlin),
-            "Family Vault (KeeForge copy 2024-08-14 153530).kdbx"
+            "Family Vault (KeeCraft copy 2024-08-14 153530).kdbx"
         )
         XCTAssertEqual(
             DatabaseExportService.currentCopyFilename(for: reference, date: Self.fixedDate, timeZone: Self.utc),
-            "Family Vault (KeeForge copy 2024-08-14 133530).kdbx"
+            "Family Vault (KeeCraft copy 2024-08-14 133530).kdbx"
         )
     }
 
@@ -296,7 +296,7 @@ final class DatabaseExportServiceTests: XCTestCase {
 
         XCTAssertEqual(
             DatabaseExportService.currentCopyFilename(for: reference, date: Self.fixedDate, timeZone: Self.utc),
-            "vault (KeeForge copy 2024-08-14 133530).kdbx"
+            "vault (KeeCraft copy 2024-08-14 133530).kdbx"
         )
     }
 

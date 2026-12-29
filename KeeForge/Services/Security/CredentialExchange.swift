@@ -7,7 +7,7 @@ import Foundation
 @available(iOS 26.0, macOS 26.0, *)
 enum CredentialExchange {
     static let exporterRelyingPartyIdentifier = "keeforge.com"
-    static let exporterDisplayName = "KeeForge"
+    static let exporterDisplayName = "KeeCraft"
 
     /// The import token the system launches KeeForge with, once the user picked
     /// it as the destination of another app's export.

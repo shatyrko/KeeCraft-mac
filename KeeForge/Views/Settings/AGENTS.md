@@ -1,6 +1,6 @@
 # Settings Views
 
-**Scope:** app settings (iOS summary root and pushed screens, macOS tabbed window), feedback, What's New, the Mac transition notice, the database-list tip cards, support surfaces, and the DEBUG-only AutoFill store inspector. Folder-wide UI rules are in `../AGENTS.md`.
+**Scope:** app settings (iOS summary root and pushed screens, macOS tabbed window), What's New, the Mac transition notice, the database-list tip cards, support surfaces, and the DEBUG-only AutoFill store inspector. Folder-wide UI rules are in `../AGENTS.md`.
 
 ## Ownership
 
@@ -62,7 +62,7 @@
 ## Tests
 
 - `SettingsWindowControllerTests` covers the native tabs, title, shared width and content-sized heights, within-process selection, non-main window, capture policy, channel-specific updates and accepted/cancelled confirmation effects, including both browser removals against a real controller and store.
-- `AppSettingsViewModelTests`, `AppSettingsSummaryTests`, `AutoFillStoreInspectorGroupingTests`, `FeedbackSubmissionServiceTests`; `DatabaseListViewModelTests` for the one-database footer condition.
+- `AppSettingsViewModelTests`, `AppSettingsSummaryTests`, `AutoFillStoreInspectorGroupingTests`; `DatabaseListViewModelTests` for the one-database footer condition.
 - `MacSSHAgentControllerTests` (`KeeForgeMacTests` only): the candidate list, its concealment, and the database the list edits. The tab itself has no UI test.
 - `MacBrowserBridgeSettingsModelTests` (`KeeForgeMacTests` only): row states, installer and controller calls, removal failures, unavailability text and date formatting with an injected clock and locale; `MacFilePanelsTests` for the folder panel. The tab itself has no UI test.
 - UI: `AutoFillTipUITests`, `MacAppSuggestionUITests`, `WhatsNewUITests`, `AutoFillStoreInspectorSmokeUITests`; `AutoFillStoreUITests` needs a provisioned device.

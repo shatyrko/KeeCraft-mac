@@ -77,7 +77,7 @@ enum MacNotePDF {
         let pages = pages(of: layout, storage, container, height: column.height)
         let data = NSMutableData()
         var box = CGRect(origin: .zero, size: options.paper)
-        var info: [CFString: Any] = [kCGPDFContextCreator: "KeeForge"]
+        var info: [CFString: Any] = [kCGPDFContextCreator: "KeeCraft"]
         if let title = content.title { info[kCGPDFContextTitle] = title }
         if options.password.isEmpty == false {
             info[kCGPDFContextUserPassword] = options.password

@@ -86,7 +86,7 @@ struct MacSyncSettingsTab: View {
             }
             if let refusal, refusal.databaseID == database.id { warning(refusal.text) }
         }
-        settingsCaption("Internal: KeeForge syncs with the devices paired below, when you press Sync. External: Syncthing or another program moves the file, and KeeForge leaves it alone.")
+        settingsCaption("Internal: KeeCraft syncs with the devices paired below, when you press Sync. External: Syncthing or another program moves the file, and KeeCraft leaves it alone.")
     }
 
     private func mode(of id: UUID) -> Binding<DeviceSyncStore.Mode> {

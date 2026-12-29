@@ -14,7 +14,7 @@ struct UnlockView: View {
     @State private var keyFileName: String?
     @State private var keyFileSelection = UnlockKeyFileSelection()
     @State private var keyFileSelectionTask: Task<Void, Never>?
-    @State private var feedbackContext: FeedbackComposerContext?
+    @Environment(\.openURL) private var openURL
     @State private var showRemoveMissingConfirmation = false
     @State private var copiedErrorDetails = false
     @State private var isPasswordVisible = false
@@ -55,10 +55,6 @@ struct UnlockView: View {
                 ?? DocumentPickerService.keyFilePickerContentTypes,
             onCompletion: handleFilePickerSelection
         )
-        .sheet(item: $feedbackContext) { context in
-            FeedbackComposerView(context: context)
-                .macSheetFrame()
-        }
         .alert(item: $selectionAlert) { alert in
             Alert(
                 title: Text(alert.title),
@@ -263,7 +259,7 @@ struct UnlockView: View {
 
     private func retryableFailureCard(_ failure: DatabaseOpenFailure) -> some View {
         UnlockFailureCard(failure: failure) {
-            feedbackContext = .databaseOpenFailure(failure)
+            if let url = URL(string: ProjectLinks.issues) { openURL(url) }
         }
     }
 
@@ -340,8 +336,8 @@ struct UnlockView: View {
                     copyErrorDetails(failure)
                 }
                 Divider()
-                failureLink("Send Feedback", systemImage: "paperplane", identifier: "unlock.send-feedback") {
-                    feedbackContext = .databaseOpenFailure(failure)
+                failureLink("Report a Bug", systemImage: "ladybug", identifier: "unlock.report-bug") {
+                    if let url = URL(string: ProjectLinks.issues) { openURL(url) }
                 }
                 if viewModel.canRemoveMissingDocumentsFile {
                     Divider()
@@ -845,7 +841,7 @@ extension View {
 /// wrong, above the fields, with Unlock as the retry.
 struct UnlockFailureCard: View {
     let failure: DatabaseOpenFailure
-    let onSendFeedback: () -> Void
+    let onReportBug: () -> Void
 
     var body: some View {
         let tint = failure.isAuthenticationFailure ? Theme.danger : Theme.warning
@@ -872,10 +868,10 @@ struct UnlockFailureCard: View {
             Spacer(minLength: 0)
 
             Menu {
-                Button("Send Feedback", systemImage: "paperplane") {
-                    onSendFeedback()
+                Button("Report a Bug", systemImage: "ladybug") {
+                    onReportBug()
                 }
-                .accessibilityIdentifier("unlock.send-feedback")
+                .accessibilityIdentifier("unlock.report-bug")
             } label: {
                 Image(systemName: "ellipsis.circle")
                     .font(.title2)

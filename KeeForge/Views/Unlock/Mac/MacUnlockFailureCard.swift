@@ -8,7 +8,7 @@ struct MacUnlockFailureCard: View {
     /// Offered after a Locate no unlock has confirmed yet, in case it picked the wrong file.
     let onLocate: (() -> Void)?
     let onCopyDetails: () -> Void
-    let onSendFeedback: () -> Void
+    let onReportBug: () -> Void
 
     private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -44,8 +44,8 @@ struct MacUnlockFailureCard: View {
                 }
                 Button("Copy Error Details", action: onCopyDetails)
                     .accessibilityIdentifier("unlock.copy-error")
-                Button("Send Feedback", action: onSendFeedback)
-                    .accessibilityIdentifier("unlock.send-feedback")
+                Button("Report a Bug", action: onReportBug)
+                    .accessibilityIdentifier("unlock.report-bug")
             } label: {
                 Image(systemName: "ellipsis")
                     .font(.system(size: 13, weight: .semibold))

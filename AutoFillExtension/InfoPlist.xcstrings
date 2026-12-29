@@ -7,55 +7,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeForge AutoFill"
+            "value" : "KeeCraft AutoFill"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeForge AutoFill"
+            "value" : "KeeCraft AutoFill"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeForge AutoFill"
+            "value" : "KeeCraft AutoFill"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeForge AutoFill"
+            "value" : "KeeCraft AutoFill"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeForge AutoFill"
+            "value" : "KeeCraft AutoFill"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeForge 自動入力"
+            "value" : "KeeCraft 自動入力"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Автозаполнение KeeForge"
+            "value" : "Автозаполнение KeeCraft"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeForge 自动填充"
+            "value" : "KeeCraft 自动填充"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeForge 自動填寫"
+            "value" : "KeeCraft 自動填寫"
           }
         }
       }
@@ -67,55 +67,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeForgeAutoFill"
+            "value" : "KeeCraftAutoFill"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "KeeForgeAutoFill"
+            "value" : "KeeCraftAutoFill"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeForgeAutoFill"
+            "value" : "KeeCraftAutoFill"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeForgeAutoFill"
+            "value" : "KeeCraftAutoFill"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeForgeAutoFill"
+            "value" : "KeeCraftAutoFill"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeForgeAutoFill"
+            "value" : "KeeCraftAutoFill"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeForgeAutoFill"
+            "value" : "KeeCraftAutoFill"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeForgeAutoFill"
+            "value" : "KeeCraftAutoFill"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KeeForgeAutoFill"
+            "value" : "KeeCraftAutoFill"
           }
         }
       }

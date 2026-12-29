@@ -19,7 +19,7 @@ final class DatabaseCommandsTests: XCTestCase {
                        "\"Work\" contains 2 nested groups. The group and its contents will be moved to the Recycle Bin.")
         XCTAssertEqual(message(entries: 0, groups: 0), "\"Work\" is empty. The group will be moved to the Recycle Bin.")
         XCTAssertEqual(message(entries: 0, groups: 0, recycles: false),
-                       "\"Work\" is empty. The group will be removed immediately and cannot be restored from KeeForge.")
+                       "\"Work\" is empty. The group will be removed immediately and cannot be restored from KeeCraft.")
     }
 
     func testEnablementWithoutSessionAndWhileLocked() throws {

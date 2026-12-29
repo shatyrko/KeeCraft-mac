@@ -213,8 +213,8 @@ final class AppDelegate: NSResponder, NSApplicationDelegate, NSMenuItemValidatio
         windowCoordinator.launcher.requestConnect()
     }
 
-    @objc func showHelp(_ sender: Any?) { open("https://github.com/KeeForge/KeeForge#readme") }
-    @objc func reportBug(_ sender: Any?) { open("https://github.com/KeeForge/KeeForge/issues") }
+    @objc func showHelp(_ sender: Any?) { open(ProjectLinks.help) }
+    @objc func reportBug(_ sender: Any?) { open(ProjectLinks.issues) }
 
     #if KEEFORGE_DIRECT_DOWNLOAD
     @objc func checkForUpdates(_ sender: Any?) { SoftwareUpdateService.shared.checkForUpdates() }
@@ -268,7 +268,18 @@ final class AppDelegate: NSResponder, NSApplicationDelegate, NSMenuItemValidatio
         let version = bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "–"
         let commit = (bundle.object(forInfoDictionaryKey: "GITCommitHash") as? String)?
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        var options: [NSApplication.AboutPanelOptionKey: Any] = [.applicationVersion: version]
+        let credits = NSMutableAttributedString(string: ProjectLinks.about + "\n\n" + ProjectLinks.warranty, attributes: [
+            .font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize),
+            .foregroundColor: NSColor.labelColor,
+        ])
+        for (text, address) in [("KeeForge", ProjectLinks.original), ("GNU General Public License", ProjectLinks.license)] {
+            credits.addAttribute(.link, value: address, range: (credits.string as NSString).range(of: text))
+        }
+        var options: [NSApplication.AboutPanelOptionKey: Any] = [
+            .applicationVersion: version,
+            .credits: credits,
+            NSApplication.AboutPanelOptionKey(rawValue: "Copyright"): ProjectLinks.copyright,
+        ]
         if let commit, commit.isEmpty == false {
             options[.version] = commit
         }

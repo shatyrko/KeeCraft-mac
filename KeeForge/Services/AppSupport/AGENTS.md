@@ -1,6 +1,6 @@
 # App Support Services
 
-**Scope:** app-scoped helpers behind UI behavior and secondary surfaces: settings storage, clipboard, favicons, feedback, attachment previews, review and What's New prompts, and the Mac lock, window-close, and menu bar quick access services. Cross-service rules are in `../AGENTS.md`.
+**Scope:** app-scoped helpers behind UI behavior and secondary surfaces: settings storage, clipboard, favicons, attachment previews, review and What's New prompts, and the Mac lock, window-close, and menu bar quick access services. Cross-service rules are in `../AGENTS.md`.
 
 ## Ownership
 
@@ -49,9 +49,9 @@
 - The host serves each site's own favicon (often a 16/32/48/64 px `.ico`, sometimes a single 32 px PNG) and takes no size parameter. `FaviconService.image(from:)` decodes the largest frame, for display and for the icon stored in the database. Views that draw a bitmap too small to fill a large slot sharply put it on a neutral tile instead (`IconBitmapLayout`).
 - Fetches use a dedicated ephemeral session, never `URLSession.shared`: its persisted Alt-Svc cache can leave CFNetwork hanging in a QUIC handshake on networks that drop UDP 443. See `sessionConfiguration()`.
 
-### Feedback and temporary files
+### Links and temporary files
 
-- `FeedbackSubmissionService` sends only on explicit submit, only to `feedback.keeforge.com`: the message, optional contact email with consent, an optional photo up to 5 MiB, and the error context of the failure being reported (category, code, details).
+- `ProjectLinks` has every link to this project and the About texts. Nothing in the app may send people or data to the KeeForge developers.
 - That context comes from `DatabaseOpenFailure` and carries no file names, paths, or vault data. Do not attach anything else automatically.
 - `AttachmentPreviewFileStore` files are plaintext attachment contents tracked by the owning database session's preview owner ID. Consumers pass that owner to `write` and `remove`; lock and reload clear only that owner's files. App-global `purgeOrphanedFiles()` at launch cleans up after a crash and is a no-op while any owner has tracked previews; `removeAll()` is for a Mac quit that goes ahead and removes every preview.
 
@@ -81,7 +81,7 @@
 
 ## Tests
 
-- `SettingsServiceTests`, `FaviconServiceTests`, `FaviconIconEncoderTests`, `CustomIconImageTests`, `IconLibraryTests`, `FeedbackSubmissionServiceTests`, `AttachmentPreviewFileStoreTests`, `ReviewPromptServiceTests`, `WhatsNewPresentationServiceTests`, `AutoFillStatusServiceTests`.
+- `SettingsServiceTests`, `FaviconServiceTests`, `FaviconIconEncoderTests`, `CustomIconImageTests`, `IconLibraryTests`, `AttachmentPreviewFileStoreTests`, `ReviewPromptServiceTests`, `WhatsNewPresentationServiceTests`, `AutoFillStatusServiceTests`.
 - Mac restoration: `MacWindowRestorationStoreTests` covers persistence, allowed JSON fields, supported-reference filtering, frame constraints with separate minimum sizes, launcher/Quick Launch/explicit-open precedence, termination snapshots, and split geometry cleanup. Wiring into real window lifetime is in `MacWindowCoordinatorTests`.
 - Local sockets: `LocalSocketServerTests` uses real sockets for lifecycle, framing, asynchronous sends, send timeouts, close callbacks, and eviction (`KeeForgeMacTests` only).
 - Mac: `MacDatabaseWindowRegistryTests`, `MacLockMonitorTests`, `MacWindowCloseGuardTests`, `MacQuickAccessControllerTests`, `MacQuickSearchViewModelTests`, `MacTransitionNoticeServiceTests` (all `KeeForgeMacTests` only).

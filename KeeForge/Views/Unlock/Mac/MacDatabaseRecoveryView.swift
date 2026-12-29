@@ -10,7 +10,7 @@ struct MacDatabaseRecoveryView: View {
     let onReconnect: () -> Void
     let onRemoveFromList: () -> Void
 
-    @State private var feedbackContext: FeedbackComposerContext?
+    @Environment(\.openURL) private var openURL
 
     static let columnWidth: CGFloat = 420
 
@@ -42,10 +42,6 @@ struct MacDatabaseRecoveryView: View {
             .frame(width: Self.columnWidth)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("unlock.recovery")
-        }
-        .sheet(item: $feedbackContext) { context in
-            FeedbackComposerView(context: context)
-                .macSheetFrame()
         }
         .alert(item: $form.selectionAlert) { alert in
             Alert(title: Text(alert.title), message: Text(alert.message), dismissButton: .default(Text("OK")))
@@ -141,11 +137,10 @@ struct MacDatabaseRecoveryView: View {
                 ClipboardService.copy(failure.copyableDetails)
             }
             .accessibilityIdentifier("unlock.copy-error")
-            Button("Send Feedback") {
-                guard let failure = session.openFailure else { return }
-                feedbackContext = .databaseOpenFailure(failure)
+            Button("Report a Bug") {
+                if let url = URL(string: ProjectLinks.issues) { openURL(url) }
             }
-            .accessibilityIdentifier("unlock.send-feedback")
+            .accessibilityIdentifier("unlock.report-bug")
         }
         .buttonStyle(.plain)
         .fontWeight(.semibold)

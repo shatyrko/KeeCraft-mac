@@ -46,7 +46,7 @@ final class VerificationCodeQRTests: XCTestCase {
                    otpURL: "otpauth://totp/Example:bob?secret=\(Self.secret)&issuer=Example"),
              "otpauth://totp/Example:bob?secret=\(Self.secret)&period=30&digits=6&issuer=Example"),
             (entry(TOTPConfig(secret: try seal(Self.secret)), title: "", username: ""),
-             "otpauth://totp/KeeForge?secret=\(Self.secret)&period=30&digits=6&issuer=KeeForge"),
+             "otpauth://totp/KeeCraft?secret=\(Self.secret)&period=30&digits=6&issuer=KeeCraft"),
         ]
         for (entry, expected) in cases {
             let link = try XCTUnwrap(VerificationCodeQRModel.setupLink(

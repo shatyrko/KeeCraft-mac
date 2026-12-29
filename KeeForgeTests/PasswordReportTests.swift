@@ -297,7 +297,7 @@ final class PasswordReportTests: MacSidebarSessionTestCase {
         XCTAssertTrue(expected.contains("https://api.pwnedpasswords.com/range/5BAA6"))
         for request in requests {
             XCTAssertEqual(request.value(forHTTPHeaderField: "Add-Padding"), "true")
-            XCTAssertEqual(request.value(forHTTPHeaderField: "User-Agent"), "KeeForge")
+            XCTAssertEqual(request.value(forHTTPHeaderField: "User-Agent"), "KeeCraft")
             XCTAssertNil(request.value(forHTTPHeaderField: "Cookie"))
             XCTAssertEqual(request.httpMethod, "GET")
             XCTAssertNil(request.httpBody)

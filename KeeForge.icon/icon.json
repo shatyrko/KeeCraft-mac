@@ -1,21 +1,17 @@
 {
   "fill" : {
-    "solid" : "srgb:0.22533,0.26857,0.47275,1.00000"
+    "linear-gradient" : [
+      "srgb:0.22745,0.18431,0.36078,1.00000",
+      "srgb:0.10980,0.09412,0.18824,1.00000"
+    ]
   },
   "groups" : [
     {
       "layers" : [
         {
-          "glass" : true,
-          "image-name" : "KeeForge-key-foreground.svg",
-          "name" : "KeeForge-key-foreground",
-          "position" : {
-            "scale" : 1.2,
-            "translation-in-points" : [
-              0.03749999999990905,
-              19.84771810672521
-            ]
-          }
+          "glass" : false,
+          "image-name" : "KeeCraft-key.svg",
+          "name" : "KeeCraft-key"
         }
       ],
       "shadow" : {
@@ -23,7 +19,7 @@
         "opacity" : 0.5
       },
       "translucency" : {
-        "enabled" : true,
+        "enabled" : false,
         "value" : 0.5
       }
     }

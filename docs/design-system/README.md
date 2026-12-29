@@ -4,7 +4,7 @@ KeeForge's iOS design, written down so any new screen can reuse it; the last sec
 
 - [tokens.json](tokens.json): colors (light and dark, with usage and contrast notes), text styles, spacing, radii and sizes. Sizes are points at the default Dynamic Type size.
 - [components.md](components.md): KeeForge's own parts and the native controls it relies on.
-- The brand mark is the gold key in `KeeForge.icon/Assets/KeeForge-key-foreground.svg`.
+- The brand mark is the light key in `KeeForge.icon/Assets/KeeCraft-key.svg`, the same as in KeeCraft for Linux.
 
 KeeForge is a KeePass password manager for iPhone, iPad and Mac. Its look is native iOS: system bars, Liquid Glass buttons, inset-grouped lists and Dynamic Type, with a small set of its own tokens on top. Reach for the system control first and add a KeeForge token only where the system has no answer.
 

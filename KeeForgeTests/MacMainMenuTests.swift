@@ -18,7 +18,7 @@ final class MacMainMenuTests: XCTestCase {
             application.helpMenu = oldHelp
         }
         let menu = MainMenu.build()
-        XCTAssertEqual(menu.items.map(\.title), ["KeeForge", "File", "Edit", "View", "Database", "Window", "Help"].map(localized))
+        XCTAssertEqual(menu.items.map(\.title), ["KeeCraft", "File", "Edit", "View", "Database", "Window", "Help"].map(localized))
         let command: NSEvent.ModifierFlags = .command
         let shift: NSEvent.ModifierFlags = [.command, .shift]
         let option: NSEvent.ModifierFlags = [.command, .option]

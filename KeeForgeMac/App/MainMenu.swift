@@ -11,7 +11,7 @@ enum MainMenu {
 
     static func build() -> NSMenu {
         let menu = NSMenu()
-        let app = submenu("KeeForge", in: menu)
+        let app = submenu("KeeCraft", in: menu)
         add(String(localized: "About KeeForge"), #selector(AppDelegate.showAboutPanel), to: app)
         #if KEEFORGE_DIRECT_DOWNLOAD
         add(String(localized: "Check for Updates…"), #selector(AppDelegate.checkForUpdates), to: app)

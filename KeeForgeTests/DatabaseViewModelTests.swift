@@ -4510,7 +4510,7 @@ final class DatabaseViewModelTests: XCTestCase {
     func testUnsupportedKeyFileVersionNamesTheProblem() {
         let failure = DatabaseOpenFailure.classify(KDBXKeyFile.KeyFileError.xmlVersionUnsupported, isCloudBacked: false)
 
-        XCTAssertEqual(failure.summary, "This key file uses a version KeeForge does not support.")
+        XCTAssertEqual(failure.summary, "This key file uses a version KeeCraft does not support.")
         XCTAssertEqual(failure.errorCode, "key_file.unsupported_version")
         XCTAssertFalse(failure.countsTowardFailedAttempts)
     }

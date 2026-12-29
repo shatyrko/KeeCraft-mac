@@ -186,7 +186,7 @@ final class ViewRenderTests: XCTestCase {
         ]
         let cards = states.map { caption, failure in
             RenderedState(caption: caption, card: false) {
-                UnlockFailureCard(failure: failure, onSendFeedback: {})
+                UnlockFailureCard(failure: failure, onReportBug: {})
             }
         }
         try render(cards, named: "unlock-failure-cards")

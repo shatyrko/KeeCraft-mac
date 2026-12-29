@@ -11,7 +11,6 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var settings = AppSettingsViewModel()
-    @State private var feedbackContext: FeedbackComposerContext?
     @State private var biometricType = BiometricService.availableType
 
     var body: some View {
@@ -24,16 +23,12 @@ struct SettingsView: View {
             settings.connect(to: sessionStore)
             settings.reload()
         }
-        .sheet(item: $feedbackContext) { context in
-            FeedbackComposerView(context: context)
-        }
     }
 
     private var iosSettingsLayout: some View {
         NavigationStack {
             Form {
                 settingsNavigationSection
-                feedbackSection
                 SupportKeeForgeSection()
                 aboutNavigationSection
             }
@@ -170,19 +165,6 @@ struct SettingsView: View {
                 }
             }
             .accessibilityIdentifier("settings.about.link")
-        }
-    }
-
-    private var feedbackSection: some View {
-        Section {
-            Button {
-                feedbackContext = .general
-            } label: {
-                Label("Send Feedback", systemImage: "paperplane")
-            }
-            .accessibilityIdentifier("settings.send-feedback")
-        } header: {
-            Text("Support")
         }
     }
 
@@ -652,19 +634,15 @@ private struct AboutSectionContent: View {
 
     private var aboutSection: some View {
         Section("About") {
-            LabeledContent("App", value: "KeeForge")
+            LabeledContent("App", value: "KeeCraft")
 
             LabeledContent("Version", value: AppVersion.withCommit)
 
-            Link(destination: URL(string: "mailto:support@keeforge.com")!) {
-                AboutLinkLabel(title: "Contact Support", systemImage: "envelope")
-            }
-
-            Link(destination: URL(string: "https://github.com/KeeForge/KeeForge/issues")!) {
+            Link(destination: URL(string: ProjectLinks.issues)!) {
                 AboutLinkLabel(title: "Report a Bug", systemImage: "ladybug")
             }
 
-            Link(destination: URL(string: "https://github.com/KeeForge/KeeForge")!) {
+            Link(destination: URL(string: ProjectLinks.source)!) {
                 AboutLinkLabel(title: "Source Code", systemImage: "chevron.left.forwardslash.chevron.right")
             }
 

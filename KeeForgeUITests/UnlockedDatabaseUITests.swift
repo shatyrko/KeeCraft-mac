@@ -597,9 +597,6 @@ final class AppSettingsUITests: AppSettingsUITestCase {
     func testSettingsPageShowsSupportAndAboutSections() {
         openAppSettings()
 
-        let supportButton = app.buttons["settings.send-feedback"]
-        revealInSettings(supportButton, maxSwipes: 4)
-
         let aboutLink = app.descendants(matching: .any).matching(identifier: "settings.about.link").firstMatch
         revealInSettings(aboutLink, maxSwipes: 4)
         tapElement(aboutLink)

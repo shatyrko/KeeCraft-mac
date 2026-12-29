@@ -1,6 +1,6 @@
 # GitHub CI And Templates
 
-**Scope:** GitHub Actions workflows, branch rulesets, issue/PR templates, `CODEOWNERS`, funding config, and repo assets. Actions is one leg of CI; Xcode Cloud and local release gates cover the rest.
+**Scope:** GitHub Actions workflows, branch rulesets, issue/PR templates, and repo assets. Actions is one leg of CI; Xcode Cloud and local release gates cover the rest.
 
 ## What gates what
 
@@ -38,8 +38,6 @@ Three repository rulesets, all with admin bypass. They live in GitHub settings, 
 - `main` (`~DEFAULT_BRANCH`): no deletion, no force-push, required `unit-tests` + `macos-unit-tests` + `DCO`, and a PR rule with zero required approvals but required code-owner review. Linear history is deliberately **not** required: release-branch backports land as real merge commits, so "does `main` have every release fix?" is answerable with `git merge-base --is-ancestor`.
 - `release branches` (`refs/heads/release/**`): the same status checks, no deletion or force-push, required linear history (nothing is merged *into* a release branch), and restricted creation and updates.
 - `tags` (`~ALL`): restricted creation, update, and deletion, so only admins push `rc/*` and `v*`.
-
-`CODEOWNERS` owns `/.github/` and `/ci_scripts/`. A PR therefore cannot rewrite its own required gate or the Xcode Cloud scripts without owner approval. This matters because a skipped required job counts as passing.
 
 ## Gotchas
 
